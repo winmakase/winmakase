@@ -219,11 +219,11 @@ dependencies = [
 
 [[package]]
 name = "noren-core"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "noren-win"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "noren-core",
  "windows-sys",
@@ -609,7 +609,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-hypr"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "noren-core",
  "noren-win",
@@ -624,7 +624,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-hypr-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "mlua",
  "noren-core",
@@ -637,7 +637,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-omarchy"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "jiff-tzdb",
  "rqrr",
@@ -656,11 +656,11 @@ dependencies = [
 
 [[package]]
 name = "winmakase-paths"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "winmakase-profile"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "windows-sys",
  "winmakase-start",
@@ -668,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-session"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -683,11 +683,11 @@ dependencies = [
 
 [[package]]
 name = "winmakase-start"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "winmakase-stats"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde_json",
  "windows",

@@ -153,9 +153,9 @@ fn moves(mouse: &RAWMOUSE) -> bool {
     far || placed
 }
 
-/// What WM_INPUT says comes before the pointer has moved: who looks at once may see it where it was,
-/// and after the last step there is no other. Follow the cursor's location event for
-/// crossings. During a drag both events feed the same pending move.
+/// Raw input can arrive before the cursor moves, and Windows does not send a cursor
+/// location event for every move. Both reports mark the same pending move. Time it
+/// from whichever report came first.
 pub(crate) fn moved() {
     if !MOVED.replace(true) {
         SINCE.set(sys::micros());
@@ -178,7 +178,7 @@ pub(crate) fn on_input(what: LPARAM) {
     let Some(mouse) = mouse else {
         return;
     };
-    if hooks::in_hand() != 0 && moves(&mouse) {
+    if moves(&mouse) {
         moved();
     }
     // SAFETY: the flags and the wheel, or one number of both.

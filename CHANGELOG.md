@@ -2,6 +2,11 @@
 
 All notable changes to Winmakase. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.2]
+
+### Fixed
+- A single short mouse movement brings the keyboard back to the window or popup under the pointer again. 1.0.1 could miss it.
+
 ## [1.0.1]
 
 ### Fixed

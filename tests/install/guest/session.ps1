@@ -28,7 +28,7 @@ public static class Outside {
   public static void EndAll(int[] ids) { var all = Array.ConvertAll(ids, id => OpenProcess(0x801, false, id)); foreach (var p in all) NtSuspendProcess(p); foreach (var p in all) TerminateProcess(p, 1); }
 }
 '@
-$kitVersion = '1.0.1'
+$kitVersion = '1.0.2'
 $app = "$Local\Programs\Winmakase\$kitVersion"; $data = "$Local\Winmakase"; $udata = $data.Substring(2).Replace('\', '/'); $folder = $app
 # Noren starts by itself where the user is the Sandbox's, by this name, or where the rig's file marks a test machine, and asks for a word on any other PC. So that nothing
 # here can work which fails on a real desktop, our programs are told another name, and the file is away until Clean-Up. Windows knows better, so [Environment]::UserName
