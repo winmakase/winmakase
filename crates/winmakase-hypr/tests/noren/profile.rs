@@ -51,5 +51,11 @@ fn a_chords_number_goes_along_to_the_desk_and_no_title_does() {
             "{event} of {number} in {all}"
         );
     }
+    assert!(
+        all.lines().any(|line| line.contains("noren-focus")
+            && line.contains(&number)
+            && line.contains("trigger=FocusWindow")),
+        "{all}"
+    );
     assert!(!all.contains("title"), "{all}");
 }

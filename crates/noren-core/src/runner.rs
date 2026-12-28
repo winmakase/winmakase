@@ -83,6 +83,8 @@ struct Asking {
     patience: Millis,
     /// When nobody was in front as we last looked.
     nobody: Option<Millis>,
+    /// When the pointer movement that made this request was heard.
+    pointer: Option<u64>,
     /// For the profile.
     asked: Asked,
 }
@@ -377,6 +379,11 @@ impl Thinking {
         input: Input,
     ) -> Result<(), Nonsense> {
         let why = input.why();
+        let trigger = match &input {
+            Input::Pointer(_) => "pointer",
+            Input::Pressed(_) => "button",
+            _ => why,
+        };
         let before = self.profile.on().then(|| self.core.wanted().rects.clone());
         let commands = self.core.apply(now, input)?;
         if let Some(before) = before {
@@ -419,7 +426,10 @@ impl Thinking {
                 called: None,
                 patience: UNMOVED,
                 nobody: None,
+                pointer: None,
                 asked: Asked {
+                    trigger,
+                    pointer_us: None,
                     called_ms: None,
                     nobody_ms: 0,
                     ..asked
@@ -707,11 +717,11 @@ impl<D: Desk> Noren<D> {
     /// The mouse has moved. True when that moves the focus or a window, which the next step does.
     /// Also for a window that the user has just reached for: which one it is, is asked here.
     pub fn pointer(&mut self, now: Millis) -> bool {
-        self.pointer_since(now, 0)
+        self.pointer_at(now, None)
     }
 
-    /// It moved so many microseconds ago.
-    pub fn pointer_since(&mut self, now: Millis, ago_us: u64) -> bool {
+    /// When it moved, in microseconds on the profile clock, if known.
+    pub fn pointer_at(&mut self, now: Millis, moved_at: Option<u64>) -> bool {
         let pressed = lock(&self.mind.0).core.reaches();
         let Some(under) = self.desk.under(pressed) else {
             return false;
@@ -728,11 +738,14 @@ impl<D: Desk> Noren<D> {
             goes.then(|| (win, to, was == *mind.core.wanted()))
         });
         let asks = mind.asking.is_some() && mind.core.request() != before;
+        if asks && let Some(asking) = &mut mind.asking {
+            asking.pointer = moved_at;
+        }
         let up = mind.core.in_hand() != had;
         // Nothing on the desk changes with the active monitor, but the shell has to be told.
         let told = mind.core.here() != here;
         if let Some(win) = mind.core.in_hand().filter(|_| mind.profile.on()) {
-            let at = mind.profile.micros().saturating_sub(ago_us);
+            let at = moved_at.unwrap_or_else(|| mind.profile.micros());
             let carry = self.carry.get_or_insert(Carry {
                 win,
                 began: at,
@@ -988,6 +1001,9 @@ impl<D: Desk> Noren<D> {
             // By then it may be another's turn.
             if let Some(asking) = mind.still(plan.number) {
                 asking.asked.call_us = Some(took_us);
+                if let Some(at) = asking.pointer.take() {
+                    asking.asked.pointer_us = Some(start.saturating_sub(at));
+                }
                 asking
                     .asked
                     .called_ms

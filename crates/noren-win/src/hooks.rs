@@ -183,7 +183,7 @@ unsafe extern "system" fn on_event(
     _time: u32,
 ) {
     if object == OBJID_CURSOR {
-        if event == EVENT_OBJECT_LOCATIONCHANGE && in_hand() != 0 {
+        if event == EVENT_OBJECT_LOCATIONCHANGE {
             mouse::moved();
         }
         return;

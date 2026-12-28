@@ -30,7 +30,7 @@ pub fn listen(rig: &mut Rig) -> Lines {
     let lines = Lines::default();
     let listener = Listener {
         lines: lines.clone(),
-        clock: 0,
+        clock: 5_000,
     };
     rig.noren.profile_to(Box::new(listener));
     lines
@@ -224,6 +224,7 @@ fn a_keypress_can_be_followed_to_the_last_window_in_place() {
                 after_ms: 10,
                 agreed: true,
                 asked: Asked {
+                    trigger: "FocusWorkspace",
                     called_ms: Some(0),
                     call_us: Some(5),
                     ..Asked::default()
@@ -302,6 +303,8 @@ fn a_focus_line_says_what_it_took_to_get_there() {
             after_ms: after_ms.unwrap_or(FOCUS_WINDOW),
             agreed: after_ms.is_some(),
             asked: Asked {
+                trigger: "FocusWindow",
+                pointer_us: None,
                 called_ms: Some(0),
                 nobody_ms: 0,
                 call_us: Some(5),
@@ -316,6 +319,34 @@ fn a_focus_line_says_what_it_took_to_get_there() {
         let said = said.find(|span| matches!(span, Span::Focus { .. }));
         assert_eq!(said, Some(&expected));
     }
+}
+
+#[test]
+fn a_pointer_crossing_is_still_named_when_the_foreground_arrives_later() {
+    let (mut rig, [_, two, ..]) = Rig::desk();
+    rig.mouse(100, 500);
+    rig.style(Default::default(), true);
+    let lines = listen(&mut rig);
+    let (x, y) = rig.rect(two).center();
+    rig.desk_mut().slow = true;
+    rig.desk_mut().pointer = (x + 1, y);
+    assert!(rig.noren.pointer_at(rig.now, Some(2_500)));
+    rig.step();
+    rig.step();
+    rig.pass(40);
+    rig.desk_mut().arrives();
+    rig.step();
+    let lines = lines.lock().unwrap();
+    let line = lines.iter().find_map(|(_, _, span)| match span {
+        Span::Focus { asked, .. } => Some(asked),
+        _ => None,
+    });
+    let line = line.expect("a crossing");
+    assert_eq!(line.trigger, "pointer");
+    assert!(
+        line.pointer_us
+            .is_some_and(|us| (2_500..40_000).contains(&us))
+    );
 }
 
 /// On lane3 a request for one program stood for up to 107 ms, and nothing said whether

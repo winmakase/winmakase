@@ -2,7 +2,12 @@
 
 All notable changes to Winmakase. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.1]
+
+### Fixed
+- Focus now follows the pointer when it lands in a window in a single move. Before, the keyboard could stay with the previous window, so a copy went to the wrong one.
+
+## [1.0.0]
 
 ### Added
 - Optional timing logs show how Winmakase handled shortcuts and which modifiers Windows saw. [What the logs include](docs/PRIVACY.md).

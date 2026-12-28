@@ -57,7 +57,11 @@ $had = Refused; $right = 0; foreach ($i in 1..4) { $t = ('one', 'two')[$i % 2]; 
 $needed = (Refused) - $had; Check 'set-up: four times a program asked, and Noren needed its own key' ($right -eq 4 -and $needed -gt 0) "$right of 4 came to the front, $needed of the requests needed a key"
 None-Down 'after a focus that Windows refused'
 
-# Omarchy's follow_mouse. SetCursorPos alone is not a movement of the mouse.
+# Omarchy's follow_mouse. A program can move the pointer without any raw mouse input.
+$p = Place 'three'
+[Desk]::SetCursorPos($p.X + 80, $p.Y + 80) | Out-Null
+$ms = Until 3 { (Foreground) -eq 'three' -and (Active) -eq 'three' }
+Check 'a single programmatic pointer move brings focus along' ($ms -ge 0) "in $ms ms"
 function Hover([int]$X, [int]$Y) { [Desk]::SetCursorPos($X, $Y) | Out-Null; foreach ($i in 1..6) { [Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 } }
 $p = Place 'one'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2); $ms = Until 3 { (Active) -eq 'one' }; Check 'the mouse brings focus along' ($ms -ge 0 -and (Foreground) -eq 'one') "$(Active) in $ms ms; Windows says $(Foreground)"
 $p = Place 'three'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2); Until 3 { (Active) -eq 'three' } | Out-Null

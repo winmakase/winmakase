@@ -400,7 +400,8 @@ impl Room {
                 if noren.desk().front_changed() {
                     // It may be a menu that has just opened, and that keeps the keyboard.
                     hooks::tell();
-                } else if (mouse.counts(now) || carries) && noren.pointer_since(now, mouse.since())
+                } else if (mouse.counts(now) || carries)
+                    && noren.pointer_at(now, Some(mouse.since()))
                 {
                     due = Some(now);
                 }

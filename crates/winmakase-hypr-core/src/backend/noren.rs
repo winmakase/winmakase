@@ -209,6 +209,10 @@ fn write(span: &Span) {
             asked,
         } => {
             let mut line = line("noren-focus").since(ago(after_ms * 1000));
+            line.set("trigger", asked.trigger);
+            if let Some(us) = asked.pointer_us {
+                line.set("pointer_us", us);
+            }
             if let Some(who) = who {
                 line.set("win", who.win.0);
                 line.set("class", &who.class);

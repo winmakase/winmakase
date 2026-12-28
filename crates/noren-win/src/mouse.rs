@@ -107,9 +107,9 @@ impl Mouse {
         DOWN.take()
     }
 
-    /// How many microseconds ago it moved, if that has not been seen to.
+    /// The first unhandled move, in microseconds on the profile clock.
     pub fn since(&self) -> u64 {
-        sys::micros().saturating_sub(SINCE.get())
+        SINCE.get()
     }
 
     /// That is seen to now. False while a button is down: then it drags something, and that
@@ -154,8 +154,8 @@ fn moves(mouse: &RAWMOUSE) -> bool {
 }
 
 /// What WM_INPUT says comes before the pointer has moved: who looks at once may see it where it was,
-/// and after the last step there is no other. So a window that goes along would stand a step short of
-/// it, and for that one the pointer's own event counts too.
+/// and after the last step there is no other. Follow the cursor's location event for
+/// crossings. During a drag both events feed the same pending move.
 pub(crate) fn moved() {
     if !MOVED.replace(true) {
         SINCE.set(sys::micros());
@@ -178,7 +178,7 @@ pub(crate) fn on_input(what: LPARAM) {
     let Some(mouse) = mouse else {
         return;
     };
-    if moves(&mouse) {
+    if hooks::in_hand() != 0 && moves(&mouse) {
         moved();
     }
     // SAFETY: the flags and the wheel, or one number of both.

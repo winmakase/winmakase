@@ -3,7 +3,9 @@ inno/innosetup-6.7.4.exe a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32
 zip-before/winmakase-0.1.18-b6bccb3.zip 7aeec2f5135eb3be073901a063da68ce8b52f8ac7660bf6f6fb1c4d750a969d4
 screens/vcruntime140.dll 31a2d232cec68d4c634b82ba1e9fbd51560a9c2d5d860717458588266a3d6233
 screens/wtsapi32.dll 2ad9e4317bcc7a4764cda19f07334246a8cb94c76868aedbf957e0f40a9baf14
-inno/signed/uninst-6.7.4-8b5ae66e6e.e32 7fd2adebd4642f14bca1dc25155add2142327dc558e5cd12155fec6350e726ea
+# When Winmakase or Inno changes version, run make-setup on an unsigned build before exporting the release.
+# Verify and sign our new uninstaller once. Pin its signed filename and SHA-256 here before the final setup build.
+inno/signed/uninst-6.7.4-795f875fb8.e32 eaafd2fbbc8cbb2e6cdf35f036b4f07b129b79987e31e6f934a679692b5805e7
 inno/inno.ps1 installer/v2/inno.ps1
 inno/winmakase.iss installer/v2/winmakase.iss
 install.ps1 installer/v2/install.ps1

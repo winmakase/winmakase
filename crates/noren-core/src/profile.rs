@@ -442,6 +442,10 @@ pub enum Key {
 /// The calls that a request for the focus took.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Asked {
+    /// The input that made the request. Never the contents of a command.
+    pub trigger: &'static str,
+    /// From hearing the pointer move to the first plain call, for a crossing.
+    pub pointer_us: Option<u64>,
     /// How long after the request the first plain call was made. Until then it was us.
     pub called_ms: Option<Millis>,
     /// How long nobody was in front meanwhile. Windows has taken the last one away then, and
@@ -697,6 +701,10 @@ impl fmt::Display for Span {
                     write!(f, " {who}")?;
                 }
                 write!(f, " after_ms={after_ms}")?;
+                write!(f, " trigger={}", asked.trigger)?;
+                if let Some(us) = asked.pointer_us {
+                    write!(f, " pointer_us={us}")?;
+                }
                 if !agreed {
                     f.write_str(" expired=true")?;
                 }
