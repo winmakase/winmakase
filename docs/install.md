@@ -6,15 +6,23 @@ Use Windows 11 on an x64 PC and an ordinary, non-elevated terminal. Winmakase re
 
 **Git for Windows 2.42 or newer.** Get it from [git-scm.com](https://git-scm.com) or type `winget install Git.Git`. Setup copies Bash and the tools Omarchy's scripts use from it, and changes nothing if Git is missing or too old. Updating or removing Git later doesn't affect a version that's already set up. The next Winmakase update needs Git again. To take the tools from a newer Git without updating Winmakase, stop it and run `winmakase git`.
 
-**Release instructions pending.** The distribution method is still open. The steps below describe the existing installer and ZIP for readers who already have one. The developer signs Winmakase in his own name.
-
-**Smart App Control.** We haven't verified the full installation with Smart App Control on. It may block unsigned programs.
+**Smart App Control.** We haven't verified Winmakase with Smart App Control on, so if it blocks a file, leave protection on and tell us the file name and your Winmakase version.
 
 **Before you start**, check when Windows locks this PC. Winmakase sets no lock timer or screensaver timeout. **Win+L** locks Windows immediately. Learn [how to stop Winmakase](#the-panic-keys) before changing your sign-in settings.
 
 ## Install
 
-Run the installer as your normal Windows user. On a fresh installation with no saved settings, it offers five choices.
+Run this command in a regular PowerShell window.
+
+```powershell
+irm https://winmakase.org/install.ps1 | iex
+```
+
+The script downloads the installer from the latest GitHub release, checks that Windows recognizes a valid signature in the developer's name, and opens the installer.
+
+To download it yourself, open [Releases](https://github.com/winmakase/winmakase/releases), choose the file ending in `-setup.exe` and open it as your usual Windows user.
+
+On a fresh installation with no saved settings, the installer offers five choices.
 
 | Choice | Default | Effect |
 |---|---|---|
@@ -30,7 +38,7 @@ If you skipped PATH, run the executable from its version folder, for example `.\
 
 ### From the ZIP instead
 
-Extract the whole ZIP to its own folder and keep it there. In an ordinary PowerShell window in that folder, run `.\winmakase.exe setup`, then `.\winmakase.exe check`. Read any warnings before running `.\winmakase.exe start`.
+Download the Winmakase ZIP from [Releases](https://github.com/winmakase/winmakase/releases). Skip the **Source code** archives. Extract the whole ZIP to its own folder and keep it there. In an ordinary PowerShell window in that folder, run `.\winmakase.exe setup`, then `.\winmakase.exe check`. Read any warnings before running `.\winmakase.exe start`.
 
 To set up a fresh copy without clipboard history or weather and leave Windows banners alone, use this **instead of** the setup command above.
 
