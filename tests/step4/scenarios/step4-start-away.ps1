@@ -19,7 +19,15 @@ function Keys-On { $h = (Front).Handle; $n = @($tiles.Keys | Where-Object { $til
 function Rects { $r = @{}; foreach ($n in $names) { $r[$n] = [Desk]::Describe([IntPtr]$tiles[$n].Handle) }; $r }
 function Noren-Says([string]$What, [int]$After) { @(Get-ChildItem "$data\home\.local\state\winmakase\logs\hypr-*.log" -ErrorAction SilentlyContinue | Sort-Object CreationTime | ForEach-Object { Lines $_.FullName } | Select-Object -Skip $After | Where-Object { $_ -match $What }) }
 function Arrange([string]$Which) {
-  foreach ($n in $names) { Hypr-Do "hl.dsp.window.move({ window = 'address:0x$('{0:x}' -f $tiles[$n].Handle)', workspace = '$($on[$n])', follow = false })"; Must "set-up: '$n' is on workspace $($on[$n]) $Which" ((Until 10 { (Client-Of $tiles[$n].Handle).workspace.id -eq $on[$n] }) -ge 0) (State $n) }
+  foreach ($n in $names) {
+    # A new workspace starts on the active monitor. Create the spare on its own monitor
+    # so that bringing the monitors back does not also ask Omarchy to move it home.
+    if ($n -eq 'hidden') { Hypr-Do "hl.dsp.focus({ monitor = '$($m[0].name)' })" }
+    Hypr-Do "hl.dsp.window.move({ window = 'address:0x$('{0:x}' -f $tiles[$n].Handle)', workspace = '$($on[$n])', follow = false })"
+    Must "set-up: '$n' is on workspace $($on[$n]) $Which" ((Until 10 { (Client-Of $tiles[$n].Handle).workspace.id -eq $on[$n] }) -ge 0) (State $n)
+  }
+  $spareWorkspace = @(Hyprctl 'workspaces' | ForEach-Object { $_ } | Where-Object { $_.id -eq $spare })[0]
+  Must "set-up: workspace $spare is on the left monitor $Which" ($spareWorkspace.monitor -eq $m[0].name) "$($spareWorkspace.monitor), expected $($m[0].name)"
   foreach ($n in 'left', 'right', 'middle') { Hypr-Do "hl.dsp.focus({ window = 'address:0x$('{0:x}' -f $tiles[$n].Handle)' })"; Must "set-up: '$n' has the keyboard $Which" ((Until 5 { (Keys-On) -eq $n }) -ge 0) (Keys-On) }
   $script:was = At-Rest-State $names; $script:shown = Shows; $script:home3 = Rects; Note "before, $Which" "$was; showing $shown"
 }
