@@ -4,10 +4,10 @@
 # and without. Then a click is all there is, and Windows doesn't always tell of the window that it brings to the front.
 #
 # A box or a list that closes because the user has gone elsewhere: every drop-down list, every picker. It closes and another window comes to the front in one
-# moment, and whom the user went to keeps the keyboard. Noren asks for nobody else then, and for them only if Windows tells of the mouse coming there. When a box closes by a key it is the other way round: Windows gives the
+# moment, and whom the user went to keeps the keyboard. Noren asks for nobody else then. When a box closes by a key it is the other way round: Windows gives the
 # keyboard to whoever had it before (noren-probe-closes), and Noren gives it to the box's own window. The two look much the same from outside.
-# Two rounds of each. The clicks of the first two come without the mouse having moved there, as from a finger: with a mouse that moves the focus follows it,
-# and Noren itself asks for the neighbour before the click. That is done too, and there the keyboard has to be with the neighbour before the click already. rounds.txt has who was in front in each round, by the millisecond.
+# Two rounds of each. Press-Here puts the cursor there and clicks at once. SetCursorPos can give the neighbour focus before the click without any raw movement report.
+# In the rounds with a pause before the click the neighbour must already have the keyboard. rounds.txt has who was in front in each round, by the millisecond.
 # In the last kind the mouse goes from the box onto the box's own window. It has to come from there: a window gets the keyboard only when the mouse comes onto it from another one, as in Hyprland
 # (tests/hyprkey, sheet focus), and Noren puts the mouse on the box's own window itself as the round begins. While it only moved about on that one, Noren asked for nobody, and rightly (noren-hypr-clicked-1226-000542).
 # Red means: Super+W behind a click closes another window than the one that was clicked, or a box or a list that closes takes the keyboard from the window the user went to.
@@ -27,7 +27,11 @@ using System; using System.Drawing; using System.IO; using System.Windows.Forms;
 class Drop : Form {
   static string file; ComboBox list = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList };
   static void Say(string s) { File.AppendAllText(file, s + "\r\n"); }
-  static void Hears(Form f) { f.KeyPreview = true; f.KeyPress += (s, e) => { if (char.IsLetter(e.KeyChar)) Say(f.Text + ": " + e.KeyChar); }; }
+  static void Hears(Form f) {
+    f.KeyPreview = true;
+    f.KeyPress += (s, e) => { if (char.IsLetter(e.KeyChar)) Say(f.Text + ": " + e.KeyChar); };
+    f.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Say(f.Text + " clicked"); };
+  }
   Drop(string title, string colour) {
     Text = title; BackColor = Color.FromName(colour); Width = 700; Height = 500; Controls.Add(new TextBox { Dock = DockStyle.Bottom }); Controls.Add(list); Hears(this);
     for (int i = 1; i <= 8; i++) list.Items.Add("line " + i);
@@ -80,7 +84,7 @@ function Press-Here([int]$X, [int]$Y) { [Desk]::SetCursorPos($X, $Y) | Out-Null;
 function In-Front([string]$Title, [double]$Seconds = 2) { (Until $Seconds { (Foreground) -eq $Title }) -ge 0 }
 # One round. What went wrong before the moment it is about, and what after it. From and To are the clock's, for the log.
 function Try-Round($Kind) {
-  $r = [pscustomobject]@{ Kind = $Kind.Name; Before = ''; After = ''; From = $null; To = $null; Story = ''; Asked = @(); Alone = ''; Way = ''; Told = @() }
+  $r = [pscustomobject]@{ Kind = $Kind.Name; Before = ''; After = ''; From = $null; To = $null; Story = ''; Asked = @(); Alone = ''; Way = ''; Told = @(); Clicked = '' }
   Hypr-Do "hl.dsp.focus({ window = 'title:^left$' })"; if (-not (In-Front 'left' 3)) { $r.Before = "the window did not come: '$(Foreground)' is in front"; return $r }; Start-Sleep -Milliseconds 150
   $left = (Said 'left').Count; $right = (Said 'right').Count; Key $Kind.Key
   $open = if ($Kind.List) { (Until 2 { [Lists]::Open() -eq 1 }) -ge 0 -and (Foreground) -eq 'left' } else { In-Front 'left box' }
@@ -108,8 +112,9 @@ function Try-Round($Kind) {
     Press-Here $x $y
   }
   $came = In-Front $goal; Key 0x58; Start-Sleep -Milliseconds 700; Key 0x59; Start-Sleep -Milliseconds 150; $r.To = Get-Date; $r.Story = [Lists]::End(); $r.Told = @([Lists]::Told())
-  $l = @(Said 'left' | Select-Object -Skip $left); $heard = @($l | Where-Object { $_ -like '*: *' }) + @(Said 'right' | Select-Object -Skip $right); $bad = @()
-  $heard = @($heard -notlike '*: z')
+  $l = @(Said 'left' | Select-Object -Skip $left); $both = $l + @(Said 'right' | Select-Object -Skip $right); $bad = @()
+  $heard = @($both -like '*: *' -notlike '*: z')
+  $r.Clicked = @($both -like '* clicked') -join ', '
   if (-not $came) { $bad += 'it did not come to the front' }
   if (($heard -join ', ') -ne "$($goal): x, $($goal): y") { $bad += "the letters x and y went to '$($heard -join ', ')'" }
   if ((Foreground) -ne $goal -or (Active) -ne $goal) { $bad += "in the end '$(Foreground)' is in front and '$(Active)' is active for the stand-in" }
@@ -134,7 +139,7 @@ Start-Sleep 2; $asked = @(Get-ChildItem C:\t\home\.local\state\winmakase\logs\hy
 # Every round begins with a request for the first window. The look that finds nobody asked for has to find those.
 $first = @($asked | Where-Object { $_.Who -eq 'left' }).Count; Must 'set-up: the log has the requests that the rounds begin with' ($first -ge $times) "$first of $($asked.Count) are for the first window"
 foreach ($r in $rounds) { if ($r.From) { $r.Asked = @($asked | Where-Object { $_.To -ge $r.From -and $_.From -le $r.To } | ForEach-Object { $_.Who }) } }
-$rounds | ForEach-Object { "$($_.Kind): $(if ($_.Before) { "NOT DONE, $($_.Before)" } elseif ($_.After) { "WRONG, $($_.After)" } else { 'right' }); asked for: $(if ($_.Asked) { $_.Asked -join ', ' } else { 'nobody' }); $($_.Way); $(if ($_.Alone) { "after a second of the mouse alone: $($_.Alone); " })in front: $($_.Story); Windows told of the mouse $($_.Told.Count) times$(if ($_.Told) { ", first $($_.Told[0])" })" } | Set-Content "$Out\rounds.txt"
+$rounds | ForEach-Object { "$($_.Kind): $(if ($_.Before) { "NOT DONE, $($_.Before)" } elseif ($_.After) { "WRONG, $($_.After)" } else { 'right' }); asked for: $(if ($_.Asked) { $_.Asked -join ', ' } else { 'nobody' }); $($_.Way); $(if ($_.Alone) { "after a second of the mouse alone: $($_.Alone); " })in front: $($_.Story); clicks: $($_.Clicked); raw mouse movements: $($_.Told.Count)$(if ($_.Told) { ", first $($_.Told[0])" })" } | Set-Content "$Out\rounds.txt"
 # Or a round in which nobody hears of the mouse would mean nothing.
 $moved = @($rounds | Where-Object { $_.Alone }); $heard = @($moved | Where-Object { $_.Told.Count }); Must 'set-up: when the mouse moves, Windows tells of it' ($moved.Count -and $heard.Count -eq $moved.Count) "in $($heard.Count) of $($moved.Count) rounds"
 function Sum-Up($Of) { ($Of | Group-Object | ForEach-Object { "$($_.Count) times $($_.Name)" }) -join '; ' }
@@ -142,12 +147,15 @@ foreach ($kind in $kinds) {
   $of = @($rounds | Where-Object { $_.Kind -eq $kind.Name }); $done = @($of | Where-Object { -not $_.Before }); $wrong = @($done | Where-Object { $_.After }); $who = if ($kind.Escape) { "the box's own window" } else { 'the neighbour' }
   Check "$($kind.Name): set up as meant" ($done.Count -eq $times) "$($done.Count) of $times. $(Sum-Up @($of | Where-Object { $_.Before } | ForEach-Object { $_.Before }))"
   Check "$($kind.Name): $who has the keyboard and hears what is typed" ($done.Count -and -not $wrong) "$($done.Count - $wrong.Count) of $($done.Count). $(Sum-Up @($wrong | ForEach-Object { $_.After }))"
-  $names = @($done | ForEach-Object { if ($_.Asked) { $_.Asked -join ' and ' } else { 'nobody' } }); $not = @($done | Where-Object { $a = $_.Asked; if ($kind.Escape) { $a -contains 'right' } else { @($a -ne 'right').Count -or ($a -contains 'right' -and -not $_.Told.Count) } })
+  if (-not $kind.Escape) {
+    $received = @($done | Where-Object { $_.Clicked -eq 'right clicked' })
+    Check "$($kind.Name): the neighbour alone received one left click" ($received.Count -eq $times) "$($received.Count) of $times. $(Sum-Up @($done | ForEach-Object { if ($_.Clicked) { $_.Clicked } else { 'no click' } }))"
+  }
+  $names = @($done | ForEach-Object { if ($_.Asked) { $_.Asked -join ' and ' } else { 'nobody' } }); $not = @($done | Where-Object { $a = $_.Asked; if ($kind.Escape) { $a -contains 'right' } else { @($a -ne 'right').Count -or $a.Count -gt 1 } })
   # On its way the mouse is over the box's own window first, and Noren may well ask for that. What counts is who has the keyboard when the mouse rests.
   if ($kind.Moves) { $rest = if ($kind.Rests) { 'left' } else { 'right' }; $not = @($done | Where-Object { $_.Alone -ne "$rest, and the letter went to $($rest): z" }); Check "$($kind.Name): the mouse alone has brought the keyboard, a second later" ($done.Count -and -not $not) "$(Sum-Up @($done | ForEach-Object { $_.Alone })). Noren asked for: $(Sum-Up $names)" }
   elseif ($kind.Escape) { Check "$($kind.Name): Noren asks for nobody else" ($done.Count -and -not $not) (Sum-Up $names) }
-  # Windows brings the clicked window to the front by itself. But when it tells of the mouse coming onto that window, before it has done so, the keyboard follows the mouse there and Noren is right to ask (noren-hypr-clicked-1226-022257, noren-hypr-dropdown-1226-043525).
-  else { Check "$($kind.Name): Noren asks for nobody, or for the neighbour if Windows told of the mouse, and never for anybody else" ($done.Count -and -not $not) "for the neighbour in $(@($done | Where-Object { $_.Asked -contains 'right' }).Count) of $($done.Count) rounds. Windows told of the mouse in $(@($done | Where-Object { $_.Told.Count }).Count). $(Sum-Up $names)" }
+  else { Check "$($kind.Name): Noren asks at most once and only for the neighbour" ($done.Count -and -not $not) (Sum-Up $names) }
   Note "  a round, $($kind.Name)" $(if ($wrong) { $wrong[0].Story } elseif ($done) { $done[0].Story } else { 'none' })
 }
 Copy-Item "$dir\*.txt" $Out; Copy-Item C:\t\run\hypr\rig\hyprland.log $Out -ErrorAction SilentlyContinue; Copy-Item C:\t\home\.local\state\winmakase\logs\hypr-*.log $Out -ErrorAction SilentlyContinue
