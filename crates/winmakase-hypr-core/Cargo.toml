@@ -1,0 +1,25 @@
+[package]
+name = "winmakase-hypr-core"
+description = "What the stand-in for Hyprland decides: Omarchy's Lua config, the desktop as Hyprland would describe it, and what each request means. It cannot call Windows."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+# Pinned exactly, as everywhere in this repository. windows-sys is not to be among them.
+[dependencies]
+# Lua 5.4 is what Hyprland runs its config with; vendored, so no Lua is needed on the machine.
+mlua = { version = "=0.12.3", features = ["lua54", "vendored"] }
+noren-core = { path = "../noren-core" }
+# RE2-style syntax, which is what Hyprland matches window rules with.
+regex = "=1.13.2"
+# In the order we write it, which is Hyprland's. A kit has it so anyway, as the commands ask for it.
+serde_json = { version = "=1.0.145", features = ["preserve_order"] }
+# Winmakase's own config, as the other crates read it.
+toml = "=0.9.8"
+winmakase-paths = { path = "../winmakase-paths" }
+winmakase-profile = { path = "../winmakase-profile" }
+
+[lints.clippy]
+all = "deny"

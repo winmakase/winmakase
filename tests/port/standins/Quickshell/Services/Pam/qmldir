@@ -1,0 +1,4 @@
+module Quickshell.Services.Pam
+PamContext 0.1 PamContext.qml
+PamResult 0.1 PamResult.qml
+PamError 0.1 PamError.qml

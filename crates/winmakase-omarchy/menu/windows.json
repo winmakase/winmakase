@@ -1,0 +1,286 @@
+{
+  "keep": [
+    "apps",
+    "learn",
+    "learn.keybindings",
+    "learn.omarchy",
+    "learn.hyprland",
+    "learn.community",
+    "appearance",
+    "appearance.theme",
+    "appearance.background",
+    "appearance.top-bar",
+    "appearance.top-bar.hide",
+    "appearance.top-bar.show",
+    "appearance.top-bar.position.*",
+    "appearance.top-bar.background.*",
+    "appearance.top-bar.indicators",
+    "appearance.top-bar.indicators.clock.*",
+    "appearance.dock.*",
+    "trigger",
+    "trigger.toggle",
+    "trigger.toggle.idle-lock-on",
+    "trigger.toggle.idle-lock-off",
+    "trigger.emoji",
+    "trigger.capture",
+    "trigger.capture.text",
+    "trigger.capture.color",
+    "trigger.capture.qr",
+    "trigger.tests",
+    "trigger.tests.network-speedtest",
+    "trigger.tests.disk-speedtest",
+    "setup",
+    "setup.config",
+    "setup.default",
+    "setup.default.terminal",
+    "setup.default.editor",
+    "setup.keyboard",
+    "setup.plugin",
+    "setup.plugin.enable",
+    "setup.plugin.disable",
+    "setup.region",
+    "setup.region.language",
+    "install",
+    "install.style",
+    "install.style.background",
+    "remove",
+    "remove.theme",
+    "update",
+    "update.themes",
+    "update.process",
+    "update.process.shell",
+    "system",
+    "system.lock",
+    "system.suspend",
+    "system.hibernate",
+    "system.logout",
+    "system.reboot",
+    "system.shutdown"
+  ],
+  "change": {
+    "appearance.top-bar.indicators.battery-percentage-on": {
+      "label": "Battery %",
+      "when": "omarchy-hw-laptop"
+    },
+    "trigger.clipboard-history": {
+      "when": "[[ $(winmakase-omarchy clipboard-history) == \"on\" ]]"
+    },
+    "trigger.toggle.notifications-on": {
+      "when": "winmakase-omarchy silenced"
+    },
+    "trigger.toggle.notifications-off": {
+      "when": "! winmakase-omarchy silenced"
+    },
+    "trigger.toggle.nightlight-on": {
+      "label": "Nightlight",
+      "action": "xdg-open ms-settings:nightlight"
+    },
+    "trigger.toggle.screensaver-off": {
+      "label": "Screen Saver"
+    },
+    "trigger.capture.screenshot": {
+      "action": "xdg-open ms-screenclip:"
+    },
+    "trigger.capture.screenrecord": {
+      "action": "xdg-open 'ms-screenclip:?type=recording'"
+    },
+    "system.snapshots": {
+      "label": "System Restore",
+      "action": "omarchy-snapshot restore"
+    },
+    "setup.default.browser": {
+      "action": "xdg-open ms-settings:defaultapps"
+    },
+    "setup.default.terminal.alacritty": {
+      "when": "omarchy-default-terminal --installed alacritty",
+      "checked": "[[ $(omarchy-default-terminal) == \"alacritty\" ]]"
+    },
+    "setup.default.editor.plain": {
+      "label": "Notepad",
+      "when": "omarchy-default-editor --installed plain",
+      "checked": "[[ $(omarchy-default-editor) == \"plain\" ]]"
+    },
+    "setup.default.editor.neovim": {
+      "when": "omarchy-default-editor --installed nvim",
+      "checked": "[[ $(omarchy-default-editor) == \"nvim\" ]]"
+    },
+    "setup.default.editor.vscode": {
+      "when": "omarchy-default-editor --installed code",
+      "checked": "[[ $(omarchy-default-editor) == \"code\" ]]"
+    },
+    "setup.default.editor.cursor": {
+      "label": "Cursor",
+      "when": "omarchy-default-editor --installed cursor",
+      "checked": "[[ $(omarchy-default-editor) == \"cursor\" ]]"
+    },
+    "setup.default.editor.zed": {
+      "when": "omarchy-default-editor --installed zeditor",
+      "checked": "[[ $(omarchy-default-editor) == \"zeditor\" ]]"
+    },
+    "setup.default.editor.sublime": {
+      "when": "omarchy-default-editor --installed subl",
+      "checked": "[[ $(omarchy-default-editor) == \"subl\" ]]"
+    },
+    "setup.default.editor.helix": {
+      "when": "omarchy-default-editor --installed helix",
+      "checked": "[[ $(omarchy-default-editor) == \"helix\" ]]"
+    },
+    "setup.default.editor.vim": {
+      "when": "omarchy-default-editor --installed vim",
+      "checked": "[[ $(omarchy-default-editor) == \"vim\" ]]"
+    },
+    "setup.default.editor.emacs": {
+      "when": "omarchy-default-editor --installed emacs",
+      "checked": "[[ $(omarchy-default-editor) == \"emacs\" ]]"
+    },
+    "setup.security": {
+      "action": "xdg-open ms-settings:signinoptions"
+    },
+    "setup.config.hyprland": {
+      "action": "omarchy-launch-editor '~/.config/hypr/hyprland.lua'",
+      "when": "[[ -f ~/.config/hypr/hyprland.lua ]]"
+    },
+    "setup.keyboard.keybindings": {
+      "action": "omarchy-launch-editor '~/.config/hypr/bindings.lua'",
+      "when": "[[ -f ~/.config/hypr/bindings.lua ]]"
+    },
+    "setup.keyboard.inputs": {
+      "action": "xdg-open ms-settings:keyboard"
+    },
+    "setup.input": {
+      "label": "Mouse & Touchpad",
+      "action": "xdg-open ms-settings:mousetouchpad"
+    },
+    "install.style.theme": {
+      "when": "winmakase-omarchy has-git"
+    },
+    "setup.plugin.add": {
+      "when": "winmakase-omarchy has-git"
+    },
+    "setup.plugin.remove": {
+      "when": "winmakase-omarchy plugin-extras"
+    },
+    "setup.region.formats": {
+      "action": "xdg-open ms-settings:regionformatting"
+    },
+    "setup.region.timezone": {
+      "action": "xdg-open ms-settings:dateandtime"
+    },
+    "setup.network": {
+      "action": "xdg-open ms-settings:network"
+    },
+    "install": {
+      "action": "xdg-open ms-windows-store://home"
+    },
+    "remove": {
+      "action": "xdg-open ms-settings:appsfeatures"
+    },
+    "update.omarchy": {
+      "label": "Windows",
+      "action": "xdg-open ms-settings:windowsupdate"
+    },
+    "update.time": {
+      "action": "xdg-open ms-settings:dateandtime"
+    },
+    "update.password": {
+      "action": "xdg-open ms-settings:signinoptions"
+    },
+    "system.about": {
+      "action": "xdg-open ms-settings:about"
+    }
+  },
+  "add": {
+    "appearance.top-bar.weather": {
+      "icon": "󰖐",
+      "label": "Weather",
+      "description": "While it is on it asks geo.omarchy.org, wttr.in and open-meteo.com",
+      "checked": "[[ $(winmakase-omarchy weather) == \"on\" ]]",
+      "action": "winmakase-omarchy weather toggle"
+    },
+    "trigger.toggle.clipboard-history": {
+      "icon": "󰅇",
+      "label": "Clipboard History"
+    },
+    "trigger.toggle.clipboard-history.on": {
+      "icon": "󰅇",
+      "label": "Turn On",
+      "description": "The last 500 copies are kept in files on this PC",
+      "when": "[[ $(winmakase-omarchy clipboard-history) != \"on\" ]]",
+      "action": "winmakase-omarchy clipboard-history on"
+    },
+    "trigger.toggle.clipboard-history.off": {
+      "icon": "󰅇",
+      "label": "Turn Off & Delete",
+      "description": "Nothing you copy is kept any more, and what is there is deleted",
+      "when": "[[ $(winmakase-omarchy clipboard-history) == \"on\" ]]",
+      "action": "winmakase-omarchy clipboard-history off"
+    },
+    "setup.default.terminal.wt": {
+      "icon": "",
+      "label": "Windows Terminal",
+      "when": "omarchy-default-terminal --installed wt",
+      "checked": "[[ $(omarchy-default-terminal) == \"wt\" ]]",
+      "action": "omarchy-default-terminal wt"
+    },
+    "setup.default.terminal.powershell": {
+      "icon": "",
+      "label": "PowerShell",
+      "when": "omarchy-default-terminal --installed powershell",
+      "checked": "[[ $(omarchy-default-terminal) == \"powershell\" ]]",
+      "action": "omarchy-default-terminal powershell"
+    },
+    "setup.default.terminal.wezterm": {
+      "icon": "",
+      "label": "WezTerm",
+      "when": "omarchy-default-terminal --installed wezterm",
+      "checked": "[[ $(omarchy-default-terminal) == \"wezterm\" ]]",
+      "action": "omarchy-default-terminal wezterm"
+    },
+    "setup.default.terminal.config": {
+      "icon": "",
+      "label": "From the Config",
+      "description": "The one that config.toml names under omarchy.roles",
+      "when": "omarchy-default-terminal --installed config",
+      "checked": "[[ $(omarchy-default-terminal --from) == \"config\" ]]",
+      "action": "omarchy-default-terminal config"
+    },
+    "setup.default.editor.config": {
+      "icon": "",
+      "label": "From the Config",
+      "description": "The one that config.toml names under omarchy.roles",
+      "when": "omarchy-default-editor --installed config",
+      "checked": "[[ $(omarchy-default-editor --from) == \"config\" ]]",
+      "action": "omarchy-default-editor config"
+    },
+    "install.style.theme-without-git": {
+      "icon": "󰸌",
+      "label": "Theme",
+      "description": "Needs Git, which is not on this PC. In a terminal: winget install Git.Git",
+      "when": "! winmakase-omarchy has-git",
+      "action": "omarchy-launch-floating-terminal-with-presentation omarchy-theme-install"
+    },
+    "setup.plugin.add-without-git": {
+      "icon": "󰖟",
+      "label": "Add Plugin",
+      "description": "Needs Git, which is not on this PC. In a terminal: winget install Git.Git",
+      "when": "! winmakase-omarchy has-git",
+      "action": "omarchy-launch-floating-terminal-with-presentation omarchy-plugin-add"
+    },
+    "update.plugins": {
+      "icon": "󰐱",
+      "label": "Plugins",
+      "when": "winmakase-omarchy plugin-extras",
+      "action": "omarchy-launch-floating-terminal-with-presentation omarchy-plugin-update"
+    },
+    "system.close-windows": {
+      "icon": "󰖭",
+      "label": "Close All Windows",
+      "action": "omarchy-hyprland-window-close-all"
+    },
+    "setup.config.winmakase": {
+      "icon": "",
+      "label": "Winmakase",
+      "action": "winmakase-omarchy edit-config"
+    }
+  }
+}

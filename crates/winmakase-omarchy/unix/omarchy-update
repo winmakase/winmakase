@@ -1,0 +1,8 @@
+#!/bin/bash
+# From Winmakase. Its updates come from its own installer, which starts the session
+# and says where its program is.
+if [[ -z ${WINMAKASE_PROGRAM:-} ]]; then
+  echo "Updates come with an installed Winmakase." >&2
+  exit 1
+fi
+exec "$WINMAKASE_PROGRAM" update "$@"

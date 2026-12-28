@@ -1,0 +1,1 @@
+# Pictures of Omarchy's themes that stay out of the package, one a line, as theme/file. pack.ps1 refuses a name that the release doesn't have.

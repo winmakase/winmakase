@@ -1,0 +1,75 @@
+{
+  "from": {
+    "run": "shell-1222-174424",
+    "recorded": "2026-12-22",
+    "omarchy": "d7fd1fb6b7615d89fe3530184e0efed1b1141604",
+    "standIn": "E55DF99361F9E696D47689D0E7EA320B97EABBB647FECA39D6E95BCF61CCF3D2",
+    "where": "Windows Sandbox, one screen without a name of its own, GlazeWM behind the stand-in"
+  },
+  "steps": [
+    {
+      "ask": "winmakase/screens [{\"device\":\"\\\\\\\\.\\\\DISPLAY1\",\"height\":1066,\"name\":\"\\\\\\\\.\\\\DISPLAY1\",\"scale\":1,\"width\":1918,\"x\":0,\"y\":0}]"
+    },
+    {
+      "ask": "[[BATCH]]j/getoption decoration:rounding;j/getoption general:gaps_out;j/getoption animations:enabled"
+    },
+    {
+      "ask": "j/status"
+    },
+    {
+      "ask": "j/workspaces"
+    },
+    {
+      "ask": "j/monitors"
+    },
+    {
+      "ask": "j/clients"
+    },
+    {
+      "ask": "j/devices"
+    },
+    {
+      "ask": "j/monitors all"
+    },
+    {
+      "ask": "reload",
+      "events": [
+        "configreloaded>>"
+      ]
+    },
+    {
+      "ask": "hyprsunset temperature"
+    },
+    {
+      "ask": "j/binds"
+    },
+    {
+      "ask": "j/activeworkspace"
+    },
+    {
+      "ask": "dispatch o.workspaces.focus(3, \"\\\\.\\DISPLAY1\")",
+      "events": [
+        "createworkspace>>3",
+        "createworkspacev2>>3,3",
+        "workspace>>3",
+        "workspacev2>>3,3",
+        "destroyworkspace>>1",
+        "destroyworkspacev2>>1,1"
+      ]
+    },
+    {
+      "ask": "dispatch hl.dsp.global(\"omarchy:menu.root\")",
+      "events": [
+        "globalshortcut>>omarchy:menu.root,1",
+        "globalshortcut>>omarchy:menu.root,0"
+      ]
+    },
+    {
+      "ask": "dispatch hl.dsp.global(\"omarchy:ipc.omarchy.dock.apps\")",
+      "events": [
+        "globalshortcut>>omarchy:ipc.omarchy.dock.apps,1",
+        "globalshortcut>>omarchy:ipc.omarchy.dock.apps,0"
+      ]
+    }
+  ]
+}

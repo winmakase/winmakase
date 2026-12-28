@@ -1,0 +1,122 @@
+# WHAT A KIT HAS TO PASS. One line for each scenario, "owner: scenario", and behind it, where it applies, "-Loaded" (lane2's Sandbox only), "on vm,lane1" (only there; without it
+# any lane that can), and last "if shell has winmakase-wallpaper": a word that lies in quickshell.exe, and a kit whose shell lacks it gets "not for this shell" in the table. Each owner writes only the lines with his own name. Keep it short: what guards a release, not what is good to know.
+#
+# A scenario of the gate
+#  - has a name that stays. Not the build's number: the next kit has another.
+#  - takes what the gate gives it: the shell from C:\t\qs, the commands from C:\t\cmds, Noren from C:\t\noren\winmakase-hypr.exe, all of them laid out of the kit's zip, and that zip
+#    itself in C:\t\install\zip-next. No build of its own choosing.
+#  - judges the thing itself, a log or a count or an invariant, and not one probe that can land beside it.
+#  - says in its head how often it must run, if one green says too little, and why:   # Runs 3 times with -Loaded: 5 of 6 had the fault
+#    Without "with -Loaded" it is for the unloaded run. More than 5 is not counted: such a fault needs a witness and not repeats.
+#  - says in its head which programs it is about:   # Must have run: quickshell, winmakase-hypr      (a red when one of them never ran; "nothing of the kit, why" where that is so)
+#  - never waits by the clock. The table says how often it does.
+#  - takes two minutes at most, all its runs together, or says in its head what in it takes so long:   # Takes long: a real install, twice
+# "about noren, shell": the parts of a kit that the line is about, of noren (Noren and the stand-in for Hyprland), shell, commands and session (with the installer). A gate with -Since asks only for the lines
+# about a part that changed (sandbox/host/changed.ps1). WHAT WAS RED ONCE FOR A FAULT IN A PART IS ABOUT THAT PART, whatever its name says. A line without the word is always asked: that is the core of every
+# gate, and a new line, until its owner says what it is about. "about whole": only in the whole gate, the one before a kit gets its name.
+# The whole list takes an hour and a half at most on one lane. A new line buys its seconds from an old one: the ten longest stand at the table's foot, with what the whole takes.
+
+says nothing about: the tiler's scenarios in crates/noren-win/sandbox
+
+rig: shell
+rig: click about noren, shell
+rig: monitors-away on vm about noren, session
+rig: lock on vm about noren, shell, session
+# "restart" and "judges" judge the rig and no kit. publish.ps1 wants a green one of each instead, since tests/sandbox last changed.
+rig: no program of the kit opens another to read its memory
+rig: no program has ReadProcessMemory, NtQueryInformationProcess
+rig: no file has a path of the PC it was built on
+rig: every program says who made it, except git/usr/bin/jq.exe
+rig: keys from lane1-desk
+
+# install: these take the packed zip itself, from install\guest\zip-next, and install it. session-update-real also takes the kit before, from zip-before.
+# session-rough crashes Explorer and holds it still on purpose, to see what a stop does then. In a test machine only.
+install: install-ordinary-150 on vm about session
+install: install-fresh
+install: install-over on vm about session
+install: install-git on vm about session
+install: install-line on vm about session
+install: session about session
+install: session-update-real about session
+install: session-rough about session
+install: session-switches about noren, shell, session
+install: session-restart on vm about session
+install: session-wayback -Person on vm
+install: session-drift about noren, session
+install: session-look about shell, commands, session
+install: session-taken about noren, session
+install: session-theirs about session
+install: session-plugins about session
+install: session-private about session
+install: session-keeper about session
+install: session-banners about session
+install: session-box about session
+install: session-other-user on vm about session
+install: session-asks on lane2 about shell, commands, session
+install: session-silent about session
+install: defender from any-desk about whole: with the cloud on. Owed beside it, and no condition of it: signed against unsigned on lane1, which took the unsigned one
+
+# port: the shell itself. They take the shell and the commands as the gate gives them.
+port: port-kvm on lane2 about shell
+port: port-tray about noren, shell
+port: port-bare about shell, commands
+port: port-private about shell
+port: port-pipes about shell
+port: port-by-path about shell
+port: port-away about shell
+# port-born crashes Explorer twelve times beside the shell, and has three monitors go and come back. Red on 50432c5, whose tray window stayed beside a new Explorer in 5 of 12. Two minutes.
+port: port-born on vm about shell, session
+# port-cards: the shell says itself when Omarchy's cards come, and the keeper takes Windows' banners away on that word. Red on e7c1844, which never says it. 37 seconds.
+port: port-cards on vm about shell, session
+port: port-keyboard about noren, shell
+port: port-icons on vm about shell
+port: port-screens about shell
+port: port-audio on lane2 about shell
+# port-slow holds services of Windows still, one after the other and for seconds, as they stand at a sign-in. In a test machine only.
+port: port-slow about shell
+port: walk from lane1-desk
+
+# cmds: what guards the commands. They take the shell and the commands as the gate gives them.
+cmds: cmds-notify about shell, commands
+cmds: cmds-settings about noren, shell, commands, session
+cmds: cmds-mount about commands
+cmds: cmds-clipboard about commands
+cmds: cmds-type-this about noren, shell, commands
+cmds: cmds-panels on vm,lane1 about noren, shell, commands
+cmds: cmds-plugins-added about commands
+cmds: cmds-agent on vm,vm2 about commands
+cmds: cmds-keys on vm about noren, shell, commands
+cmds: cmds-minimize about noren, commands
+cmds: cmds-console on vm,vm2,vm3 about noren, commands
+cmds: cmds-picker about shell, commands
+cmds: cmds-windows-has about noren, commands
+cmds: cmds-windows-apps on vm,vm2,vm3 about noren, commands
+cmds: cmds-says-true about noren, commands
+cmds: cmds-speed about shell, commands
+# Red on kit twelve as it should be; its mend is in the port, up to d1727b8, and this line goes in with that shell.
+cmds: cmds-new-apps about shell, commands
+
+# tiler: Noren. Each takes Noren from C:\t\noren (its COMMIT.txt is the record), the shell from C:\t\qs and the commands from C:\t\cmds, through behind.ps1. A line is written here when the scenario has first run that way. Rounds are inside each; none needs a second run.
+# tiler: red on kit seven as it should be; its mend is d8995a7 (two keys of our own stayed down for Windows).
+tiler: noren-hypr about noren
+# tiler: the next two are red on kit six as they should be; their mends are in kit seven (61f79a1, a window that keeps coming to the top, and b3552e1, a minimised window with a
+# box open; 50432df, the box that closes for the mouse).
+tiler: noren-hypr-dialogs about noren
+tiler: noren-hypr-clicked on lane2, lane1 about noren
+tiler: noren-hypr-display on lane2 about noren
+tiler: noren-hypr-win about noren
+tiler: noren-hypr-line on vm,vm2 about noren
+# tiler: red on kit six as it should be; its mend is in kit seven (b858a1a, ours over the wallpaper). With -Person, as only then an administrator's window is open; what it says about such a
+# window behind one that closes has its mend in b5e0054.
+tiler: noren-hypr-over -Person on vm about noren, shell if shell has winmakase-wallpaper
+tiler: noren-hypr-alttab about noren, shell
+# tiler: red on kit seven as it should be; its mend is 170c919d (a window moved by hand between a stop and a start was taken back).
+tiler: noren-hypr-again about noren
+
+# step4: monitors that go and come, and a program that fills one: a game is left alone, a film and a maximised window are ours. All three were red on nine or on a try since. step4-screen is what its code has to make green still.
+step4: step4-start-away about noren, session
+step4: step4-game about noren, shell, session
+step4: step4-film about noren
+
+# keys: the volume keys, from the press to what Windows says its volume is. Red on kit eleven as it should be (went by 2, not by Omarchy's 5, and its display did not come). Only lane2's Sandbox has a sound device.
+keys: keys-sound on lane2 about shell, commands, noren

@@ -1,0 +1,824 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two monitors, two windows on the first: Alacritty, then chrome, which has the focus.
+
+# Super+Shift+Ctrl+Right sends chrome to the other monitor, which then goes.
+> dispatch o.workspaces.move_window_to_monitor("r")
+< ok
+* movewindow>>5e00000000b1,11
+* movewindowv2>>5e00000000b1,11,11
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> output remove KEY-2
+< ok
+* moveworkspace>>11,KEY-1
+* moveworkspacev2>>11,11,KEY-1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* monitorremoved>>KEY-2
+* monitorremovedv2>>1,KEY-2,
+* changeworkspaceid>>11,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 26, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "2",
+<     "id": 2,
+<     "type": "normal",
+<     "name": "2",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+# It comes back.
+> output create headless KEY-2
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* moveworkspace>>2,KEY-2
+* moveworkspacev2>>2,2,KEY-2
+* monitoradded>>KEY-2
+* monitoraddedv2>>1,KEY-2,
+* changeworkspaceid>>2,11
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 26, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< },{
+<     "id": 1,
+<     "name": "KEY-2",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 960,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": false,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE","HW_CURSOR"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "11",
+<     "id": 11,
+<     "type": "normal",
+<     "name": "11",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [972, 12],
+<     "size": [936, 516],
+<     "workspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "floating": false,
+<     "monitor": 1,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+# Both go.
+> output remove KEY-2
+< ok
+* moveworkspace>>11,KEY-1
+* moveworkspacev2>>11,11,KEY-1
+* monitorremoved>>KEY-2
+* monitorremovedv2>>1,KEY-2,
+* changeworkspaceid>>11,2
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+> output remove KEY-1
+< ok
+* monitorremoved>>KEY-1
+* monitorremovedv2>>0,KEY-1,
+* moveworkspace>>1,FALLBACK
+* moveworkspacev2>>1,1,FALLBACK
+* moveworkspace>>2,FALLBACK
+* moveworkspacev2>>2,2,FALLBACK
+* createworkspace>>3
+* createworkspacev2>>3,3
+* focusedmon>>FALLBACK,3
+* focusedmonv2>>FALLBACK,3
+* monitoradded>>FALLBACK
+* monitoraddedv2>>0,FALLBACK,
+* createworkspace>>21
+* createworkspacev2>>21,21
+* activewindow>>,
+* activewindowv2>>
+* workspace>>21
+* workspacev2>>21,21
+* destroyworkspace>>3
+* destroyworkspacev2>>3,3
+* changeworkspaceid>>1,22
+* changeworkspaceid>>2,23
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>22
+* workspacev2>>22,22
+* destroyworkspace>>21
+* destroyworkspacev2>>21,21
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* closelayer>>omarchy-bar
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "FALLBACK",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "22",
+<         "id": 22,
+<         "type": "normal",
+<         "name": "22"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 1,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/activeworkspace
+< {
+<     "address": "22",
+<     "id": 22,
+<     "type": "normal",
+<     "name": "22",
+<     "monitor": "FALLBACK",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }
+
+> j/activewindow
+< {
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 12],
+<     "size": [1896, 1056],
+<     "workspace": {
+<         "address": "22",
+<         "id": 22,
+<         "type": "normal",
+<         "name": "22"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< }
+
+# The first comes back, then the second.
+> output create headless KEY-1
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>23
+* workspacev2>>23,23
+* moveworkspace>>22,KEY-1
+* moveworkspacev2>>22,22,KEY-1
+* monitoradded>>KEY-1
+* monitoraddedv2>>1,KEY-1,
+* changeworkspaceid>>22,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* moveworkspace>>23,KEY-1
+* moveworkspacev2>>23,23,KEY-1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* monitorremoved>>FALLBACK
+* monitorremovedv2>>0,FALLBACK,
+* monitorremoved>>FALLBACK
+* monitorremovedv2>>0,FALLBACK,
+* changeworkspaceid>>23,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> j/monitors
+< [{
+<     "id": 1,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 1,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "2",
+<     "id": 2,
+<     "type": "normal",
+<     "name": "2",
+<     "monitor": "KEY-1",
+<     "monitorID": 1,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> output create headless KEY-2
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* moveworkspace>>2,KEY-2
+* moveworkspacev2>>2,2,KEY-2
+* monitoradded>>KEY-2
+* monitoraddedv2>>0,KEY-2,
+* changeworkspaceid>>2,11
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 1,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "11",
+<     "id": 11,
+<     "type": "normal",
+<     "name": "11",
+<     "monitor": "KEY-2",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 12],
+<     "size": [936, 516],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 1,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [972, 12],
+<     "size": [936, 516],
+<     "workspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]

@@ -1,0 +1,88 @@
+[package]
+name = "winmakase-session"
+description = "Starts, watches and ends a Winmakase session, and gives the ordinary desktop back."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "winmakase_session"
+path = "src/lib.rs"
+doctest = false
+
+# For a terminal.
+[[bin]]
+name = "winmakase"
+path = "src/main.rs"
+
+# The keeper, and what the Start menu runs. No console.
+[[bin]]
+name = "winmakase-session"
+path = "src/bin/winmakase-session.rs"
+
+# What a user's PATH leads to. It hands on to the version that is set up.
+[[bin]]
+name = "winmakase-launcher"
+path = "src/bin/winmakase-launcher.rs"
+
+# Pinned exactly, as everywhere in this repository.
+[dependencies]
+winmakase-paths = { path = "../winmakase-paths" }
+winmakase-profile = { path = "../winmakase-profile" }
+winmakase-start = { path = "../winmakase-start" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.145"
+toml = "=0.9.8"
+# For the Start menu's entries and the task at sign-in, which only COM can write.
+windows = { version = "=0.61.3", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_TaskScheduler",
+    "Win32_System_Variant",
+    "UI_Notifications_Management",
+    "Win32_UI_Shell",
+] }
+# What makes an interface of Windows' that is in no list of its own asks for this by name.
+windows-core = "=0.61.2"
+windows-sys = { version = "=0.61.2", features = [
+    "Wdk_System_SystemInformation",
+    "Wdk_System_SystemServices",
+    "Wdk_System_Threading",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_System_Environment",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winmakase-profile = { path = "../winmakase-profile" }
+
+[lints.clippy]
+all = "deny"

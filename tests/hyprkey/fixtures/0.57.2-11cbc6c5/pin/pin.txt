@@ -1,0 +1,598 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two monitors, KEY-1 with workspace 1 and KEY-2 with 11. Alacritty and chrome are tiles on 1, and chrome has the focus.
+
+# Before.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< warning: =[C]:-1: Window does not qualify to be pinned
+
+# A tile is asked to be pinned.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+> [[BATCH]]dispatch hl.dsp.window.float({ window = "address:0x5e00000000b1", action = "on" }) ; dispatch hl.dsp.window.resize({ window = "address:0x5e00000000b1", x = 1300, y = 900 }) ; dispatch hl.dsp.window.center({ window = "address:0x5e00000000b1" }) ; dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" }) ; dispatch hl.dsp.window.alter_zorder({ window = "address:0x5e00000000b1", mode = "top" }) ; dispatch hl.dsp.window.tag({ window = "address:0x5e00000000b1", tag = "+pop" })
+< ok
+< 
+< 
+< ok
+< 
+< 
+< ok
+< 
+< 
+< ok
+< 
+< 
+< ok
+< 
+< 
+< ok
+* changefloatingmode>>5e00000000b1,1
+* pin>>5e00000000b1,1
+
+# Popped out.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* workspace>>2
+* workspacev2>>2,2
+
+# An empty workspace on the same monitor.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 11; chrome on 2 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+
+# And back.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000a1" })
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+# The tile has the focus.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating pinned
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty loses it
+@ chrome has it
+
+# To the empty workspace, from the tile.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 11; chrome on 2 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+
+# Back with the pinned one in the focus.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000a1" })
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty loses it
+@ chrome has it
+
+! open Second Two
+* windowtitle>>5e00000000d1
+* windowtitlev2>>5e00000000d1,Two
+* openwindow>>5e00000000d1,2,Second,Two
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Second has it
+@ chrome loses it
+
+# Another window opens on workspace 2.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 11; Second on 2; chrome on 2 floating pinned
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ Second loses it
+
+# Back to 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 11; Second on 2; chrome on 1 floating pinned
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty loses it
+@ Second has it
+
+# And to 2 again.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 11; Second on 2; chrome on 2 floating pinned
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ monitor = "KEY-2" })
+< ok
+* activewindow>>,
+* activewindowv2>>
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ Second loses it
+
+# The other monitor, which is empty.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 11; Second on 2; chrome on 2 floating pinned
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 1440, 270
+
+> dispatch hl.dsp.focus({ workspace = "12" })
+< ok
+* createworkspace>>12
+* createworkspacev2>>12,12
+* workspace>>12
+* workspacev2>>12,12
+* destroyworkspace>>11
+* destroyworkspacev2>>11,11
+
+# Another workspace of the other monitor.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 12; Second on 2; chrome on 2 floating pinned
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 1440, 270
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* focusedmon>>KEY-1,2
+* focusedmonv2>>KEY-1,2
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+# Back to 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 12; Second on 2; chrome on 1 floating pinned
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty loses it
+@ chrome has it
+
+# The scratchpad opens.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1 and special:scratchpad; KEY-2 shows 12; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+
+# And closes.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 12; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.window.move({ workspace = "2" })
+< ok
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The pinned one is moved to workspace 2, and 1 is shown.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 12; Second on 2; chrome on 2 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* workspace>>1
+* workspacev2>>1,1
+
+# Workspace 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 12; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.window.move({ monitor = "KEY-2" })
+< ok
+* movewindow>>5e00000000b1,12
+* movewindowv2>>5e00000000b1,12,12
+* focusedmon>>KEY-2,12
+* focusedmonv2>>KEY-2,12
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The pinned one is moved to the other monitor.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 12; Second on 2; chrome on 12 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1440, 283
+
+> dispatch hl.dsp.focus({ workspace = "13" })
+< ok
+* createworkspace>>13
+* createworkspacev2>>13,13
+* movewindow>>5e00000000b1,13
+* movewindowv2>>5e00000000b1,13,13
+* workspace>>13
+* workspacev2>>13,13
+* destroyworkspace>>12
+* destroyworkspacev2>>12,12
+
+# Another workspace of that one.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13; Second on 2; chrome on 13 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1440, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.window.move({ workspace = "special:scratchpad", silent = true })
+< ok
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* activespecial>>special:scratchpad,KEY-2
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The pinned one is put on the scratchpad.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 13 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1440, 270
+
+> dispatch hl.dsp.window.move({ window = "address:0x5e00000000b1", workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# And on workspace 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.window.fullscreen({ mode = "fullscreen" })
+< ok
+
+# The pinned one is to be fullscreen.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.window.fullscreen({ mode = "fullscreen" })
+< ok
+
+# And no more.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.window.float({ action = "off" })
+< ok
+* changefloatingmode>>5e00000000b1,0
+
+# The pinned one is to be a tile.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+* workspace>>2
+* workspacev2>>2,2
+@ Second has it
+@ chrome loses it
+
+# Workspace 2 after that.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.window.float({ window = "address:0x5e00000000b1", action = "on" })
+< ok
+* changefloatingmode>>5e00000000b1,1
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< ok
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* pin>>5e00000000b1,1
+
+# It floats and is pinned, on a workspace nobody sees.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 2 floating pinned
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ Second loses it
+@ chrome has it
+
+# Workspace 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 715, 283
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< ok
+* pin>>5e00000000b1,0
+
+# Pinned once more, which lets it go.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 715, 283
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+* workspace>>2
+* workspacev2>>2,2
+@ Second has it
+@ chrome loses it
+
+# Workspace 2.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ Second loses it
+@ chrome has it
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< ok
+* pin>>5e00000000b1,1
+
+# Pinned again on workspace 1, with the focus.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 715, 283
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* workspace>>2
+* workspacev2>>2,2
+
+> dispatch hl.dsp.focus({ window = "class:Second" })
+< ok
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Second has it
+@ chrome loses it
+
+# To 2, and there the other window has the focus.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 2 floating pinned
+
+? letter: Second | active: Second | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.focus({ workspace = "1" })
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ Second loses it
+
+# Back to 1, where the pinned one was the last.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13 and special:scratchpad; Second on 2; chrome on 1 floating pinned
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activespecial>>,KEY-2
+* activespecialv2>>,,KEY-2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty loses it
+@ chrome has it
+
+! open Third Three
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,Three
+* openwindow>>5e00000000c1,special:scratchpad,Third,Three
+* activewindow>>Third,Three
+* activewindowv2>>5e00000000c1
+@ Third has it
+@ chrome loses it
+
+# A window on the scratchpad, which has the focus.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1 and special:scratchpad; KEY-2 shows 13; Second on 2; Third on special:scratchpad; chrome on 1 floating pinned
+
+? letter: Third | active: Third | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Third loses it
+@ chrome has it
+
+# The scratchpad closes.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 1; KEY-2 shows 13; Second on 2; Third on special:scratchpad; chrome on 1 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+> dispatch hl.dsp.workspace.move({ workspace = "1", monitor = "KEY-2" })
+< ok
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* focusedmon>>KEY-2,13
+* focusedmonv2>>KEY-2,13
+* destroyworkspace>>13
+* destroyworkspacev2>>13,13
+* moveworkspace>>1,KEY-2
+* moveworkspacev2>>1,1,KEY-2
+
+# Workspace 1 goes to the other monitor.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s%s", m.name, m.active_workspace.name, m.active_special_workspace and " and " .. m.active_special_workspace.name or "") end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "") end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1; KEY-1 shows 2; KEY-2 shows 1; Second on 2; Third on special:scratchpad; chrome on 2 floating pinned
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1919, 539

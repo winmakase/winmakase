@@ -1,0 +1,680 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two windows side by side on workspace 1: Alacritty, then chrome, which has the focus.
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# The panel is there first and asks for: none. Then the menu, for all of it. Then the panel asks for that too.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The same, and the panel goes first.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The same without the menu.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: exclusive
+@ Alacritty loses it
+@ panel has it
+
+? letter: panel | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The panel is there first and asks for: demand. Then the menu, for all of it. Then the panel asks for that too.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The same, and the panel goes first.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The same without the menu.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+! panel wants the keyboard: exclusive
+@ Alacritty loses it
+@ panel has it
+
+? letter: panel | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The menu is there first and has all of it. The panel comes and asks for nothing, then for some, then for all.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu panel | mouse: 244, 283
+
+! panel wants the keyboard: demand
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu panel | mouse: 244, 283
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# Both ask for all of it from the start. The first one asks for less, and then again for all.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! open --surface panel exclusive corner
+* openlayer>>panel
+@ Alacritty loses it
+@ panel has it
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ menu has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! panel wants the keyboard: demand
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar panel menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+# The panel is there first and asks for: none. Then the menu, for all of it. Then the panel asks for that too.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The same, and the panel goes first.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The same without the menu.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: exclusive
+@ chrome loses it
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The panel is there first and asks for: demand. Then the menu, for all of it. Then the panel asks for that too.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The same, and the panel goes first.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The same without the menu.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+! panel wants the keyboard: exclusive
+@ chrome loses it
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The menu is there first and has all of it. The panel comes and asks for nothing, then for some, then for all.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! open --surface panel none corner
+* openlayer>>panel
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu panel | mouse: 901, 500
+
+! panel wants the keyboard: demand
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu panel | mouse: 901, 500
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar menu panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# Both ask for all of it from the start. The first one asks for less, and then again for all.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+! open --surface panel exclusive corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ menu has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! panel wants the keyboard: demand
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! panel wants the keyboard: exclusive
+@ menu loses it
+@ menu has it
+@ panel has it
+@ panel loses it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar panel menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+@ panel has it
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500

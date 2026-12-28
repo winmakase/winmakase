@@ -1,0 +1,515 @@
+# Every command Omarchy's menu, key bindings and shell name, and how it fares on
+# Windows. Counted against the pinned Omarchy checkout on 2026-12-22.
+#
+# native    winmakase-omarchy answers to the name; a test holds this list to its table
+# bash      Omarchy's own script does its job as it is, given Git's bash and MSYS2's jq
+# hyprctl   the script is sound but asks Hyprland; it works as far as hyprctl does
+# linux     needs something Windows has no counterpart for; the note says what
+#
+# used says who names it: menu, key, shell. Empty means a native command calls
+# it, or people type it. Status is about the script, not the menu: a Linux-only
+# command can still have a menu row, pointed at something else by menu/windows.json.
+
+[native]
+omarchy-runs-hyprsunset = { used = "shell", note = "asked when the bar's night light is clicked; opens Windows' page for it" }
+omarchy-toggle-nightlight = { used = "menu shell", note = "opens Windows' page for it, and always counts as off: Windows documents no way to ask" }
+omarchy-bluetooth = { used = "shell", note = "on, off, toggle, pair, connect, disconnect and forget. Never run against a real adapter yet" }
+omarchy-dns = { used = "menu shell", note = "shows what Windows uses; a change is a card that points to its settings" }
+omarchy-tailscale-bridge = { used = "shell", note = "never any: a bridge is a second Tailscale" }
+pkexec = { used = "", note = "refuses: Omarchy's scripts get no administrator rights" }
+sudo = { used = "shell", note = "refuses, also where Windows' own sudo is switched on; for a time zone it points to Windows' settings" }
+timedatectl = { used = "shell", note = "this computer's zone and the list of zones; nothing else" }
+omarchy-capture-color = { used = "menu key" }
+omarchy-capture-qr = { used = "menu", note = "copied with Windows' marks for a secret" }
+omarchy-capture-screenrecording = { used = "menu key shell", note = "opens Snipping Tool; the bar and the menu hear that nothing is recording" }
+omarchy-capture-screenshot = { used = "menu key", note = "opens Snipping Tool, which asks for the kind itself" }
+omarchy-capture-text = { used = "menu key", note = "reads the languages that are set up in Windows; OMARCHY_OCR_LANGS is not asked" }
+omarchy-clipboard-paste-file = { used = "shell", note = "pictures" }
+omarchy-clipboard-paste-text = { used = "shell" }
+omarchy-menu-timezone = { used = "menu shell", note = "Windows' page for it" }
+omarchy-reminder = { used = "menu key shell", note = "answers the bar that there are none, and opens Windows' Clock to set one; Omarchy's own are systemd timers" }
+omarchy-menu-share = { used = "menu key", note = "says that it doesn't work yet; Omarchy's needs LocalSend" }
+omarchy-update-available = { used = "shell", note = "says what Winmakase's installer left in .local/state/winmakase/update-available; without that file nothing" }
+omacalc = { used = "key", note = "Windows' calculator unless the config names another" }
+omarchy-agent = { used = "key shell", note = "Omarchy's own script, in a terminal that is opened first and with the PATH as it is now; with no agent chosen, the agents panel on the monitor in use" }
+omarchy-agent-account-add = { used = "shell", note = "one account for each agent, whose program has to be there; keys are for OpenCode itself" }
+omarchy-agent-account-remove = { used = "shell" }
+omarchy-agent-usage-update = { used = "shell", note = "always finds nothing: the 23 scripts that would look are Python" }
+omarchy-audio-input-mute = { used = "key" }
+omarchy-audio-output-sink = { used = "shell", note = "each output is its own on Windows" }
+omarchy-audio-output-switch = { used = "key", note = "the next output, for programs and calls alike, as the audio panel does" }
+omarchy-audio-output-volume = { used = "key shell" }
+omarchy-audio-sink-availability = { used = "shell", note = "nothing to say: Windows leaves unplugged devices out itself" }
+omarchy-bar = { used = "menu key shell", note = "its rarer verbs run the script" }
+omarchy-cmd-missing = { used = "shell" }
+omarchy-cmd-present = { used = "menu shell" }
+omarchy-default-editor = { used = "menu shell", note = "keeps the choice in Omarchy's file; installs nothing, and leaves alone what Windows opens text files with" }
+omarchy-default-terminal = { used = "menu shell", note = "keeps the choice in Omarchy's file; installs nothing" }
+omarchy-dock = { used = "menu key shell", note = "its rarer verbs run the script" }
+omarchy-hibernation-available = { used = "menu" }
+omarchy-hw-aarch64 = { used = "menu" }
+omarchy-hw-laptop = { used = "menu" }
+omarchy-system-stats = { used = "", note = "no load average: Windows has none" }
+omarchy-battery-status = { used = "shell", note = "no charge limit and nothing of the last sleep. Run on one laptop so far, with a full battery" }
+omarchy-battery-present = { used = "" }
+omarchy-power-present = { used = "" }
+omarchy-powerprofiles-list = { used = "shell" }
+omarchy-powerprofiles-set = { used = "shell", note = "Windows keeps one for the mains and one for the battery, so without a name it changes nothing" }
+omarchy-hw-display = { used = "shell", note = "a laptop's own screen" }
+omarchy-brightness-display = { used = "key shell", note = "a laptop's own screen; screens on a cable stay as they are, and Windows handles the brightness keys itself" }
+omarchy-hw-touchscreen = { used = "menu" }
+omarchy-hw-x86 = { used = "menu" }
+omarchy-i18n = { used = "shell", note = "plurals and foreign numbers run the script" }
+omarchy-install-ai-cli = { used = "menu shell", note = "installs nothing; says how to get the program" }
+omarchy-language = { used = "shell", note = "Omarchy's own text only" }
+omarchy-launch-1password = { used = "key" }
+omarchy-launch-app = { used = "menu key shell", note = "app names go through the config first" }
+omarchy-launch-browser = { used = "key shell" }
+omarchy-launch-discord-community = { used = "menu" }
+omarchy-launch-editor = { used = "menu key" }
+omarchy-launch-files = { used = "key" }
+omarchy-launch-files-cwd = { used = "key" }
+omarchy-launch-floating-terminal-with-presentation = { used = "menu shell" }
+omarchy-launch-manual = { used = "menu" }
+omarchy-launch-or-focus = { used = "key" }
+omarchy-launch-or-focus-tui = { used = "key" }
+omarchy-launch-or-focus-webapp = { used = "key" }
+omarchy-launch-shell = { used = "key shell" }
+omarchy-launch-signal = { used = "key" }
+omarchy-launch-spotify = { used = "key" }
+omarchy-launch-terminal = { used = "key" }
+omarchy-launch-tui = { used = "key shell", note = "a program of the user's own gets the user's own surroundings, as from an ordinary terminal; Omarchy's commands and lines for bash have the session's" }
+omarchy-launch-versions = { used = "shell", note = "always knows none: Omarchy asks pacman for them" }
+omarchy-launch-webapp = { used = "menu key" }
+omarchy-menu = { used = "key shell" }
+omarchy-menu-emoji = { used = "menu" }
+omarchy-menu-emoji-insert = { used = "shell" }
+omarchy-menu-images = { used = "", note = "small pictures as Omarchy's, made by Windows; videos are left out" }
+omarchy-menu-plugin = { used = "menu", note = "without copying one of Omarchy's own" }
+omarchy-plugin-add = { used = "menu", note = "fetches beside the others, and refuses links and names that Windows takes for something else" }
+omarchy-plugin-remove = { used = "menu" }
+omarchy-plugin-update = { used = "menu", note = "fetches beside the plugin in use and keeps what the plugin has written in its folder" }
+omarchy-menu-keybindings = { used = "shell", note = "needs a Hyprland server that says what a key runs" }
+omarchy-models = { used = "shell", note = "always finds nothing: the engine behind it only runs on Linux" }
+omarchy-disk-speedtest = { used = "shell", note = "four files past Windows' cache, eight seconds each way, and what the volume counts; as Omarchy's" }
+omarchy-system-stats-memory = { used = "", note = "says that it doesn't work on Windows yet; without /proc Omarchy's finds no memory at all" }
+omarchy-hyprland-monitor-internal-mirror = { used = "menu key shell", note = "left to Windows' settings, whose page opens" }
+omarchy-hyprland-monitor-layout = { used = "shell", note = "left to Windows' settings, whose page opens" }
+omarchy-hyprland-monitor-resolution = { used = "shell", note = "reads it; changing it is left to Windows' settings, whose page opens" }
+omarchy-hyprland-monitor-rotate = { used = "shell", note = "reads it; changing it is left to Windows' settings, whose page opens" }
+omarchy-hyprland-monitor-scaling = { used = "key shell", note = "reads the scale; changing it is left to Windows' settings, whose page opens" }
+omarchy-hyprland-window-minimize = { used = "key", note = "what the script does, without bash" }
+omarchy-monitor-state = { used = "shell", note = "the brightness of a laptop's own screen; a screen on a cable has none" }
+omarchy-network-band = { used = "shell", note = "says which band is in use; Windows chooses it" }
+omarchy-network-captive-portal = { used = "key shell", note = "the same window and profile of its own; goes when Windows says that the internet is there; does not pause Tailscale" }
+omarchy-network-qr = { used = "shell", note = "says that it doesn't work on Windows yet; the panel shows its button on Wi-Fi whatever is answered" }
+omarchy-network-speedtest = { used = "shell", note = "starts Omarchy's own client, omarchy-speedtest.exe, unchanged; without a connection it says so" }
+omarchy-network-status = { used = "shell", note = "from Windows' own tables, without asking for the user's location" }
+omarchy-network-wifi = { used = "shell", note = "on, off, connect, disconnect and forget; never asks which networks are near by, as Windows wants the user's location for that" }
+omarchy-notification-dismiss = { used = "" }
+omarchy-notification-send = { used = "key shell", note = "with buttons, pictures and click commands once the port takes them; until then text only" }
+omarchy-osd = { used = "key shell" }
+omarchy-region = { used = "menu shell" }
+omarchy-region-cn = { used = "menu" }
+omarchy-region-global = { used = "menu" }
+omarchy-restart-shell = { used = "menu key shell" }
+omarchy-shell = { used = "menu key shell" }
+omarchy-sleep-disabled = { used = "menu" }
+omarchy-snapshot = { used = "menu shell", note = "restore opens Windows' System Restore, or says that System Protection is off; there are no snapshots of our own" }
+omarchy-state = { used = "" }
+omarchy-system = { used = "menu" }
+omarchy-system-lock = { used = "menu key shell", note = "Windows' lock screen" }
+omarchy-theme-bg-current = { used = "" }
+omarchy-theme-bg-install = { used = "menu", note = "opens the folder in the file manager" }
+omarchy-theme-bg-next = { used = "shell" }
+omarchy-theme-bg-set = { used = "shell" }
+omarchy-theme-bg-switcher = { used = "shell" }
+omarchy-theme-list = { used = "" }
+omarchy-theme-refresh = { used = "" }
+omarchy-theme-set = { used = "key shell", note = "without the Hyprland, browser and terminal parts; Windows' apps are light or dark as the theme is" }
+omarchy-theme-set-templates = { used = "" }
+omarchy-theme-switcher = { used = "shell" }
+omarchy-theme-extras = { used = "menu" }
+omarchy-theme-install = { used = "menu", note = "from public https addresses and folders on this PC; a theme that is there goes only when the new one is on" }
+omarchy-theme-remove = { used = "menu shell", note = "without a name it asks through the menu" }
+omarchy-theme-update = { used = "menu", note = "fetches beside the theme in use, and leaves one alone that somebody has changed" }
+omarchy-git-url-check = { used = "", note = "stricter: public https addresses and folders on this PC only" }
+omarchy = { used = "", note = "finds the command as Omarchy's script does and prefers ours; help and lists are the script's" }
+omarchy-toggle = { used = "key" }
+omarchy-toggle-bar = { used = "menu key shell" }
+omarchy-toggle-enabled = { used = "menu" }
+omarchy-toggle-idle = { used = "menu key", note = "while it says stay awake, winmakase-omarchy stay-awake keeps the PC and its screen on; a lock that a company sets still comes" }
+omarchy-toggle-notification-silencing = { used = "menu", note = "winmakase-omarchy stay-awake follows what the shell writes down about it, and renews the menu's two rows" }
+omarchy-toggle-screensaver = { used = "menu", note = "opens Windows' own dialog for the screen saver and the lock" }
+omarchy-hyprland-workspace-layout-toggle = { used = "key shell", note = "between tiling and floating; scrolling isn't built. Omarchy's script does the change" }
+omawrite = { used = "key", note = "Windows' editor unless the config names another" }
+omarchy-default-agent = { used = "key shell", note = "any agent whose program is on the PC; for others it says how to get them, as nothing is installed from here" }
+omarchy-agent-prompt = { used = "", note = "for plugins" }
+omarchy-version = { used = "", note = "of the Omarchy this is built on; for plugins" }
+notify-send = { used = "", note = "buttons and waiting for an answer are left out; for plugins" }
+gtk-launch = { used = "shell", note = "the ids that the dock and the launcher list" }
+uwsm-app = { used = "", note = "starts an app or one of the session's commands; for plugins" }
+python = { used = "", note = "the user's own Python, whatever its program is called; for the scripts of plugins" }
+python3 = { used = "", note = "like python; says how to get it where there is none, instead of Windows' stand-in that opens the Store" }
+dropbox-cli = { used = "shell", note = "start and running; stop says that only Dropbox' own menu pauses it" }
+wl-copy = { used = "", note = "text and pictures; --sensitive keeps a copy out of every history" }
+wl-paste = { used = "shell", note = "text and png pictures; what is marked as secret is never given out" }
+xdg-open = { used = "" }
+xdg-terminal-exec = { used = "key" }
+xkbcli = { used = "shell", note = "list: what a layout is called and its language, for the bar; compile-keymap: only whether Windows has such a layout, no keymap" }
+
+[bash]
+omarchy-agent-logo = { used = "shell" }
+omarchy-audio-source-switch = { used = "key", note = "asks the shell, whose media service knows Windows' players" }
+omarchy-authenticated-github = { used = "menu", note = "answers no: gh keeps its login elsewhere on Windows" }
+omarchy-battery-low = { used = "shell" }
+omarchy-display-text-size = { used = "shell", note = "Omarchy's own text; GTK and the terminals have nothing to set here" }
+omarchy-hook = { used = "key" }
+omarchy-hyprland-toggle-enabled = { used = "menu", note = "reads a flag file" }
+omarchy-icons-extras = { used = "menu" }
+omarchy-input-method = { used = "key", note = "cycle asks the shell; the rest is Python for fcitx5" }
+omarchy-launch-nautilus = { used = "", note = "calls omarchy-launch-files, which is ours" }
+omarchy-launch-nautilus-cwd = { used = "", note = "calls omarchy-launch-files-cwd, which is ours" }
+omarchy-notification-battery = { used = "key" }
+omarchy-notification-time = { used = "key" }
+omarchy-notification-weather = { used = "key", note = "not run: it goes to the network" }
+omarchy-provision-next-boot = { used = "key", note = "keeps a list of files" }
+omarchy-refresh-dock = { used = "menu" }
+omarchy-refresh-hyprland = { used = "menu", note = "copies the shipped Lua files, with backups" }
+omarchy-refresh-shell = { used = "menu" }
+omarchy-refresh-tmux = { used = "menu", note = "copies the file; there is no tmux" }
+omarchy-shell-config = { used = "shell" }
+omarchy-theme-current = { used = "", note = "for plugins" }
+omarchy-theme-set-glass = { used = "key", note = "edits files only Hyprland and Linux terminals read; omarchy-theme-set leaves it out" }
+omarchy-toggle-suspend = { used = "" }
+omarchy-update = { used = "menu shell", note = "a script of ours instead of Omarchy's, unix/omarchy-update: asks Winmakase's own program" }
+omarchy-weather-icon = { used = "shell", note = "not run: it goes to the network" }
+omarchy-weather-location = { used = "shell", note = "not run: a lookup goes to the network" }
+
+[hyprctl]
+omarchy-capture-webcam-resize = { used = "key" }
+omarchy-device-touchpad = { used = "menu key" }
+omarchy-device-touchscreen = { used = "menu" }
+omarchy-hyprland-animations-off = { used = "menu" }
+omarchy-hyprland-corners = { used = "menu shell" }
+omarchy-hyprland-focus-app = { used = "shell" }
+omarchy-hyprland-monitor-internal = { used = "menu key" }
+omarchy-hyprland-monitor-persist = { used = "key" }
+omarchy-hyprland-window-close-all = { used = "key", note = "Windows keeps the key; a row of ours in the System menu runs it" }
+omarchy-hyprland-window-gaps-toggle = { used = "menu key" }
+omarchy-hyprland-window-pop = { used = "key" }
+omarchy-hyprland-window-single-square-aspect-toggle = { used = "menu key" }
+omarchy-hyprland-window-tile = { used = "key" }
+omarchy-hyprland-window-tiled-fullscreen-toggle = { used = "key" }
+omarchy-hyprland-window-transparency = { used = "menu shell" }
+omarchy-hyprland-window-transparency-toggle = { used = "key" }
+omarchy-hyprland-window-width = { used = "key" }
+omarchy-hyprland-workspace-layout-current = { used = "shell" }
+omarchy-hyprland-workspace-layout-default = { used = "menu shell" }
+omarchy-restart-hyprctl = { used = "shell" }
+omarchy-system-lid-close = { used = "key" }
+omarchy-system-lid-open = { used = "key" }
+omarchy-toggle-animations = { used = "menu key" }
+omarchy-toggle-fullscreen-desktop = { used = "key" }
+omarchy-toggle-input-device = { used = "key" }
+
+[linux]
+omarchy-agent-account-rename = { used = "shell", note = "sudo, systemctl, journalctl, busctl" }
+omarchy-agent-account-use = { used = "shell", note = "sudo, systemctl, journalctl, busctl" }
+omarchy-agent-instructions = { used = "shell", note = "links files into the session's home, where no Windows agent looks" }
+omarchy-agent-launcher = { used = "shell", note = "update-desktop-database" }
+omarchy-agent-make = { used = "shell", note = "sudo, systemctl, journalctl" }
+omarchy-apply-bluetooth-privacy = { used = "menu", note = "sudo, systemctl" }
+omarchy-apply-timezone = { used = "shell", note = "iw" }
+omarchy-audio-input-set-default = { used = "shell", note = "wpctl, pactl" }
+omarchy-audio-mv7plus = { used = "shell", note = "reads /sys or /proc" }
+omarchy-audio-output-set-default = { used = "shell", note = "wpctl, pactl" }
+omarchy-bar-text-color = { used = "shell", note = "magick" }
+omarchy-battery-limit = { used = "shell", note = "busctl" }
+omarchy-bluetooth-power = { used = "shell", note = "bluetoothctl, rfkill" }
+omarchy-boot-backend = { used = "menu shell", note = "limine" }
+omarchy-boot-switch = { used = "menu", note = "sudo, efibootmgr, findmnt, lsblk" }
+omarchy-boot-sync = { used = "shell", note = "findmnt, btrfs, pacman, bootctl" }
+omarchy-branding-about = { used = "menu", note = "dresses fastfetch; About opens Windows settings" }
+omarchy-branding-screensaver = { used = "menu", note = "dresses the Linux screensaver" }
+omarchy-brightness-keyboard = { used = "key shell", note = "brightnessctl; laptop firmware does this on Windows" }
+omarchy-camera = { used = "shell", note = "v4l2-ctl, wpctl, python3, systemctl" }
+omarchy-camera-privacy = { used = "key", note = "python3, brightnessctl" }
+omarchy-capture-region = { used = "key", note = "slurp, hyprpicker" }
+omarchy-capture-screenrecording-with-webcam = { used = "menu", note = "v4l2-ctl, gpu-screen-recorder, pactl, ffmpeg" }
+omarchy-channel-current = { used = "menu shell", note = "pacman" }
+omarchy-channel-set = { used = "menu", note = "gum, sudo, pacman" }
+omarchy-clipboard-open = { used = "shell", note = "reads the shell's own clipboard history" }
+omarchy-clipboard-send = { used = "shell", note = "tailscale" }
+omarchy-default-browser = { used = "menu shell", note = "xdg-settings" }
+omarchy-default-dictation = { used = "menu shell", note = "every backend is a Linux package" }
+omarchy-device-gpu-hybrid = { used = "menu", note = "sudo, supergfxctl, systemctl, gum" }
+omarchy-dictation = { used = "key", note = "every speech backend is a Linux package" }
+omarchy-drive-automount = { used = "key", note = "udisksctl, busctl" }
+omarchy-drive-unlock = { used = "key shell", note = "lsblk, udisksctl" }
+omarchy-font-current = { used = "shell", note = "fontconfig. Its answer is right only where fc-match exists" }
+omarchy-font-list = { used = "shell", note = "fontconfig" }
+omarchy-font-set = { used = "shell", note = "fontconfig, and Qt does not read it on Windows" }
+omarchy-games-retro-install = { used = "menu", note = "update-desktop-database" }
+omarchy-games-vibes-install = { used = "menu", note = "gum" }
+omarchy-games-vibes-remove = { used = "menu", note = "games fetched by a Linux installer" }
+omarchy-games-vibes-update = { used = "menu", note = "games fetched by a Linux installer" }
+omarchy-hw-aarch64-apple = { used = "menu key", note = "refuses to run without a Linux /usr/bin; the answer is no" }
+omarchy-hw-dell-xps-haptic-touchpad = { used = "menu", note = "reads /sys or /proc" }
+omarchy-hw-fingerprint = { used = "menu", note = "reads /sys or /proc" }
+omarchy-hw-hybrid-gpu = { used = "menu", note = "supergfxctl" }
+omarchy-hw-laptop-closed = { used = "shell", note = "busctl" }
+omarchy-hw-nvidia = { used = "key", note = "reads /sys or /proc" }
+omarchy-hw-nvidia-display = { used = "key", note = "reads /sys or /proc" }
+omarchy-hw-nvidia-gsp = { used = "key", note = "reads /sys or /proc" }
+omarchy-hw-nvidia-without-gsp = { used = "key", note = "reads /sys or /proc" }
+omarchy-hw-touchpad = { used = "menu", note = "udevadm" }
+omarchy-hw-tpm2 = { used = "menu", note = "reads /sys or /proc" }
+omarchy-hw-webcam = { used = "menu", note = "v4l2-ctl" }
+omarchy-hyprland-monitor-watch = { used = "key", note = "socat" }
+omarchy-hyprland-session-lock-stranded = { used = "shell", note = "hyprlock" }
+omarchy-hyprland-software-rendering = { used = "key", note = "busctl" }
+omarchy-icons-install = { used = "menu", note = "gum" }
+omarchy-icons-remove = { used = "menu", note = "desktop icon sets" }
+omarchy-icons-set = { used = "menu", note = "desktop icon sets" }
+omarchy-icons-switcher = { used = "menu", note = "desktop icon sets" }
+omarchy-icons-update = { used = "menu", note = "desktop icon sets" }
+omarchy-install-ai-chatgpt = { used = "menu", note = "pacman" }
+omarchy-install-ai-claude = { used = "menu", note = "pacman" }
+omarchy-install-ai-herdr = { used = "menu", note = "sudo" }
+omarchy-install-ai-hermes = { used = "menu", note = "sudo" }
+omarchy-install-ai-openclaw = { used = "menu", note = "gtk-launch" }
+omarchy-install-ai-t3-code = { used = "menu", note = "gum, gtk-launch" }
+omarchy-install-and-launch = { used = "menu", note = "gtk-launch" }
+omarchy-install-app = { used = "menu", note = "sudo, pkexec, pacman" }
+omarchy-install-browser = { used = "menu", note = "tailscale, ss, systemctl, getent" }
+omarchy-install-cli-basecamp = { used = "menu", note = "sudo, pkexec, pacman" }
+omarchy-install-cli-hey = { used = "menu", note = "sudo, pkexec, pacman" }
+omarchy-install-dev-env = { used = "menu", note = "mise" }
+omarchy-install-docker-dbs = { used = "menu", note = "gum, docker, sudo" }
+omarchy-install-editor-emacs = { used = "menu", note = "gtk-launch" }
+omarchy-install-editor-helix = { used = "menu", note = "pacman, sudo" }
+omarchy-install-editor-vscode = { used = "menu", note = "gtk-launch" }
+omarchy-install-editor-zed = { used = "menu", note = "gtk-launch" }
+omarchy-install-font = { used = "menu", note = "pacman, sudo, fc-list" }
+omarchy-install-gaming-battlenet = { used = "menu", note = "gum, update-desktop-database" }
+omarchy-install-gaming-epic = { used = "menu", note = "gtk-launch" }
+omarchy-install-gaming-geforce-now = { used = "menu", note = "flatpak" }
+omarchy-install-gaming-heroic = { used = "menu", note = "gtk-launch" }
+omarchy-install-gaming-lutris = { used = "menu", note = "sudo, python3" }
+omarchy-install-gaming-retroarch = { used = "menu", note = "reads /sys or /proc" }
+omarchy-install-gaming-steam = { used = "menu", note = "gtk-launch" }
+omarchy-install-gaming-tools = { used = "menu", note = "sudo" }
+omarchy-install-gaming-xbox-cloud = { used = "menu", note = "gum, and a web app entry for Linux browsers" }
+omarchy-install-gaming-xbox-controllers = { used = "menu", note = "pacman, sudo, modprobe" }
+omarchy-install-phone = { used = "menu", note = "update-desktop-database" }
+omarchy-install-preinstalls = { used = "menu", note = "gum" }
+omarchy-install-service-1password = { used = "menu", note = "sudo, gum" }
+omarchy-install-service-dropbox = { used = "menu", note = "pacman, sudo" }
+omarchy-install-service-microsoft = { used = "menu", note = "gtk-update-icon-cache, gum" }
+omarchy-install-service-nordvpn = { used = "menu", note = "sudo, systemctl, gum" }
+omarchy-install-service-once = { used = "menu", note = "sudo, systemctl" }
+omarchy-install-service-signal = { used = "menu", note = "pacman" }
+omarchy-install-service-tailscale = { used = "menu", note = "tailscale, sudo, systemctl" }
+omarchy-install-terminal = { used = "menu", note = "pacman, sudo" }
+omarchy-kernel = { used = "menu shell", note = "sudo, pkexec" }
+omarchy-launch-about = { used = "menu key", note = "fastfetch" }
+omarchy-launch-docker-tui = { used = "key", note = "pkexec" }
+omarchy-launch-screensaver = { used = "menu shell", note = "a terminal per screen running Linux tools; Windows has its own" }
+omarchy-launch-terminal-herdr = { used = "key", note = "herdr" }
+omarchy-launch-terminal-tmux = { used = "key", note = "tmux" }
+omarchy-menu-herdr-keybindings = { used = "menu key", note = "herdr" }
+omarchy-menu-region-formats = { used = "menu", note = "sudo, pkexec" }
+omarchy-menu-tmux-keybindings = { used = "key", note = "tmux" }
+omarchy-models-launchers = { used = "shell", note = "update-desktop-database" }
+omarchy-network-password = { used = "shell", note = "nmcli" }
+omarchy-network-suggest-timezone = { used = "shell", note = "ip, nmcli, timedatectl, sudo" }
+omarchy-network-wifi-connected = { used = "menu", note = "ip, busctl" }
+omarchy-pkg-add-curated = { used = "menu", note = "sudo, pkexec" }
+omarchy-pkg-aur-install = { used = "menu", note = "yay, fzf, sudo" }
+omarchy-pkg-drop = { used = "menu", note = "pacman, sudo" }
+omarchy-pkg-install = { used = "menu", note = "pacman, fzf, sudo" }
+omarchy-pkg-missing = { used = "shell", note = "pacman" }
+omarchy-pkg-present = { used = "menu shell", note = "pacman" }
+omarchy-pkg-remove = { used = "menu", note = "yay, fzf, sudo, pacman" }
+omarchy-powerprofiles-cycle = { used = "key", note = "power-profiles-daemon" }
+omarchy-powerprofiles-init = { used = "key", note = "power-profiles-daemon" }
+omarchy-powerprofiles-monitor = { used = "key", note = "busctl" }
+omarchy-provision-first-run = { used = "key", note = "first login on a new Linux install" }
+omarchy-provision-owner = { used = "shell", note = "getent, gum, systemctl, localectl" }
+omarchy-refresh-hyprsunset = { used = "menu", note = "hyprsunset" }
+omarchy-region-set = { used = "menu", note = "pacman mirrors" }
+omarchy-remove-ai-amp = { used = "menu", note = "pacman" }
+omarchy-remove-ai-antigravity = { used = "menu", note = "pacman" }
+omarchy-remove-ai-chatgpt = { used = "menu", note = "pacman" }
+omarchy-remove-ai-claude = { used = "menu", note = "pacman" }
+omarchy-remove-ai-cli = { used = "menu", note = "pacman, sudo, systemctl, journalctl" }
+omarchy-remove-ai-grok-bot = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-ai-hermes = { used = "menu", note = "systemctl, python3, gum" }
+omarchy-remove-ai-lm-studio = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-ai-ollama = { used = "menu", note = "sudo, systemctl" }
+omarchy-remove-ai-openclaw = { used = "menu", note = "systemctl, gtk-update-icon-cache, gum" }
+omarchy-remove-ai-perplexity = { used = "menu", note = "gum" }
+omarchy-remove-ai-t3-code = { used = "menu", note = "update-desktop-database" }
+omarchy-remove-browser = { used = "menu", note = "xdg-settings, sudo" }
+omarchy-remove-dev-env = { used = "menu", note = "mise, sudo" }
+omarchy-remove-dictation-hex = { used = "menu", note = "systemctl" }
+omarchy-remove-dictation-superwhisper = { used = "menu", note = "systemctl" }
+omarchy-remove-dictation-voxtype = { used = "menu", note = "voxtype, systemctl" }
+omarchy-remove-gaming-battlenet = { used = "menu", note = "update-desktop-database, gum" }
+omarchy-remove-gaming-epic = { used = "menu", note = "pacman" }
+omarchy-remove-gaming-geforce-now = { used = "menu", note = "flatpak" }
+omarchy-remove-gaming-heroic = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-lutris = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-minecraft = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-moonlight = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-retroarch = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-steam = { used = "menu", note = "pacman" }
+omarchy-remove-gaming-tools = { used = "menu", note = "pacman, sudo" }
+omarchy-remove-gaming-xbox-cloud = { used = "menu", note = "update-desktop-database" }
+omarchy-remove-gaming-xbox-controllers = { used = "menu", note = "sudo" }
+omarchy-remove-launcher-entry = { used = "shell", note = "update-desktop-database, pacman, sudo, flatpak" }
+omarchy-remove-phone = { used = "menu", note = "update-desktop-database" }
+omarchy-remove-preinstalls = { used = "menu", note = "gum" }
+omarchy-remove-service-1password = { used = "menu", note = "sudo" }
+omarchy-remove-service-dropbox = { used = "menu", note = "pacman" }
+omarchy-remove-service-microsoft = { used = "menu", note = "update-desktop-database" }
+omarchy-remove-service-tailscale = { used = "menu", note = "tailscale, systemctl, sudo" }
+omarchy-restart-audio = { used = "menu", note = "systemctl, wpctl, sudo" }
+omarchy-restart-bluetooth = { used = "menu", note = "rfkill" }
+omarchy-restart-browser = { used = "menu", note = "keeps a hidden browser ready with systemd; Windows browsers do that themselves" }
+omarchy-restart-hyprsunset = { used = "menu", note = "hyprsunset" }
+omarchy-restart-trackpad = { used = "menu", note = "udevadm, sudo, modprobe" }
+omarchy-restart-wifi = { used = "menu", note = "rfkill, nmcli" }
+omarchy-restart-xcompose = { used = "menu", note = "systemctl, fcitx5" }
+omarchy-security-fido2 = { used = "menu", note = "sudo" }
+omarchy-security-fingerprint = { used = "menu shell", note = "busctl, fprintd, pacman, sudo" }
+omarchy-security-password = { used = "menu", note = "findmnt, lsblk, sudo, cryptsetup" }
+omarchy-security-passwordless-login = { used = "menu shell", note = "findmnt, lsblk, cryptsetup, systemctl" }
+omarchy-security-passwordless-sudo = { used = "menu", note = "sudo" }
+omarchy-security-secure-boot = { used = "menu", note = "efibootmgr, sudo, gum, pacman" }
+omarchy-security-ssh-agent = { used = "menu", note = "systemctl" }
+omarchy-security-ssh-key = { used = "menu", note = "keys kept in a TPM by a Linux agent" }
+omarchy-security-ssh-publish = { used = "menu", note = "wl-copy" }
+omarchy-security-ssh-revoke = { used = "menu", note = "keys kept in a TPM by a Linux agent" }
+omarchy-security-ssh-sync = { used = "menu", note = "keys kept in a TPM by a Linux agent" }
+omarchy-security-sshd = { used = "menu", note = "sudo, systemctl, gum" }
+omarchy-security-sudoless-docker = { used = "menu", note = "docker, gum, sudo" }
+omarchy-security-tpm = { used = "menu", note = "sudo, getent, tpm2, gum" }
+omarchy-setup-git = { used = "menu", note = "asks with gum" }
+omarchy-setup-hostname = { used = "menu", note = "gum, sudo, hostnamectl" }
+omarchy-setup-input = { used = "menu", note = "fcitx5" }
+omarchy-setup-keyboard = { used = "menu", note = "edits the compositor keyboard; Windows owns the layout" }
+omarchy-setup-security-fingerprint-enroll = { used = "shell", note = "busctl, fprintd, pacman" }
+omarchy-sudo-docker = { used = "menu", note = "docker" }
+omarchy-sudo-passwordless = { used = "shell", note = "sudo" }
+omarchy-system-factory-reset = { used = "menu", note = "sudo, getent, gum, findmnt" }
+omarchy-system-session = { used = "key", note = "systemctl" }
+omarchy-system-sleep-lock = { used = "shell", note = "busctl, systemctl" }
+omarchy-system-tiny = { used = "menu key", note = "systemctl, sudo" }
+omarchy-system-wake = { used = "shell", note = "brightnessctl, sudo, ddcutil, busctl" }
+omarchy-tailscale-send = { used = "shell", note = "tailscale" }
+omarchy-theme-bg-boot-intro = { used = "shell", note = "reads /sys or /proc" }
+omarchy-theme-set-tiny = { used = "key", note = "systemd-run" }
+omarchy-toggle-crash-capture = { used = "menu", note = "systemctl" }
+omarchy-transcode = { used = "menu key", note = "magick, ffmpeg, wl-copy" }
+omarchy-tray-context-menu = { used = "shell", note = "busctl" }
+omarchy-tui-install = { used = "menu", note = "gtk-update-icon-cache, gum" }
+omarchy-tui-remove = { used = "menu", note = "update-desktop-database" }
+omarchy-update-firmware = { used = "menu", note = "sudo, fwupdmgr" }
+omarchy-update-memory = { used = "menu", note = "sudo, systemctl, gum" }
+omarchy-update-time = { used = "menu", note = "sudo, systemctl" }
+omarchy-voice = { used = "menu key shell", note = "Python and Linux speech services" }
+omarchy-webapp-install = { used = "menu", note = "gtk-update-icon-cache, gum" }
+omarchy-webapp-remove = { used = "menu", note = "update-desktop-database" }
+omarchy-windows-vm = { used = "menu", note = "pkexec, docker-compose, getent, docker" }
+
+# What key bindings run besides Omarchy's own commands.
+[programs]
+btop = "Task Manager, unless the config names another under activity"
+cliamp = "launched by name; it needs one installed or named in the config"
+eject = "linux"
+inotifywait = "missing on purpose: the shell starts it again a second after it ends, but never when it isn't found, so one that can't really watch would be started for ever"
+obsidian = "launched by name through omarchy-launch-app"
+systemctl = "linux: autostart asks it for a hidden browser and nothing else"
+
+# Python scripts of Omarchy's that our python3 answers for, with a Python or without one.
+# By the path inside Omarchy's folder, where a last * stands for any end. `ends` is the exit
+# code and `says` what the caller is told. A path that begins with plugins/ is a plugin's,
+# wherever that folder is, and `runs` names a command of ours that gets the script's own arguments instead.
+#
+# Two need what only Linux has, and the shell starts them again five seconds after they end.
+# The others take the user's sign-ins with AI services. Python for Windows has no fcntl, which
+# stops them today, but it also knows only the user's real home and not the session's.
+[scripts]
+"bin/omarchy-agent-account-state" = { ends = 1, says = "Winmakase doesn't run this script of Omarchy's: it reads and moves your sign-ins with AI services.", note = "undecided" }
+"bin/omarchy-agent-account-transfer" = { ends = 1, says = "Winmakase doesn't run this script of Omarchy's: it hands on your sign-ins with AI services.", note = "undecided" }
+"bin/omarchy-agent-usage-*" = { ends = 1, says = "Winmakase doesn't run Omarchy's usage scripts: most of them use your sign-in with an AI service.", note = "undecided; nothing in the shell starts them, as omarchy-agent-usage-update is ours" }
+"plugins/crmne.omastats/process-actions.py" = { runs = "omastats-process-actions", note = "ends only what has no window, isn't Windows' and isn't ours; a window is asked to close" }
+"plugins/crmne.omastats/sampler.py" = { runs = "omastats-sampler", note = "OmaStats' numbers come from /proc and /sys, or from a program for Linux that it brings; ours says the same from Windows" }
+"shell/plugins/panels/dropbox/status.py" = { runs = "dropbox-status", note = "from the file that Dropbox for Windows documents; whether it is uploading it tells nobody, so the panel never shows that" }
+"default/input-methods/indicator.py" = { runs = "input-language", note = "follows Fcitx over D-Bus; without it only passes on Super+I, and so does ours" }
+"shell/plugins/services/idle/screensaver.py" = { ends = 78, note = "hears over D-Bus which apps keep the screen on; 78 is its own code for no session bus, after which it isn't started again" }
+
+# Written like commands in the sources, but the names of windows, folders, plugins,
+# units and the like. There is no such script to run.
+[not_commands]
+names = [
+  "omarchy-action",
+  "omarchy-actions",
+  "omarchy-agent-action",
+  "omarchy-background",
+  "omarchy-bar-drag-ghost",
+  "omarchy-bar-mist",
+  "omarchy-bar-move-ghost",
+  "omarchy-battery",
+  "omarchy-boot-secure",
+  "omarchy-browser",
+  "omarchy-browser-prewarm",
+  "omarchy-clipboard",
+  "omarchy-clipboard-init",
+  "omarchy-clipboard-prune",
+  "omarchy-dock-apps",
+  "omarchy-dock-preview",
+  "omarchy-emacs",
+  "omarchy-emojis",
+  "omarchy-exec-argv",
+  "omarchy-fingerprint",
+  "omarchy-floating-open",
+  "omarchy-floating-workspace",
+  "omarchy-glyph",
+  "omarchy-held",
+  "omarchy-hyprland-titlebars",
+  "omarchy-image-selector",
+  "omarchy-keyboard-panel",
+  "omarchy-keyboard-panel-dismiss",
+  "omarchy-launch",
+  "omarchy-local-ai",
+  "omarchy-lock-fingerprint",
+  "omarchy-lock-password",
+  "omarchy-lock-preview",
+  "omarchy-menu-packages",
+  "omarchy-mode-floated",
+  "omarchy-mode-opened",
+  "omarchy-notifications",
+  "omarchy-notifications-state",
+  "omarchy-plain-body",
+  "omarchy-platform",
+  "omarchy-polkit",
+  "omarchy-recovery-key",
+  "omarchy-reminders",
+  "omarchy-remote-screen-share",
+  "omarchy-restart-cover",
+  "omarchy-screensaver",
+  "omarchy-shutdown",
+  "omarchy-software-rendering",
+  "omarchy-speed-test",
+  "omarchy-splash",
+  "omarchy-splash-scale",
+  "omarchy-sticky",
+  "omarchy-terminal",
+  "omarchy-tiny-launcher",
+  "omarchy-tiny-status",
+  "omarchy-titlebar",
+  "omarchy-webapp-handler",
+]

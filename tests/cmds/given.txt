@@ -1,0 +1,6 @@
+# As tests/port/given.txt says, from LAB/artifacts/cmds/guest. The first is OmaStats, a plugin by Carmine Paolino (MIT): a pack of github.com/crmne/omastats from 9ef8233a8a5b9fb8df6d8c50340e18dff7b90d13 (1.10.0) to d1963745d3300c11db503e0c15578644dc52d193 (1.11.0).
+# The second is OmaSettings, a plugin by Tobias Wiking (MIT): github.com/twiking/omasettings at dfadccb1e7350f7cfebc37c40d390c58883f26d2, without its tests and pictures.
+# The third is a fixture of the test and nothing that we ship: as much of Git for Windows 2.56.1.2 as a clone from this disk takes. A lane has no Git, and neither has an ordinary PC. All three run in a test machine only.
+plugins/omastats-next.pack ac7966fbcd747b65a97d982eafc675b6740ef007a54ae1f8c60a68eef6283136
+plugins/omasettings.tar b0e6166eb7590abbfa05915a48e073725bcc982b227692e7f43b5980240a2f5d
+git/git-2.56.1.tar.gz c4c7f9158f579fc0edb855cc067d11d1b421bb054c70a39940071149333d695b

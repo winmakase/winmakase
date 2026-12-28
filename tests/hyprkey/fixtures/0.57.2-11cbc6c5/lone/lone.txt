@@ -1,0 +1,282 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# One monitor with a bar of 26 along the top. Alacritty and chrome beside each other, then chrome alone.
+
+> getoption layout:single_window_aspect_ratio
+< vec2: [0, 0]
+< set: false
+
+> getoption layout:single_window_aspect_ratio_tolerance
+< float: 0.100000
+< set: false
+
+> eval hl.monitor({ output = "KEY-1", mode = "1920x1080@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+# Two tiles, and no shape is asked for.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Alacritty 12,38 941x1030; chrome 967,38 941x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 4, 1 } } })
+< ok
+
+# Two tiles, and a shape that is far from what they have.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Alacritty 12,38 941x1030; chrome 967,38 941x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 } } })
+< ok
+
+# Two tiles, and a square is asked for, as Omarchy does it.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Alacritty 12,38 941x1030; chrome 967,38 941x1030
+
+> getoption layout:single_window_aspect_ratio
+< vec2: [1, 1]
+< set: true
+
+> j/getoption layout:single_window_aspect_ratio
+< {"option": "layout:single_window_aspect_ratio", "vec2": [1,1], "set": true }
+
+! close Alacritty
+* closewindow>>5e00000000a1
+
+# Chrome alone.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.monitor({ output = "KEY-1", mode = "1920x1080@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+# On 1920x1080 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.monitor({ output = "KEY-1", mode = "2560x1440@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+# On 2560x1440 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 585,38 1390x1390
+
+> eval hl.monitor({ output = "KEY-1", mode = "3840x2160@60", position = "0x0", scale = 1.5, transform = 0 })
+< ok
+
+# On 3840x2160 1.5: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 585,38 1390x1390
+
+> eval hl.monitor({ output = "KEY-1", mode = "3440x1440@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+# On 3440x1440 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 1025,38 1390x1390
+
+> eval hl.monitor({ output = "KEY-1", mode = "1920x1080@60", position = "0x0", scale = 1, transform = 1 })
+< ok
+
+# On 1920x1080 1 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,445 1056x1056
+
+> eval hl.monitor({ output = "KEY-1", mode = "1280x1024@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+# On 1280x1024 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 153,38 974x974
+
+> eval hl.monitor({ output = "KEY-1", mode = "1280x1024@60", position = "0x0", scale = 1, transform = 1 })
+< ok
+
+# On 1280x1024 1 1: width, height, scale and how it is turned.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1000x1230
+
+> eval hl.monitor({ output = "KEY-1", mode = "1920x1080@60", position = "0x0", scale = 1, transform = 0 })
+< ok
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 4, 3 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 4 3.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 273,38 1374x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 16, 9 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 16 9.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 21, 9 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 21 9.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,148 1896x810
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 2 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 1 2.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 704,38 513x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 0, 1 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 0 1.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 962,38 -4x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 0 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 1 0.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 0, 0 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+# The shape is 0 0.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0 } })
+< ok
+
+# A square, and each side may be 0 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.05 } })
+< ok
+
+# A square, and each side may be 0.05 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.2 } })
+< ok
+
+# A square, and each side may be 0.2 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.22 } })
+< ok
+
+# A square, and each side may be 0.22 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 445,38 1030x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.3 } })
+< ok
+
+# A square, and each side may be 0.3 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.5 } })
+< ok
+
+# A square, and each side may be 0.5 too little.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> eval hl.config({ layout = { single_window_aspect_ratio = { 1, 1 }, single_window_aspect_ratio_tolerance = 0.1 } })
+< ok
+
+> dispatch hl.dsp.window.fullscreen({ mode = "maximized" })
+< ok
+* fullscreen>>1
+
+# Maximized.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 12,38 1896x1030
+
+> dispatch hl.dsp.window.fullscreen({ mode = "maximized" })
+< ok
+* fullscreen>>0
+
+> dispatch hl.dsp.window.float({ action = "toggle" })
+< ok
+* changefloatingmode>>5e00000000b1,1
+
+# It floats.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome floating 725,306 470x494
+
+> dispatch hl.dsp.window.float({ action = "toggle" })
+< ok
+* changefloatingmode>>5e00000000b1,0
+
+! open Second Two
+* windowtitle>>5e00000000d1
+* windowtitlev2>>5e00000000d1,Two
+* openwindow>>5e00000000d1,1,Second,Two
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# A second tile.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Second 967,38 941x1030; chrome 12,38 941x1030
+
+> dispatch hl.dsp.window.float({ action = "toggle" })
+< ok
+* changefloatingmode>>5e00000000d1,1
+
+# The second one floats, over the only tile.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Second floating 955,31 960x1044; chrome 445,38 1030x1030
+
+> dispatch hl.dsp.window.float({ action = "toggle" })
+< ok
+* changefloatingmode>>5e00000000d1,0
+
+# It is a tile again.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Second 967,38 941x1030; chrome 12,38 941x1030
+
+> dispatch hl.dsp.window.move({ workspace = "special:scratchpad" })
+< ok
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* movewindow>>5e00000000d1,special:scratchpad
+* movewindowv2>>5e00000000d1,special:scratchpad,special:scratchpad
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# The second one is on the scratchpad, and the scratchpad is open.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: Second 445,38 1030x1030; chrome 445,38 1030x1030
+
+! close Second
+* closewindow>>5e00000000d1
+* activewindow>>,
+* activewindowv2>>
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+
+> eval hl.config({ general = { gaps_in = 0, gaps_out = 0 } })
+< ok
+
+# No gaps.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 435,28 1050x1050
+
+> eval hl.config({ general = { gaps_out = { top = 5, right = 40, bottom = 80, left = 10 } } })
+< ok
+
+# Another gap on each side.
+> eval local said = {}; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s%s %s,%s %sx%s", w.class, w.floating and " floating" or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, w in ipairs(hl.get_wi..."]:1: chrome 463,33 965x965

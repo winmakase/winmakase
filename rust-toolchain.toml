@@ -1,0 +1,7 @@
+# The compiler that builds what we give out: with another one the same source gives other programs.
+# installer/v2/pack.ps1 refuses any other as well, by its number and its commit.
+[toolchain]
+channel = "1.98.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-pc-windows-msvc"]

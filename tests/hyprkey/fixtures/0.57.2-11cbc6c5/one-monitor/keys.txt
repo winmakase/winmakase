@@ -1,0 +1,117 @@
+# Keys, from a keyboard, on the same config. One new window, on workspace 1.
+
+! open Alacritty ~
+* windowtitle>>5e00000000a1
+* windowtitlev2>>5e00000000a1,~
+* openwindow>>5e00000000a1,1,Alacritty,~
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+! key SUPER + code:11 (2)
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+
+! key SUPER + code:10 (1)
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+
+! key SUPER + SHIFT + code:11 (2)
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000a1,2
+* movewindowv2>>5e00000000a1,2,2
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* destroyworkspace>>1
+* destroyworkspacev2>>1,1
+
+! key SUPER + SHIFT + ALT + code:10 (1)
+* createworkspace>>1
+* createworkspacev2>>1,1
+* movewindow>>5e00000000a1,1
+* movewindowv2>>5e00000000a1,1,1
+* activewindow>>,
+* activewindowv2>>
+
+! key SUPER + code:10 (1)
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+
+! key SUPER + S
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* activewindow>>,
+* activewindowv2>>
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+
+! key SUPER + F
+* fullscreen>>1
+
+! key SUPER + F
+* fullscreen>>0
+
+# Reaches the shell as a global shortcut, over Wayland. There is no shell here.
+! key SUPER + SPACE
+
+! key SUPER + W
+* closewindow>>5e00000000a1
+* activewindow>>,
+* activewindowv2>>
+
+> j/devices
+< {
+< "mice": [
+< 
+< ],
+< "keyboards": [
+<     {
+<         "address": "0x5f0000000001",
+<         "name": "hl-virtual-keyboard-keyboard",
+<         "rules": "",
+<         "model": "",
+<         "layout": "us",
+<         "variant": "",
+<         "options": "omarchy:shift_caps_compose",
+<         "active_layout_index": 0,
+<         "active_keymap": "English (US)",
+<         "capsLock": false,
+<         "numLock": false,
+<         "main": true
+<     }
+< ],
+< "tablets": [
+< 
+< ],
+< "touch": [
+< 
+< ],
+< "switches": [
+< 
+< ]
+< }
+< 

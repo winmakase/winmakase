@@ -1,0 +1,16 @@
+# Rust embeds these files verbatim. Keep the bytes used by the Windows build regardless of core.autocrlf.
+crates/winmakase-hypr-core/src/lua/prelude.lua text eol=crlf
+crates/winmakase-hypr-core/src/options.txt text eol=crlf
+crates/winmakase-hypr-core/src/windows.lua text eol=crlf
+crates/winmakase-omarchy/commands.toml text eol=crlf
+crates/winmakase-omarchy/menu/windows.json text eol=crlf
+# The package copies these files as they are in the checkout.
+/LICENSE text eol=crlf
+installer/v2/notices.txt text eol=crlf
+installer/v2/perl-modules.pl text eol=crlf
+# Scripts for the session's bash, which takes a carriage return for part of a name.
+crates/*/unix/** text eol=lf
+# They run in Windows Sandbox and in bash as they lie here.
+tests/port/** text eol=lf
+# Every branch adds its line at the same place, and all of them belong.
+CHANGELOG.md merge=union

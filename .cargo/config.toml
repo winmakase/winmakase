@@ -1,0 +1,5 @@
+# Our programs bring their C runtime. A clean Windows has no VCRUNTIME140.dll, and without it
+# a program ends before its first line. It is here so that what is tried is made as what is
+# given to people.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

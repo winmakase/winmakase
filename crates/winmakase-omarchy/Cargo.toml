@@ -1,0 +1,89 @@
+[package]
+name = "winmakase-omarchy"
+description = "Native Windows versions of the commands Omarchy's shell, menu and keys run."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+# One program that answers to many names: it is copied (or hard-linked) to
+# omarchy-shell.exe, omarchy-menu.exe and so on, and runs whichever command its
+# own file name asks for. `winmakase-omarchy install <dir>` lays the names out.
+[[bin]]
+name = "winmakase-omarchy"
+path = "src/main.rs"
+
+# Versions are pinned exactly (repo rule: never "latest"); bump deliberately in
+# their own commit, same as the scoop tool pins.
+[dependencies]
+jiff-tzdb = "=1.0.0"
+winmakase-paths = { path = "../winmakase-paths" }
+winmakase-start = { path = "../winmakase-start" }
+winmakase-stats = { path = "../winmakase-stats" }
+rqrr = { version = "=0.11.0", default-features = false }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.145", features = ["preserve_order"] }
+toml = "=0.9.8"
+windows = { version = "=0.61.3", default-features = false, features = [
+    "Devices_Bluetooth",
+    "Devices_Enumeration",
+    "Devices_Radios",
+    "Globalization",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Networking_Connectivity",
+    "Storage_Streams",
+    "Win32_Graphics_Imaging",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Media_KernelStreaming",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+windows-collections = "=0.2.0"
+windows-core = "=0.61.2"
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Devices_Bluetooth",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_GdiPlus",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_NetworkManagement_WiFi",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_System_Environment",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Shutdown",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winmakase-profile = { path = "../winmakase-profile" }
+
+[lints.clippy]
+all = "deny"

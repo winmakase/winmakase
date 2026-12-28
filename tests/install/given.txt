@@ -1,0 +1,11 @@
+# As tests/port/given.txt says, for the installer's scenarios, from LAB/artifacts/install/guest. A path in place of a sum is a file of this very commit.
+inno/innosetup-6.7.4.exe a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+zip-before/winmakase-0.1.18-b6bccb3.zip 7aeec2f5135eb3be073901a063da68ce8b52f8ac7660bf6f6fb1c4d750a969d4
+screens/vcruntime140.dll 31a2d232cec68d4c634b82ba1e9fbd51560a9c2d5d860717458588266a3d6233
+screens/wtsapi32.dll 2ad9e4317bcc7a4764cda19f07334246a8cb94c76868aedbf957e0f40a9baf14
+inno/signed/uninst-6.7.4-8b5ae66e6e.e32 7fd2adebd4642f14bca1dc25155add2142327dc558e5cd12155fec6350e726ea
+inno/inno.ps1 installer/v2/inno.ps1
+inno/winmakase.iss installer/v2/winmakase.iss
+install.ps1 installer/v2/install.ps1
+# Of the oldest Git for Windows that setup takes (OLDEST in winmakase-session's git.rs), what setup copies.
+git-2.42.0.2.zip f5ba03f2f468a4d17defe70b069601405e9bc5957c0fbda0ef1dc4726792aa59

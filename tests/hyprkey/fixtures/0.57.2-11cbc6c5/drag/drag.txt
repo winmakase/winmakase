@@ -1,0 +1,1339 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two monitors of 960x540, KEY-1 with workspace 1 and KEY-2 with 11. Alacritty and chrome are tiles on 1, and chrome has the focus.
+
+> getoption binds:scroll_event_delay
+< int: 300
+< set: false
+
+> getoption binds:drag_threshold
+< int: 0
+< set: false
+
+> getoption general:resize_corner
+< int: 0
+< set: false
+
+> getoption dwindle:force_split
+< int: 2
+< set: true
+
+# Before.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 487,38 461x490
+
+! mouse to 717,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000b1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Chrome a little way, over its own place: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating 482,36 470x494
+
+! mouse to 738,291
+
+! mouse to 760,300
+
+# Chrome a little way, over its own place: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating 525,53 470x494
+
+! button up 272
+* changefloatingmode>>5e00000000b1,0
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Chrome a little way, over its own place: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 487,38 461x490
+
+! held: nothing
+
+! mouse to 717,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000b1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Chrome onto the left half of Alacritty: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating 482,36 470x494
+
+! mouse to 408,283
+
+! mouse to 100,283
+
+# Chrome onto the left half of Alacritty: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating -135,36 470x494
+
+! button up 272
+* changefloatingmode>>5e00000000b1,0
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Chrome onto the left half of Alacritty: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 487,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 461x490
+
+! held: nothing
+
+! mouse to 717,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+# The right one onto the right half of the left one: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 482,36 470x494; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 936x490
+
+! mouse to 558,283
+
+! mouse to 400,283
+
+# The right one onto the right half of the left one: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 165,36 470x494; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 936x490
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The right one onto the right half of the left one: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 487,38 461x490
+
+! held: nothing
+
+! mouse to 717,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000b1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+# The right one onto the upper edge of the left one: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating 482,36 470x494
+
+! mouse to 480,171
+
+! mouse to 243,60
+
+# The right one onto the upper edge of the left one: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 floating 8,-187 470x494
+
+! button up 272
+* changefloatingmode>>5e00000000b1,0
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The right one onto the upper edge of the left one: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 487,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 461x490
+
+! held: nothing
+
+! mouse to 717,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+# The right one onto the lower edge of the left one: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 482,36 470x494; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 936x490
+
+! mouse to 480,401
+
+! mouse to 243,520
+
+# The right one onto the lower edge of the left one: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 8,273 470x494; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 12,38 936x490
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The right one onto the lower edge of the left one: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; chrome on 1 487,38 461x490
+
+! held: nothing
+
+! open Second Two
+* windowtitle>>5e00000000d1
+* windowtitlev2>>5e00000000d1,Two
+* openwindow>>5e00000000d1,1,Second,Two
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# A third window.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,290 461x238; chrome on 1 487,38 461x490
+
+! mouse to 243,283
+
+! held: SUPER
+@ Second hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000d1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# The left one onto the upper of the right ones: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating 8,160 470x247; chrome on 1 487,38 461x490
+
+! mouse to 480,216
+
+! mouse to 717,150
+
+# The left one onto the upper of the right ones: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating 482,27 470x247; chrome on 1 487,38 461x490
+
+! button up 272
+* changefloatingmode>>5e00000000d1,0
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# The left one onto the upper of the right ones: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 487,290 461x238
+
+! held: nothing
+
+! mouse to 243,283
+
+! held: SUPER
+@ Second hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ Second loses it
+
+# The left one onto the lower of the right ones: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 8,36 470x494; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 12,290 936x238
+
+! mouse to 480,351
+
+! mouse to 717,420
+
+# The left one onto the lower of the right ones: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 482,173 470x494; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 12,290 936x238
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The left one onto the lower of the right ones: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 487,290 461x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 12,290 461x238
+
+! held: nothing
+
+! mouse to 717,400
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The lower right one onto the left one: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 482,277 470x247; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 12,290 936x238
+
+! mouse to 408,341
+
+! mouse to 100,283
+
+# The lower right one onto the left one: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating -135,160 470x247; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 12,290 936x238
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The lower right one onto the left one: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 461x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x238; chrome on 1 487,290 461x238
+
+! held: nothing
+
+! mouse to 243,100
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000d1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# One onto the empty monitor: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating -227,-24 940x248; chrome on 1 487,38 461x490
+
+! mouse to 871,191
+
+! mouse to 1500,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+* movewindow>>5e00000000d1,11
+* movewindowv2>>5e00000000d1,11,11
+
+# One onto the empty monitor: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 11 floating 1030,159 940x248; chrome on 1 487,38 461x490
+
+! button up 272
+* changefloatingmode>>5e00000000d1,0
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# One onto the empty monitor: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,38 461x490; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 936x516; chrome on 1 487,38 461x490
+
+! held: nothing
+
+! mouse to 243,283
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+
+! held: SUPER
+@ Second hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ Second loses it
+
+# One onto the left half of the only window there: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 8,36 470x494; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 936x516; chrome on 1 12,38 936x490
+
+! mouse to 771,283
+
+! mouse to 1300,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+* movewindow>>5e00000000a1,11
+* movewindowv2>>5e00000000a1,11,11
+
+# One onto the left half of the only window there: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 floating 1065,36 470x494; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 936x516; chrome on 1 12,38 936x490
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# One onto the left half of the only window there: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 461x516; KEY-1 shows 1; KEY-2 shows 11; Second on 11 1447,12 461x516; chrome on 1 12,38 936x490
+
+! held: nothing
+
+! mouse to 1200,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# One onto the lower right of the other there: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 floating 965,23 470x520; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 936x516; chrome on 1 12,38 936x490
+
+! mouse to 1450,391
+
+! mouse to 1700,500
+
+# One onto the lower right of the other there: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 floating 1465,240 470x520; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 936x516; chrome on 1 12,38 936x490
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# One onto the lower right of the other there: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 1447,12 461x516; KEY-1 shows 1; KEY-2 shows 11; Second on 11 972,12 461x516; chrome on 1 12,38 936x490
+
+! held: nothing
+
+! mouse to 1200,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000d1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# One back to the first monitor: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 11 floating 965,23 470x520; chrome on 1 12,38 936x490
+
+! mouse to 721,283
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* movewindow>>5e00000000d1,1
+* movewindowv2>>5e00000000d1,1,1
+
+! mouse to 243,283
+
+# One back to the first monitor: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating 8,23 470x520; chrome on 1 12,38 936x490
+
+! button up 272
+* changefloatingmode>>5e00000000d1,0
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# One back to the first monitor: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 461x490; chrome on 1 487,38 461x490
+
+! held: nothing
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! held: SUPER
+@ Second hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ Second loses it
+
+# The last one back, onto the line between two: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 floating 970,23 940x520; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 461x490; chrome on 1 487,38 461x490
+
+! mouse to 970,283
+
+! mouse to 500,283
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* movewindow>>5e00000000a1,1
+* movewindowv2>>5e00000000a1,1,1
+
+# The last one back, onto the line between two: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating 30,23 940x520; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 461x490; chrome on 1 487,38 461x490
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The last one back, onto the line between two: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 487,290 461x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 461x490; chrome on 1 487,38 461x238
+
+! held: nothing
+
+! mouse to 243,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000d1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# One onto the bar: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating 8,36 470x494; chrome on 1 12,38 936x238
+
+! mouse to 361,146
+
+! mouse to 480,10
+
+# One onto the bar: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 floating 245,-237 470x494; chrome on 1 12,38 936x238
+
+! button up 272
+* changefloatingmode>>5e00000000d1,0
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# One onto the bar: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 12,38 461x238
+
+! held: nothing
+
+! mouse to 200,200
+
+! held: SUPER
+@ Second hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Second loses it
+@ chrome has it
+
+# The left one, by 60 to the right at its upper left: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 12,38 461x238
+
+! mouse to 230,200
+
+! mouse to 260,200
+
+# The left one, by 60 to the right at its upper left: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 12,38 461x238
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The left one, by 60 to the right at its upper left: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 12,38 461x238
+
+! held: nothing
+
+! mouse to 300,400
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+# The left one, by 40 and 40 at its lower right: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,290 936x238; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x238; chrome on 1 12,38 461x238
+
+! mouse to 320,420
+
+! mouse to 340,440
+
+# The left one, by 40 and 40 at its lower right: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! button up 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The left one, by 40 and 40 at its lower right: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! held: nothing
+
+! mouse to 717,100
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 273
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# The upper right one, by -37 and 40 at its middle: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! mouse to 698,120
+
+! mouse to 680,140
+
+# The upper right one, by -37 and 40 at its middle: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! button up 273
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# The upper right one, by -37 and 40 at its middle: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! held: nothing
+
+! mouse to 717,500
+
+! held: SUPER
+@ Second hears 125
+
+! button down 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ Second loses it
+
+# The lower right one, by 60 upwards at its bottom: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! mouse to 717,470
+
+! mouse to 717,440
+
+# The lower right one, by 60 upwards at its bottom: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! button up 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The lower right one, by 60 upwards at its bottom: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! held: nothing
+
+! mouse to 500,500
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The lower right one, by -400 at its lower left: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! mouse to 300,520
+
+! mouse to 100,540
+
+# The lower right one, by -400 at its lower left: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! button up 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The lower right one, by -400 at its lower left: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! held: nothing
+
+! mouse to 700,300
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 273
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+# Much farther than there is room: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 487,38 461x278; chrome on 1 12,38 461x278
+
+! mouse to 1300,300
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse to 1900,300
+
+# Much farther than there is room: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 910,38 38x278; chrome on 1 12,38 884x278
+
+! button up 273
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+# Much farther than there is room: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 910,38 38x278; chrome on 1 12,38 884x278
+
+! held: nothing
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Second loses it
+@ chrome has it
+
+> dispatch hl.dsp.window.float({ window = "address:0x5e00000000b1", action = "on" })
+< ok
+* changefloatingmode>>5e00000000b1,1
+
+> dispatch hl.dsp.window.resize({ window = "address:0x5e00000000b1", x = 400, y = 300 })
+< ok
+
+> dispatch hl.dsp.window.center({ window = "address:0x5e00000000b1" })
+< ok
+
+# Chrome floats in the middle, 400x300.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 280,133 400x300
+
+! mouse to 480,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 280,133 400x300
+
+! mouse to 520,293
+
+! mouse to 560,303
+
+# The floating one: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 360,153 400x300
+
+! button up 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 360,153 400x300
+
+! held: nothing
+
+! mouse to 400,200
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its upper left: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 360,153 400x300
+
+! mouse to 390,195
+
+! mouse to 380,190
+
+# The floating one, at its upper left: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,143 420x310
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its upper left: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,143 420x310
+
+! held: nothing
+
+! mouse to 700,200
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its upper right: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,143 420x310
+
+! mouse to 710,190
+
+! mouse to 720,180
+
+# The floating one, at its upper right: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,123 440x330
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its upper right: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,123 440x330
+
+! held: nothing
+
+! mouse to 400,400
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its lower left: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 340,123 440x330
+
+! mouse to 395,415
+
+! mouse to 390,430
+
+# The floating one, at its lower left: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 450x360
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its lower left: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 450x360
+
+! held: nothing
+
+! mouse to 700,400
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its lower right: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 450x360
+
+! mouse to 715,420
+
+! mouse to 730,440
+
+# The floating one, at its lower right: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 480x400
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, at its lower right: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 480x400
+
+! held: nothing
+
+! mouse to 700,420
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, to less than nothing: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 480x400
+
+! mouse to 400,260
+
+! mouse to 100,100
+
+# The floating one, to less than nothing: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 1x80
+
+! button up 273
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, to less than nothing: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 1x80
+
+! held: nothing
+
+# The floating one after that.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 330,123 1x80
+
+> dispatch hl.dsp.window.resize({ window = "address:0x5e00000000b1", x = 400, y = 300 })
+< ok
+
+> dispatch hl.dsp.window.center({ window = "address:0x5e00000000b1" })
+< ok
+
+! mouse to 480,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one to the other monitor: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 280,133 400x300
+
+! mouse to 960,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+* movewindow>>5e00000000b1,11
+* movewindowv2>>5e00000000b1,11,11
+
+! mouse to 1440,283
+
+# The floating one to the other monitor: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 11 floating 1240,133 400x300
+
+! button up 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one to the other monitor: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 11 floating 1240,133 400x300
+
+! held: nothing
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< ok
+* pin>>5e00000000b1,1
+
+! mouse to 1440,283
+
+! held: SUPER
+@ chrome hears 125
+
+! button down 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, pinned, and back: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 11 floating pinned 1240,133 400x300
+
+! mouse to 960,283
+
+! mouse to 480,283
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+
+# The floating one, pinned, and back: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating pinned 280,133 400x300
+
+! button up 272
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The floating one, pinned, and back: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 12,330 936x198; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating pinned 280,133 400x300
+
+! held: nothing
+
+> dispatch hl.dsp.window.pin({ window = "address:0x5e00000000b1" })
+< ok
+* pin>>5e00000000b1,0
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000a1" })
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+> dispatch hl.dsp.window.fullscreen({ mode = "fullscreen" })
+< ok
+* fullscreen>>1
+
+# Alacritty fills the screen.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 fullscreen 2 0,0 960x540; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x278; chrome on 1 floating 280,133 400x300
+
+! mouse to 200,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* fullscreen>>0
+* changefloatingmode>>5e00000000a1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The one that fills the screen: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 1 floating -270,180 940x207; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! mouse to 820,283
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+* movewindow>>5e00000000a1,11
+* movewindowv2>>5e00000000a1,11,11
+
+# The one that fills the screen: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 floating 970,180 940x207; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! button up 272
+* changefloatingmode>>5e00000000a1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The one that fills the screen: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! held: nothing
+
+! mouse to 1400,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The only window of a workspace: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! mouse to 1350,283
+
+! mouse to 1300,283
+
+# The only window of a workspace: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! button up 273
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+# The only window of a workspace: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! held: nothing
+
+! mouse to 480,10
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+
+# Nothing, as the bar is under the mouse: the button is down.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! mouse to 590,146
+
+! mouse to 700,283
+
+# Nothing, as the bar is under the mouse: on the way.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! button up 272
+
+# Nothing, as the bar is under the mouse: the button is up.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! held: nothing
+
+# Super comes up before the button.
+! mouse to 100,283
+
+! held: SUPER
+@ Alacritty hears 125
+
+! button down 272
+* changefloatingmode>>5e00000000d1,1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+@ Alacritty loses it
+@ Second has it
+
+! mouse to 400,283
+
+! held: nothing
+* changefloatingmode>>5e00000000d1,0
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+
+! mouse to 1500,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+# Super is up and the button is not.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! button up 272
+
+# And now the button.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+# The button without Super.
+! mouse to 100,283
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+
+! button down 272
+
+! mouse to 700,283
+
+! button up 272
+
+# It moves nothing.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+# The wheel, a notch at a time, with workspaces 1, 2 and 4 on the first monitor.
+! mouse to 100,283
+
+> dispatch hl.dsp.focus({ workspace = "4" })
+< ok
+* createworkspace>>4
+* createworkspacev2>>4,4
+* activewindow>>,
+* activewindowv2>>
+* workspace>>4
+* workspacev2>>4,4
+@ Second loses it
+
+! open Third Three
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,Three
+* openwindow>>5e00000000c1,4,Third,Three
+* activewindow>>Third,Three
+* activewindowv2>>5e00000000c1
+@ Third has it
+
+> dispatch hl.dsp.focus({ workspace = "2" })
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+@ Third loses it
+
+! open Fourth Four
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,Four
+* openwindow>>5e00000000c1,2,Fourth,Four
+* activewindow>>Fourth,Four
+* activewindowv2>>5e00000000c1
+@ Fourth has it
+
+# On 2.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 2; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! held: SUPER
+
+! wheel 1
+* activewindow>>Third,Three
+* activewindowv2>>5e00000000c1
+* workspace>>4
+* workspacev2>>4,4
+@ Fourth loses it
+@ Third has it
+
+# The wheel by 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 4; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel 1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+* workspace>>1
+* workspacev2>>1,1
+@ Second has it
+@ Third loses it
+
+# The wheel by 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel 1
+* activewindow>>Fourth,Four
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ Fourth has it
+@ Second loses it
+
+# The wheel by 1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 2; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel -1
+* activewindow>>Second,Two
+* activewindowv2>>5e00000000d1
+* workspace>>1
+* workspacev2>>1,1
+@ Fourth loses it
+@ Second has it
+
+# The wheel by -1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 1; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel -1
+* activewindow>>Third,Three
+* activewindowv2>>5e00000000c1
+* workspace>>4
+* workspacev2>>4,4
+@ Second loses it
+@ Third has it
+
+# The wheel by -1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 4; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel -1
+* activewindow>>Fourth,Four
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ Fourth has it
+@ Third loses it
+
+# The wheel by -1.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 2; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! wheel 3
+* activewindow>>Third,Three
+* activewindowv2>>5e00000000c1
+* workspace>>4
+* workspacev2>>4,4
+@ Fourth loses it
+@ Third has it
+
+# Three at once.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 4; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! wheel 1
+
+# Over the other monitor.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 4; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300
+
+! held: nothing
+
+! wheel 1
+
+# Without Super.
+> eval local said = {}; for _, m in ipairs(hl.get_monitors()) do said[#said + 1] = string.format("%s shows %s", m.name, m.active_workspace.name) end; for _, w in ipairs(hl.get_windows()) do said[#said + 1] = string.format("%s on %s%s%s%s %s,%s %sx%s", w.class, w.workspace.name, w.floating and " floating" or "", w.pinned and " pinned" or "", w.fullscreen ~= 0 and " fullscreen " .. tostring(w.fullscreen) or "", w.at.x, w.at.y, w.size.x, w.size.y) end; table.sort(said); error(table.concat(said, "; "))
+< error: [string "local said = {}; for _, m in ipairs(hl.get_mo..."]:1: Alacritty on 11 972,12 936x516; Fourth on 2 12,38 936x490; KEY-1 shows 4; KEY-2 shows 11; Second on 1 12,38 936x490; Third on 4 12,38 936x490; chrome on 1 floating 280,133 400x300

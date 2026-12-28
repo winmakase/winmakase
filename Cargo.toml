@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/noren-core",
+    "crates/noren-win",
+    "crates/winmakase-hypr",
+    "crates/winmakase-hypr-core",
+    "crates/winmakase-omarchy",
+    "crates/winmakase-paths",
+    "crates/winmakase-profile",
+    "crates/winmakase-session",
+    "crates/winmakase-start",
+    "crates/winmakase-stats",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/winmakase/winmakase"
+authors = ["Chris Hynes"]
+
+# The build to live in and debug with: our code lightly optimised, dependencies
+# fully, and no debug info for dependencies (it halves the target folder).
+# Its times are still not a release's.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = 0
+
+# Pure logic that is edited and tested all day: it compiles fastest unoptimised
+# (about 5 s for an edit and its tests, against 14 s at level 1).
+[profile.dev.package.noren-core]
+opt-level = 0
+
+[profile.release]
+strip = true
+lto = "thin"

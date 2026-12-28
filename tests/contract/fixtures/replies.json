@@ -1,0 +1,274 @@
+{
+  "from": {
+    "run": "shell-1222-174424",
+    "recorded": "2026-12-22",
+    "omarchy": "d7fd1fb6b7615d89fe3530184e0efed1b1141604",
+    "standIn": "E55DF99361F9E696D47689D0E7EA320B97EABBB647FECA39D6E95BCF61CCF3D2",
+    "where": "Windows Sandbox, one screen without a name of its own, GlazeWM behind the stand-in"
+  },
+  "replies": {
+    "j/monitors": [
+      {
+        "activeWorkspace": {
+          "address": "3",
+          "id": 3,
+          "name": "3",
+          "type": "normal"
+        },
+        "activelyTearing": false,
+        "availableModes": [
+          "1918x1066@32.00Hz"
+        ],
+        "currentFormat": "XRGB8888",
+        "description": "Unknown display",
+        "directScanoutTo": "0",
+        "disabled": false,
+        "dpmsStatus": true,
+        "focused": true,
+        "height": 1066,
+        "id": 0,
+        "make": "",
+        "mirrorOf": "none",
+        "model": "",
+        "name": "\\\\.\\DISPLAY1",
+        "physicalHeight": 0,
+        "physicalWidth": 0,
+        "refreshRate": 32.0,
+        "reserved": [
+          0,
+          26,
+          0,
+          48
+        ],
+        "scale": 1.0,
+        "serial": "",
+        "solitary": "0",
+        "solitaryBlockedBy": [
+          "WINDOWED",
+          "CANDIDATE"
+        ],
+        "specialWorkspace": {
+          "address": "",
+          "name": "",
+          "type": ""
+        },
+        "transform": 0,
+        "vrr": false,
+        "width": 1918,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "j/getoption decoration:rounding": {
+      "int": 0,
+      "option": "decoration:rounding",
+      "set": true
+    },
+    "j/getoption general:gaps_out": {
+      "css": "10 10 10 10",
+      "option": "general:gaps_out",
+      "set": true
+    },
+    "j/getoption animations:enabled": {
+      "bool": true,
+      "option": "animations:enabled",
+      "set": true
+    },
+    "j/status": {
+      "configProvider": "lua",
+      "standIn": "winmakase-hypr 0.1.18"
+    },
+    "j/workspaces": [
+      {
+        "address": "3",
+        "hasfullscreen": false,
+        "id": 3,
+        "ispersistent": false,
+        "lastwindow": "0x1001",
+        "lastwindowtitle": "Character Map",
+        "monitor": "\\\\.\\DISPLAY1",
+        "monitorID": 0,
+        "name": "3",
+        "tiledLayout": "dwindle",
+        "type": "normal",
+        "windows": 1
+      }
+    ],
+    "j/clients": [
+      {
+        "address": "0x1001",
+        "at": [
+          721,
+          307
+        ],
+        "class": "charmap",
+        "contentType": "none",
+        "floating": true,
+        "focusHistoryID": 0,
+        "fullscreen": 0,
+        "fullscreenClient": 0,
+        "grouped": [],
+        "hidden": false,
+        "inhibitingIdle": false,
+        "initialClass": "charmap",
+        "initialTitle": "Character Map",
+        "mapped": true,
+        "monitor": 0,
+        "overFullscreen": false,
+        "pid": 1,
+        "pinned": false,
+        "pseudo": false,
+        "size": [
+          477,
+          430
+        ],
+        "stableId": "18000001",
+        "swallowing": "0x0",
+        "tags": [],
+        "title": "Character Map",
+        "workspace": {
+          "address": "3",
+          "id": 3,
+          "name": "3",
+          "type": "normal"
+        },
+        "xdgDescription": "",
+        "xdgTag": "",
+        "xwayland": false
+      }
+    ],
+    "j/devices": {
+      "keyboards": [
+        {
+          "active_keymap": "English (US)",
+          "active_layout_index": 0,
+          "address": "0x2",
+          "capsLock": false,
+          "layout": "us",
+          "main": true,
+          "model": "",
+          "name": "keyboard",
+          "numLock": false,
+          "options": "omarchy:shift_caps_compose",
+          "rules": "",
+          "variant": ""
+        }
+      ],
+      "mice": [
+        {
+          "address": "0x1",
+          "defaultSpeed": 0.0,
+          "name": "mouse"
+        }
+      ],
+      "switches": [],
+      "tablets": [],
+      "touch": []
+    },
+    "j/monitors all": [
+      {
+        "activeWorkspace": {
+          "address": "3",
+          "id": 3,
+          "name": "3",
+          "type": "normal"
+        },
+        "activelyTearing": false,
+        "availableModes": [
+          "1918x1066@32.00Hz"
+        ],
+        "currentFormat": "XRGB8888",
+        "description": "Unknown display",
+        "directScanoutTo": "0",
+        "disabled": false,
+        "dpmsStatus": true,
+        "focused": true,
+        "height": 1066,
+        "id": 0,
+        "make": "",
+        "mirrorOf": "none",
+        "model": "",
+        "name": "\\\\.\\DISPLAY1",
+        "physicalHeight": 0,
+        "physicalWidth": 0,
+        "refreshRate": 32.0,
+        "reserved": [
+          0,
+          26,
+          0,
+          48
+        ],
+        "scale": 1.0,
+        "serial": "",
+        "solitary": "0",
+        "solitaryBlockedBy": [
+          "WINDOWED",
+          "CANDIDATE"
+        ],
+        "specialWorkspace": {
+          "address": "",
+          "name": "",
+          "type": ""
+        },
+        "transform": 0,
+        "vrr": false,
+        "width": 1918,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "hyprsunset temperature": "6500",
+    "j/binds": [
+      {
+        "arg": "omarchy-audio-input-mute",
+        "catch_all": false,
+        "description": "Mute microphone",
+        "dispatcher": "exec",
+        "enabled": true,
+        "has_description": true,
+        "key": "XF86AudioMicMute",
+        "keycode": 0,
+        "locked": true,
+        "longPress": false,
+        "modmask": 0,
+        "mouse": false,
+        "non_consuming": false,
+        "release": false,
+        "repeat": false,
+        "submap": ""
+      },
+      {
+        "arg": "omarchy-camera-privacy",
+        "catch_all": false,
+        "description": "Sync camera privacy",
+        "dispatcher": "exec",
+        "enabled": true,
+        "has_description": true,
+        "key": "XF86WebCam",
+        "keycode": 0,
+        "locked": true,
+        "longPress": false,
+        "modmask": 0,
+        "mouse": false,
+        "non_consuming": true,
+        "release": false,
+        "repeat": false,
+        "submap": ""
+      }
+    ],
+    "j/activeworkspace": {
+      "address": "3",
+      "hasfullscreen": false,
+      "id": 3,
+      "ispersistent": false,
+      "lastwindow": "0x1001",
+      "lastwindowtitle": "Character Map",
+      "monitor": "\\\\.\\DISPLAY1",
+      "monitorID": 0,
+      "name": "3",
+      "tiledLayout": "dwindle",
+      "type": "normal",
+      "windows": 1
+    }
+  }
+}

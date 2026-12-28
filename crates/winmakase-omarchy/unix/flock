@@ -1,0 +1,31 @@
+#!/usr/bin/perl
+# flock, as far as Omarchy's scripts use it. From Winmakase: Git for Windows has none.
+#   flock [-n | -w <seconds>] [-x | -u] <number of an open file>
+#   flock [-n | -w <seconds>] <file> <program> [<argument> ...]
+use strict;
+
+my ($exclusive, $at_once, $release) = (2, 4, 8);
+my ($how, $wait) = ($exclusive, undef);
+while (@ARGV && $ARGV[0] =~ /^-/) {
+  my $option = shift;
+  if    ($option eq '-n') { $wait = 0 }
+  elsif ($option eq '-w') { $wait = shift }
+  elsif ($option eq '-u') { $how = $release }
+  elsif ($option ne '-x') { die "flock: $option is not known here\n" }
+}
+my $which = shift // die "flock: which file?\n";
+
+open(my $file, $which =~ /^\d+$/ ? '<&=' : '>>', $which) or die "flock: $which: $!\n";
+if (defined $wait) {
+  my $until = time + $wait;
+  until (flock($file, $how | $at_once)) {
+    exit 1 if time >= $until;
+    select(undef, undef, undef, 0.05);
+  }
+} else {
+  flock($file, $how) or die "flock: $which: $!\n";
+}
+exit 0 unless @ARGV;
+# The lock ends with this program, so it waits for the other one.
+my $ended = system { $ARGV[0] } @ARGV;
+exit($ended == -1 ? 127 : $ended >> 8);

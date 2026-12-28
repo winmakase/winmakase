@@ -1,0 +1,61 @@
+; Three monitors that are not there, for the rig's test machines alone
+[Version]
+PnpLockDown = 1
+Signature = "$Windows NT$"
+ClassGUID = {4D36E968-E325-11CE-BFC1-08002BE10318}
+Class = Display
+ClassVer = 2.0
+Provider = %Who%
+CatalogFile = rig-monitors.cat
+DriverVer = 12/27/2026,1.0.0.0
+
+[Manufacturer]
+%Who% = Standard,NTamd64.10.0...22000
+
+[Standard.NTamd64.10.0...22000]
+%Name% = Rig_Install, RigMonitors
+
+[SourceDisksFiles]
+rig-monitors.dll = 1
+
+[SourceDisksNames]
+1 = %Name%
+
+[Rig_Install.NT]
+Include = WUDFRD.inf
+Needs = WUDFRD.NT
+CopyFiles = Rig_Copy
+
+[Rig_Install.NT.hw]
+Include = WUDFRD.inf
+Needs = WUDFRD.NT.HW
+AddReg = Rig_Settings
+
+[Rig_Settings]
+HKR,, "UpperFilters", 0x00010000, "IndirectKmd"
+HKR,, "Security",, "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;BU)" ; whoever runs a scenario may say which monitors are there
+HKR, "WUDF", "DeviceGroupId", 0x00000000, "RigMonitorsGroup"
+
+[Rig_Install.NT.Services]
+Include = WUDFRD.inf
+Needs = WUDFRD.NT.Services
+
+[Rig_Install.NT.Wdf]
+UmdfService = RigMonitors, Rig_Umdf
+UmdfServiceOrder = RigMonitors
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+
+[Rig_Umdf]
+UmdfLibraryVersion = 2.25.0
+ServiceBinary = %12%\UMDF\rig-monitors.dll
+UmdfExtensions = IddCx0102
+
+[DestinationDirs]
+Rig_Copy = 12,UMDF
+
+[Rig_Copy]
+rig-monitors.dll
+
+[Strings]
+Who = "Winmakase rig"
+Name = "Rig monitors"

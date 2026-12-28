@@ -1,0 +1,5 @@
+# A console program that is started without a flag can open a window of the user's
+# terminal, from a test too.
+disallowed-methods = [
+  { path = "std::process::Command::new", reason = "use winmakase_start::quiet, which gives it no window" },
+]

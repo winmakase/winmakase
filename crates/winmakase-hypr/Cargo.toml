@@ -1,0 +1,62 @@
+[package]
+name = "winmakase-hypr"
+description = "Plays Hyprland's part for Omarchy on Windows: its Lua config, its sockets and its keys, with a window manager behind it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+name = "winmakase_hypr"
+path = "src/lib.rs"
+
+# The stand-in. A GUI-subsystem program, so nothing puts a console on the desktop.
+[[bin]]
+name = "winmakase-hypr"
+path = "src/main.rs"
+
+# Its command-line client, under the name Omarchy's scripts call.
+[[bin]]
+name = "hyprctl"
+path = "src/bin/hyprctl.rs"
+
+# Pinned exactly, as everywhere in this repository.
+[dependencies]
+noren-core = { path = "../noren-core" }
+noren-win = { path = "../noren-win" }
+# RE2-style syntax, which is what Hyprland matches window rules with.
+regex = "=1.13.2"
+serde_json = "=1.0.145"
+winmakase-hypr-core = { path = "../winmakase-hypr-core" }
+winmakase-paths = { path = "../winmakase-paths" }
+winmakase-profile = { path = "../winmakase-profile" }
+winmakase-start = { path = "../winmakase-start" }
+windows-sys = { version = "=0.61.2", features = [
+    "Wdk_System_SystemInformation",
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_Shutdown",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+winmakase-profile = { path = "../winmakase-profile" }
+
+[lints.clippy]
+all = "deny"

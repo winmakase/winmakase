@@ -1,0 +1,40 @@
+# Each option the shell and Omarchy's scripts ask for.
+
+> j/getoption general.layout
+< {"option": "general.layout", "str": "dwindle", "set": true }
+
+> j/getoption input:kb_layout
+< {"option": "input:kb_layout", "str": "us", "set": true }
+
+> j/getoption input:kb_variant
+< {"option": "input:kb_variant", "str": "", "set": true }
+
+> j/getoption decoration:rounding
+< {"option": "decoration:rounding", "int": 0, "set": true }
+
+> j/getoption general:gaps_out
+< {"option": "general:gaps_out", "css": "10 10 10 10", "set": true }
+
+> j/getoption animations:enabled
+< {"option": "animations:enabled", "bool": true, "set": true }
+
+> getoption general:gaps_out
+< css gap data: 10 10 10 10
+< set: true
+
+> getoption input:kb_layout
+< str: us
+< set: true
+
+> j/getoption no:such_option
+< no such option
+
+# Shell: Commons/Style.qml
+> [[BATCH]]j/getoption decoration:rounding;j/getoption general:gaps_out;j/getoption animations:enabled
+< {"option": "decoration:rounding", "int": 0, "set": true }
+< 
+< 
+< {"option": "general:gaps_out", "css": "10 10 10 10", "set": true }
+< 
+< 
+< {"option": "animations:enabled", "bool": true, "set": true }

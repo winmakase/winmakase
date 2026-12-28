@@ -1,0 +1,79 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Omarchy's config has loaded and there is no monitor yet.
+
+> j/status
+< 
+< {
+<     "configProvider": "lua",
+<     "backend": "error"
+< }
+< 
+
+> j/configerrors
+< [
+< 	""
+< ]
+< 
+
+> j/monitors
+< []
+
+> j/activeworkspace
+< unsafe state
+
+> j/activewindow
+< {}
+
+# The first monitor. Its name is ours to choose.
+> output create headless KEY-1
+< ok
+* createworkspace>>1
+* createworkspacev2>>1,1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* monitoradded>>KEY-1
+* monitoraddedv2>>0,KEY-1,
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/activeworkspace
+< {
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }
+
+> j/activewindow
+< {}
+
+> j/clients
+< []
+
+# A bar along the top, 26 high, as Omarchy's is.
+! open --layer omarchy-bar
+* openlayer>>omarchy-bar
+* activelayout>>hl-virtual-keyboard-keyboard,English (US)
+* activelayout>>hl-virtual-keyboard-keyboard,English (US)

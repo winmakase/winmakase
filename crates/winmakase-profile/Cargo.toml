@@ -1,0 +1,23 @@
+[package]
+name = "winmakase-profile"
+description = "The profile log any winmakase program can write: what it did, how long that took and which keypress it was for. Off unless WINMAKASE_PROFILE=1."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+# Pinned exactly, as everywhere in this repository. Only the two clocks and the writer's
+# priority come from Windows.
+[dependencies]
+winmakase-start = { path = "../winmakase-start" }
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Performance",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[lints.clippy]
+all = "deny"

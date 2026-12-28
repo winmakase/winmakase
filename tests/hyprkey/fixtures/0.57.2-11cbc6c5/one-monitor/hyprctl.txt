@@ -1,0 +1,85 @@
+# What Omarchy's scripts get from hyprctl, and the exit codes they branch on.
+
+$ dispatch	hl.dsp.focus({ workspace = "2" })
+< ok
+= 0
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+* destroyworkspace>>1
+* destroyworkspacev2>>1,1
+
+$ dispatch	hl.dsp.focus({ workspace = "1" })
+< ok
+= 0
+* createworkspace>>1
+* createworkspacev2>>1,1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+
+$ dispatch	hl.dsp.focus({ window = "address:0x5e00000000ff" })
+< warning: =[C]:-1: hl.focus: window not found
+= 0
+
+$ dispatch	workspace	1
+< error: 3 [string "return hl.dispatch(workspace 1)"]:1: ')' expected near '1'
+< 
+<  → Note: dispatch in lua is a shorthand for hl.dispatch(...), your syntax might need to be updated.
+= 7
+
+$ dispatch	hl.dsp.nope()
+< error: [string "return hl.dispatch(hl.dsp.nope())"]:1: attempt to call a nil value (field 'nope')
+= 7
+
+$ eval	error("boom")
+< error: [string "return error("boom");"]:1: boom
+= 7
+
+$ eval	return 1
+< ok
+= 0
+
+$ nonsense
+< unknown request
+= 0
+
+$ -j	getoption	no:such_option
+< no such option
+= 0
+
+$ hyprsunset	temperature
+< Couldn't connect to /share/run/hypr/INSTANCE/.hyprsunset.sock. (3)
+= 3
+
+$ hyprsunset	temperature	4000
+< Couldn't connect to /share/run/hypr/INSTANCE/.hyprsunset.sock. (3)
+= 3
+
+$ hyprsunset	identity
+< Couldn't connect to /share/run/hypr/INSTANCE/.hyprsunset.sock. (3)
+= 3
+
+$ keyword	cursor:invisible	false
+< unknown request
+= 0
+
+$ -j	activewindow
+< {}
+= 0
+
+$ -j	--batch	getoption decoration:rounding ; getoption animations:enabled
+< {"option": "decoration:rounding", "int": 0, "set": true }
+< 
+< 
+< {"option": "animations:enabled", "bool": true, "set": true }
+= 0
+
+$ --batch	j/getoption input:kb_layout ; j/getoption input:kb_variant
+< {"option": "input:kb_layout", "str": "us", "set": true }
+< 
+< 
+< {"option": "input:kb_variant", "str": "", "set": true }
+= 0

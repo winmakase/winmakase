@@ -1,0 +1,21 @@
+[package]
+name = "noren-core"
+description = "Noren's core and reconciler: what the desktop should look like, and the calls that make it so. No Windows in it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+# One test program, so an edit links once. The doc comments hold no examples.
+[lib]
+test = false
+doctest = false
+
+[[test]]
+name = "noren"
+path = "tests/noren/main.rs"
+
+[lints.clippy]
+all = "deny"

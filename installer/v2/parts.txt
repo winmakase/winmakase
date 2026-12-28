@@ -1,0 +1,23 @@
+# Every part of the package that somebody else made, and our own. pack.ps1 makes licences/components.md of it, copies the texts, and
+# refuses a package with a program or library beside bash that no line here names. Bash itself is not in the package: setup copies it from the Git for Windows that somebody has.
+# part | version | licence we use it under | texts in licences/ | its source | source owed | its files in git/usr/bin | its programs elsewhere: <path> by <maker>, <product>; several with ;
+# The last column is for the gate: such a program names its own maker and product, word for word, and every other one names Winmakase.
+Winmakase | {winmakase} | MIT | winmakase.txt | https://github.com/winmakase/winmakase | |
+Omarchy | d7fd1fb6b761 | MIT | omarchy.txt, notices.txt | https://github.com/basecamp/omarchy/tree/d7fd1fb6b7615d89fe3530184e0efed1b1141604 | |
+Omarchy icon font and Hermes glyph | d7fd1fb6b761 | See glyph credits, Hermes MIT | omarchy-icons.txt, omarchy-hermes.txt | Omarchy default/fonts/omarchy | |
+Omarchy audio configurations | d7fd1fb6b761 | BSD-3-Clause | omarchy-alsa.txt, notices.txt, qt/BSD-3-Clause.txt | Omarchy default/alsa | |
+Omarchy camera tunings | d7fd1fb6b761 | CC0-1.0 | qt/CC0-1.0.txt | Omarchy default/camera | |
+Omarchy's backgrounds | 2026.12.21, commit b9d9839f922c | MIT | omarchy-backgrounds.txt | https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v2026.12.21.tar.gz, SHA-256 cd46e2ae902e68e7f9f6c7b930eb0247481f4c38e76dc5b1ee711b010b105e66 | |
+Quickshell, with our changes | {quickshell} | LGPL-3.0-only | LGPL-3.0.txt, GPL-3.0.txt, notices.txt | https://github.com/winmakase/quickshell-windows/tree/0b775a8c069ca789b17a5e1f44d8f684662279ff | yes |
+CLI11, in Quickshell | 2.4.2 | BSD-3-Clause | cli11.txt | https://github.com/CLIUtils/CLI11/tree/v2.4.2 | |
+Qt | 6.11.1 | LGPL-3.0-only | LGPL-3.0.txt, GPL-3.0.txt, qt-parts.txt | https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/ | yes |
+What others wrote inside Qt | 6.11.1 | each its own | qt-parts.txt, qt/ | with Qt's | |
+Visual C++ runtime | 14.51.36247.0 | Microsoft's terms | microsoft-runtime.docx | none | |
+JetBrains Mono, as a Nerd Font | 2.304 | OFL-1.1 | jetbrains-mono.txt | https://github.com/ryanoasis/nerd-fonts | |
+Font Awesome Free, the desktop fonts | 7.3.1 | OFL-1.1 | font-awesome.txt | https://github.com/FortAwesome/Font-Awesome/releases/download/7.3.1/fontawesome-free-7.3.1-desktop.zip | |
+jq | 1.8.2 | MIT | jq.txt | https://packages.msys2.org/base/jq | | jq
+Oniguruma, in jq | 6.9.10 | BSD-2-Clause | oniguruma.txt | https://packages.msys2.org/base/oniguruma | | msys-onig-5.dll
+Omarchy's speed test | 0.2.4, commit d1115fc1440b | MIT | omarchy-speedtest.txt | https://github.com/omacom/omarchy-speedtest/tree/d1115fc1440bcc856da68666c54149f1e0f0fd4b, its archive's SHA-256 af3cb0c1d7d37425082ac776a694c0e8d45ff1806ad3d144272320a4985b602c | | | cmds/omarchy-speedtest.exe by Emir Beganovic, omarchy-speedtest
+Go, in that speed test | 1.27.5 | BSD-3-Clause | go.txt | https://go.dev/dl/go1.27.5.windows-amd64.zip, SHA-256 d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847 | |
+Lua, in our programs | 5.4.9 | MIT | lua.txt | https://www.lua.org/ftp/lua-5.4.9.tar.gz | |
+Rust crates in our programs | each its own | MIT or as named | rust-crates.txt | https://crates.io | |

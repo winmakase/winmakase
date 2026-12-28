@@ -1,0 +1,564 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two monitors, two windows on the first: Alacritty, then chrome, which has the focus.
+
+# The bar on the other monitor, workspace 1.
+> dispatch o.workspaces.focus(1, "KEY-2")
+< ok
+* activewindow>>,
+* activewindowv2>>
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 26, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": false,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< },{
+<     "id": 1,
+<     "name": "KEY-2",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 960,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/activeworkspace
+< {
+<     "address": "11",
+<     "id": 11,
+<     "type": "normal",
+<     "name": "11",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }
+
+> dispatch o.workspaces.focus(2, "KEY-2")
+< ok
+* createworkspace>>12
+* createworkspacev2>>12,12
+* workspace>>12
+* workspacev2>>12,12
+* destroyworkspace>>11
+* destroyworkspacev2>>11,11
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 2,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "12",
+<     "id": 12,
+<     "type": "normal",
+<     "name": "12",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> dispatch o.workspaces.focus(1, "KEY-1")
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.focus({ monitor = "KEY-2" })
+< ok
+* activewindow>>,
+* activewindowv2>>
+* focusedmon>>KEY-2,12
+* focusedmonv2>>KEY-2,12
+
+> dispatch hl.dsp.focus({ monitor = "+1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Super+Shift+Ctrl+Right sends the window to the other monitor.
+> dispatch o.workspaces.move_window_to_monitor("r")
+< ok
+* movewindow>>5e00000000b1,12
+* movewindowv2>>5e00000000b1,12,12
+* focusedmon>>KEY-2,12
+* focusedmonv2>>KEY-2,12
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [972, 12],
+<     "size": [936, 516],
+<     "workspace": {
+<         "address": "12",
+<         "id": 12,
+<         "type": "normal",
+<         "name": "12"
+<     },
+<     "floating": false,
+<     "monitor": 1,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000a1",
+<     "lastwindowtitle": "~",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "12",
+<     "id": 12,
+<     "type": "normal",
+<     "name": "12",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 1,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> dispatch o.workspaces.move_window_to_monitor("l")
+< ok
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# Super+Shift+Alt+Right sends the workspace there.
+> dispatch o.workspaces.move_to_monitor("r")
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* focusedmon>>KEY-2,12
+* focusedmonv2>>KEY-2,12
+* destroyworkspace>>12
+* destroyworkspacev2>>12,12
+* moveworkspace>>1,KEY-2
+* moveworkspacev2>>1,1,KEY-2
+* changeworkspaceid>>1,11
+
+> j/workspaces
+< [{
+<     "address": "11",
+<     "id": 11,
+<     "type": "normal",
+<     "name": "11",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 2,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x5e00000000b1",
+<     "lastwindowtitle": "Omarchy",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "2",
+<     "id": 2,
+<     "type": "normal",
+<     "name": "2",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> dispatch o.workspaces.move_to_monitor("l")
+< ok
+* createworkspace>>1
+* createworkspacev2>>1,1
+* focusedmon>>KEY-1,2
+* focusedmonv2>>KEY-1,2
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+* moveworkspace>>11,KEY-1
+* moveworkspacev2>>11,11,KEY-1
+* changeworkspaceid>>11,2
+* activewindow>>,
+* activewindowv2>>
+* focusedmon>>KEY-2,1
+* focusedmonv2>>KEY-2,1
+* createworkspace>>11
+* createworkspacev2>>11,11
+* workspace>>11
+* workspacev2>>11,11
+* destroyworkspace>>1
+* destroyworkspacev2>>1,1
+* focusedmon>>KEY-1,2
+* focusedmonv2>>KEY-1,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+# The scratchpad on one monitor, then on the other.
+> dispatch hl.dsp.window.move({ workspace = "special:scratchpad", follow = false })
+< ok
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* movewindow>>5e00000000b1,special:scratchpad
+* movewindowv2>>5e00000000b1,special:scratchpad,special:scratchpad
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+
+> dispatch hl.dsp.focus({ monitor = "KEY-2" })
+< ok
+* activewindow>>,
+* activewindowv2>>
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "specialWorkspace": {
+<         "address": "special:scratchpad",
+<         "type": "special",
+<         "name": "special:scratchpad"
+<     },
+<     "reserved": [0, 26, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": false,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","SPECIAL","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< },{
+<     "id": 1,
+<     "name": "KEY-2",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 960,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-2
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-2
+
+> dispatch hl.dsp.workspace.toggle_special("scratchpad")
+< ok
+* activespecial>>,KEY-2
+* activespecialv2>>,,KEY-2
+* activewindow>>,
+* activewindowv2>>
+
+> dispatch hl.dsp.window.move({ workspace = "1", window = "address:0x5e00000000b1" })
+< ok
+* createworkspace>>1
+* createworkspacev2>>1,1
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>11
+* destroyworkspacev2>>11,11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad

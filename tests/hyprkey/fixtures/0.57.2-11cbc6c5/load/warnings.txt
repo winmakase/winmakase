@@ -1,0 +1,21 @@
+# What Hyprland 0.57.2 (11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947) says is wrong while it starts and loads Omarchy's config,
+# but for 644 lines about cursor pictures, which are not installed here.
+WARN ]: [main] WARNING: Hyprland is being launched without start-hyprland. This is highly advised against.
+ERR from aquamarine ]: [libseat] [libseat/backend/logind.c:638] Could not get primary session for user: No data available
+ERR from aquamarine ]: [libseat] [libseat/libseat.c:79] No backend was able to open a seat
+ERR from aquamarine ]: libseat: failed to open a seat
+ERR from aquamarine ]: Failed to open a session
+ERR from aquamarine ]: DRM Backend failed
+ERR from aquamarine ]: Wayland backend cannot start: wl_display_connect failed (is a wayland compositor running?)
+ERR from aquamarine ]: Requested backend (wayland) could not start, enabling fallbacks
+ERR from aquamarine ]: Implementation wayland failed, erasing.
+WARN ]: [Render::GL::CHyprOpenGLImpl::CHyprOpenGLImpl] EGL: EXT_platform_device or EGL_EXT_device_query not supported, using gbm
+WARN ]: [Render::GL::CHyprOpenGLImpl::CHyprOpenGLImpl] Your GPU does not support explicit sync via the EGL_ANDROID_native_fence_sync extension.
+ERR ]: [Pointer::Cursor::CCursorManager::CCursorManager] Hyprcursor failed loading theme "", falling back to Xcursor.
+ERR ]: [Pointer::Cursor::CCursorManager::CCursorManager] Hyprcursor failed loading theme "", falling back to Xcursor.
+WARN ]: [Config::CMonitorRuleManager::get] No rule found for KEY-1, trying to use the first.
+WARN ]: [Config::CMonitorRuleManager::get] No rule found for KEY-1, trying to use the first.
+WARN ]: [State::CFallbackStateKeeper::initSignals] [FallbackStateKeeper] Start fired, removing fallback timer
+WARN ]: [CCompositor::shouldChangePreferredImageDescription] FIXME: color management protocol is enabled and outputs changed, check preferred image description changes
+# Printed, not logged:
+      2 xkbcommon: ERROR: [XKB-595] Unrecognized RMLVO option "omarchy:shift_caps_compose" was ignored

@@ -1,0 +1,2 @@
+# For Windows PowerShell 5.1, which is what a scenario runs in: what keeps these files from being read there, a line each. PowerShell 7 lets some of it pass.
+foreach ($f in $args) { $wrong = $null; $null = [Management.Automation.Language.Parser]::ParseFile($f, [ref]$null, [ref]$wrong); foreach ($w in $wrong) { "$(Split-Path $f -Leaf) line $($w.Extent.StartLineNumber): $($w.Message -replace '\s+', ' ')" } }

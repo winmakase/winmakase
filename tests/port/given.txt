@@ -1,0 +1,2 @@
+# What a gate's scenarios need of the port's and what cannot lie in git, with its SHA-256. It comes from the lab, LAB/artifacts/port/guest, and only when the sum is right.
+webp/forest.webp 923b5c71586c28262e69e49903dae276c7f6356809d377b1284771893341e9cb

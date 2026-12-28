@@ -1,0 +1,3064 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Every option by Hyprland's own list (j/descriptions), with an empty config: what it does when nobody says anything.
+
+> j/getoption animations:enabled
+< {"option": "animations:enabled", "bool": true, "set": false }
+
+> getoption animations:enabled
+< bool: true
+< set: false
+
+> j/getoption animations:workspace_wraparound
+< {"option": "animations:workspace_wraparound", "bool": false, "set": false }
+
+> getoption animations:workspace_wraparound
+< bool: false
+< set: false
+
+> j/getoption binds:allow_pin_fullscreen
+< {"option": "binds:allow_pin_fullscreen", "bool": false, "set": false }
+
+> getoption binds:allow_pin_fullscreen
+< bool: false
+< set: false
+
+> j/getoption binds:allow_workspace_cycles
+< {"option": "binds:allow_workspace_cycles", "bool": false, "set": false }
+
+> getoption binds:allow_workspace_cycles
+< bool: false
+< set: false
+
+> j/getoption binds:client_requested_fs_uses_layout_handler
+< {"option": "binds:client_requested_fs_uses_layout_handler", "bool": true, "set": false }
+
+> getoption binds:client_requested_fs_uses_layout_handler
+< bool: true
+< set: false
+
+> j/getoption binds:disable_keybind_grabbing
+< {"option": "binds:disable_keybind_grabbing", "bool": false, "set": false }
+
+> getoption binds:disable_keybind_grabbing
+< bool: false
+< set: false
+
+> j/getoption binds:drag_center_window
+< {"option": "binds:drag_center_window", "bool": true, "set": false }
+
+> getoption binds:drag_center_window
+< bool: true
+< set: false
+
+> j/getoption binds:drag_threshold
+< {"option": "binds:drag_threshold", "int": 0, "set": false }
+
+> getoption binds:drag_threshold
+< int: 0
+< set: false
+
+> j/getoption binds:focus_preferred_method
+< {"option": "binds:focus_preferred_method", "int": 0, "set": false }
+
+> getoption binds:focus_preferred_method
+< int: 0
+< set: false
+
+> j/getoption binds:hide_special_on_workspace_change
+< {"option": "binds:hide_special_on_workspace_change", "bool": false, "set": false }
+
+> getoption binds:hide_special_on_workspace_change
+< bool: false
+< set: false
+
+> j/getoption binds:ignore_group_lock
+< {"option": "binds:ignore_group_lock", "bool": false, "set": false }
+
+> getoption binds:ignore_group_lock
+< bool: false
+< set: false
+
+> j/getoption binds:movefocus_cycles_fullscreen
+< {"option": "binds:movefocus_cycles_fullscreen", "bool": false, "set": false }
+
+> getoption binds:movefocus_cycles_fullscreen
+< bool: false
+< set: false
+
+> j/getoption binds:movefocus_cycles_groupfirst
+< {"option": "binds:movefocus_cycles_groupfirst", "bool": false, "set": false }
+
+> getoption binds:movefocus_cycles_groupfirst
+< bool: false
+< set: false
+
+> j/getoption binds:pass_mouse_when_bound
+< {"option": "binds:pass_mouse_when_bound", "bool": false, "set": false }
+
+> getoption binds:pass_mouse_when_bound
+< bool: false
+< set: false
+
+> j/getoption binds:scroll_event_delay
+< {"option": "binds:scroll_event_delay", "int": 300, "set": false }
+
+> getoption binds:scroll_event_delay
+< int: 300
+< set: false
+
+> j/getoption binds:window_direction_monitor_fallback
+< {"option": "binds:window_direction_monitor_fallback", "bool": true, "set": false }
+
+> getoption binds:window_direction_monitor_fallback
+< bool: true
+< set: false
+
+> j/getoption binds:workspace_back_and_forth
+< {"option": "binds:workspace_back_and_forth", "int": 0, "set": false }
+
+> getoption binds:workspace_back_and_forth
+< int: 0
+< set: false
+
+> j/getoption binds:workspace_center_on
+< {"option": "binds:workspace_center_on", "int": 1, "set": false }
+
+> getoption binds:workspace_center_on
+< int: 1
+< set: false
+
+> j/getoption cursor:default_monitor
+< {"option": "cursor:default_monitor", "str": "[[EMPTY]]", "set": false }
+
+> getoption cursor:default_monitor
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption cursor:enable_hyprcursor
+< {"option": "cursor:enable_hyprcursor", "bool": true, "set": false }
+
+> getoption cursor:enable_hyprcursor
+< bool: true
+< set: false
+
+> j/getoption cursor:hide_on_key_press
+< {"option": "cursor:hide_on_key_press", "bool": false, "set": false }
+
+> getoption cursor:hide_on_key_press
+< bool: false
+< set: false
+
+> j/getoption cursor:hide_on_tablet
+< {"option": "cursor:hide_on_tablet", "bool": false, "set": false }
+
+> getoption cursor:hide_on_tablet
+< bool: false
+< set: false
+
+> j/getoption cursor:hide_on_touch
+< {"option": "cursor:hide_on_touch", "bool": true, "set": false }
+
+> getoption cursor:hide_on_touch
+< bool: true
+< set: false
+
+> j/getoption cursor:hotspot_padding
+< {"option": "cursor:hotspot_padding", "int": 0, "set": false }
+
+> getoption cursor:hotspot_padding
+< int: 0
+< set: false
+
+> j/getoption cursor:inactive_timeout
+< {"option": "cursor:inactive_timeout", "float": 0.000000, "set": false }
+
+> getoption cursor:inactive_timeout
+< float: 0.000000
+< set: false
+
+> j/getoption cursor:invisible
+< {"option": "cursor:invisible", "bool": false, "set": false }
+
+> getoption cursor:invisible
+< bool: false
+< set: false
+
+> j/getoption cursor:min_refresh_rate
+< {"option": "cursor:min_refresh_rate", "int": 24, "set": false }
+
+> getoption cursor:min_refresh_rate
+< int: 24
+< set: false
+
+> j/getoption cursor:no_break_fs_vrr
+< {"option": "cursor:no_break_fs_vrr", "int": 2, "set": false }
+
+> getoption cursor:no_break_fs_vrr
+< int: 2
+< set: false
+
+> j/getoption cursor:no_hardware_cursors
+< {"option": "cursor:no_hardware_cursors", "int": 2, "set": false }
+
+> getoption cursor:no_hardware_cursors
+< int: 2
+< set: false
+
+> j/getoption cursor:no_warps
+< {"option": "cursor:no_warps", "bool": false, "set": false }
+
+> getoption cursor:no_warps
+< bool: false
+< set: false
+
+> j/getoption cursor:persistent_warps
+< {"option": "cursor:persistent_warps", "bool": false, "set": false }
+
+> getoption cursor:persistent_warps
+< bool: false
+< set: false
+
+> j/getoption cursor:sync_gsettings_theme
+< {"option": "cursor:sync_gsettings_theme", "bool": true, "set": false }
+
+> getoption cursor:sync_gsettings_theme
+< bool: true
+< set: false
+
+> j/getoption cursor:use_cpu_buffer
+< {"option": "cursor:use_cpu_buffer", "int": 2, "set": false }
+
+> getoption cursor:use_cpu_buffer
+< int: 2
+< set: false
+
+> j/getoption cursor:warp_back_after_non_mouse_input
+< {"option": "cursor:warp_back_after_non_mouse_input", "bool": false, "set": false }
+
+> getoption cursor:warp_back_after_non_mouse_input
+< bool: false
+< set: false
+
+> j/getoption cursor:warp_on_change_workspace
+< {"option": "cursor:warp_on_change_workspace", "int": 0, "set": false }
+
+> getoption cursor:warp_on_change_workspace
+< int: 0
+< set: false
+
+> j/getoption cursor:warp_on_monitor_change
+< {"option": "cursor:warp_on_monitor_change", "int": -1, "set": false }
+
+> getoption cursor:warp_on_monitor_change
+< int: -1
+< set: false
+
+> j/getoption cursor:warp_on_toggle_special
+< {"option": "cursor:warp_on_toggle_special", "int": 0, "set": false }
+
+> getoption cursor:warp_on_toggle_special
+< int: 0
+< set: false
+
+> j/getoption cursor:zoom_detached_camera
+< {"option": "cursor:zoom_detached_camera", "bool": true, "set": false }
+
+> getoption cursor:zoom_detached_camera
+< bool: true
+< set: false
+
+> j/getoption cursor:zoom_disable_aa
+< {"option": "cursor:zoom_disable_aa", "bool": false, "set": false }
+
+> getoption cursor:zoom_disable_aa
+< bool: false
+< set: false
+
+> j/getoption cursor:zoom_factor
+< {"option": "cursor:zoom_factor", "float": 1.000000, "set": false }
+
+> getoption cursor:zoom_factor
+< float: 1.000000
+< set: false
+
+> j/getoption cursor:zoom_rigid
+< {"option": "cursor:zoom_rigid", "bool": false, "set": false }
+
+> getoption cursor:zoom_rigid
+< bool: false
+< set: false
+
+> j/getoption debug:colored_stdout_logs
+< {"option": "debug:colored_stdout_logs", "bool": true, "set": false }
+
+> getoption debug:colored_stdout_logs
+< bool: true
+< set: false
+
+> j/getoption debug:damage_blink
+< {"option": "debug:damage_blink", "bool": false, "set": false }
+
+> getoption debug:damage_blink
+< bool: false
+< set: false
+
+> j/getoption debug:damage_tracking
+< {"option": "debug:damage_tracking", "int": 2, "set": false }
+
+> getoption debug:damage_tracking
+< int: 2
+< set: false
+
+> j/getoption debug:disable_logs
+< {"option": "debug:disable_logs", "bool": true, "set": false }
+
+> getoption debug:disable_logs
+< bool: true
+< set: false
+
+> j/getoption debug:disable_scale_checks
+< {"option": "debug:disable_scale_checks", "bool": false, "set": false }
+
+> getoption debug:disable_scale_checks
+< bool: false
+< set: false
+
+> j/getoption debug:disable_time
+< {"option": "debug:disable_time", "bool": true, "set": false }
+
+> getoption debug:disable_time
+< bool: true
+< set: false
+
+> j/getoption debug:ds_handle_same_buffer
+< {"option": "debug:ds_handle_same_buffer", "bool": true, "set": false }
+
+> getoption debug:ds_handle_same_buffer
+< bool: true
+< set: false
+
+> j/getoption debug:ds_handle_same_buffer_fifo
+< {"option": "debug:ds_handle_same_buffer_fifo", "bool": true, "set": false }
+
+> getoption debug:ds_handle_same_buffer_fifo
+< bool: true
+< set: false
+
+> j/getoption debug:enable_stdout_logs
+< {"option": "debug:enable_stdout_logs", "bool": false, "set": false }
+
+> getoption debug:enable_stdout_logs
+< bool: false
+< set: false
+
+> j/getoption debug:error_limit
+< {"option": "debug:error_limit", "int": 5, "set": false }
+
+> getoption debug:error_limit
+< int: 5
+< set: false
+
+> j/getoption debug:error_position
+< {"option": "debug:error_position", "int": 0, "set": false }
+
+> getoption debug:error_position
+< int: 0
+< set: false
+
+> j/getoption debug:full_cm_proto
+< {"option": "debug:full_cm_proto", "bool": false, "set": false }
+
+> getoption debug:full_cm_proto
+< bool: false
+< set: false
+
+> j/getoption debug:gl_debugging
+< {"option": "debug:gl_debugging", "bool": false, "set": false }
+
+> getoption debug:gl_debugging
+< bool: false
+< set: false
+
+> j/getoption debug:invalidate_buffers
+< {"option": "debug:invalidate_buffers", "int": 1, "set": false }
+
+> getoption debug:invalidate_buffers
+< int: 1
+< set: false
+
+> j/getoption debug:invalidate_fp16
+< {"option": "debug:invalidate_fp16", "int": 1, "set": false }
+
+> getoption debug:invalidate_fp16
+< int: 1
+< set: false
+
+> j/getoption debug:log_damage
+< {"option": "debug:log_damage", "bool": false, "set": false }
+
+> getoption debug:log_damage
+< bool: false
+< set: false
+
+> j/getoption debug:manual_crash
+< {"option": "debug:manual_crash", "int": 0, "set": false }
+
+> getoption debug:manual_crash
+< int: 0
+< set: false
+
+> j/getoption debug:overlay
+< {"option": "debug:overlay", "bool": false, "set": false }
+
+> getoption debug:overlay
+< bool: false
+< set: false
+
+> j/getoption debug:pass
+< {"option": "debug:pass", "bool": false, "set": false }
+
+> getoption debug:pass
+< bool: false
+< set: false
+
+> j/getoption debug:render_solitary_wo_damage
+< {"option": "debug:render_solitary_wo_damage", "bool": false, "set": false }
+
+> getoption debug:render_solitary_wo_damage
+< bool: false
+< set: false
+
+> j/getoption debug:suppress_errors
+< {"option": "debug:suppress_errors", "bool": false, "set": false }
+
+> getoption debug:suppress_errors
+< bool: false
+< set: false
+
+> j/getoption debug:vfr
+< {"option": "debug:vfr", "bool": true, "set": false }
+
+> getoption debug:vfr
+< bool: true
+< set: false
+
+> j/getoption decoration:active_opacity
+< {"option": "decoration:active_opacity", "float": 1.000000, "set": false }
+
+> getoption decoration:active_opacity
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:blur:acrylic:aberration
+< {"option": "decoration:blur:acrylic:aberration", "float": 0.025000, "set": false }
+
+> getoption decoration:blur:acrylic:aberration
+< float: 0.025000
+< set: false
+
+> j/getoption decoration:blur:acrylic:bulb
+< {"option": "decoration:blur:acrylic:bulb", "float": 48.000000, "set": false }
+
+> getoption decoration:blur:acrylic:bulb
+< float: 48.000000
+< set: false
+
+> j/getoption decoration:blur:acrylic:clarity
+< {"option": "decoration:blur:acrylic:clarity", "float": 0.820000, "set": false }
+
+> getoption decoration:blur:acrylic:clarity
+< float: 0.820000
+< set: false
+
+> j/getoption decoration:blur:acrylic:refraction
+< {"option": "decoration:blur:acrylic:refraction", "float": 24.000000, "set": false }
+
+> getoption decoration:blur:acrylic:refraction
+< float: 24.000000
+< set: false
+
+> j/getoption decoration:blur:acrylic:tint
+< {"option": "decoration:blur:acrylic:tint", "int": 351204863, "set": false }
+
+> getoption decoration:blur:acrylic:tint
+< int: 351204863
+< set: false
+
+> j/getoption decoration:blur:aurora:color1
+< {"option": "decoration:blur:aurora:color1", "int": 703635711, "set": false }
+
+> getoption decoration:blur:aurora:color1
+< int: 703635711
+< set: false
+
+> j/getoption decoration:blur:aurora:color2
+< {"option": "decoration:blur:aurora:color2", "int": 2051932159, "set": false }
+
+> getoption decoration:blur:aurora:color2
+< int: 2051932159
+< set: false
+
+> j/getoption decoration:blur:aurora:intensity
+< {"option": "decoration:blur:aurora:intensity", "float": 0.350000, "set": false }
+
+> getoption decoration:blur:aurora:intensity
+< float: 0.350000
+< set: false
+
+> j/getoption decoration:blur:aurora:speed
+< {"option": "decoration:blur:aurora:speed", "float": 1.000000, "set": false }
+
+> getoption decoration:blur:aurora:speed
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:blur:brightness
+< {"option": "decoration:blur:brightness", "float": 1.000000, "set": false }
+
+> getoption decoration:blur:brightness
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:blur:contrast
+< {"option": "decoration:blur:contrast", "float": 0.891600, "set": false }
+
+> getoption decoration:blur:contrast
+< float: 0.891600
+< set: false
+
+> j/getoption decoration:blur:drops:speed
+< {"option": "decoration:blur:drops:speed", "float": 3.000000, "set": false }
+
+> getoption decoration:blur:drops:speed
+< float: 3.000000
+< set: false
+
+> j/getoption decoration:blur:enabled
+< {"option": "decoration:blur:enabled", "bool": true, "set": false }
+
+> getoption decoration:blur:enabled
+< bool: true
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:color
+< {"option": "decoration:blur:fluid_jar:color", "int": 3425933823, "set": false }
+
+> getoption decoration:blur:fluid_jar:color
+< int: 3425933823
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:distortion
+< {"option": "decoration:blur:fluid_jar:distortion", "float": 8.000000, "set": false }
+
+> getoption decoration:blur:fluid_jar:distortion
+< float: 8.000000
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:fill_amount
+< {"option": "decoration:blur:fluid_jar:fill_amount", "float": 0.500000, "set": false }
+
+> getoption decoration:blur:fluid_jar:fill_amount
+< float: 0.500000
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:mass
+< {"option": "decoration:blur:fluid_jar:mass", "float": 1.400000, "set": false }
+
+> getoption decoration:blur:fluid_jar:mass
+< float: 1.400000
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:precision
+< {"option": "decoration:blur:fluid_jar:precision", "float": 2.000000, "set": false }
+
+> getoption decoration:blur:fluid_jar:precision
+< float: 2.000000
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:speed
+< {"option": "decoration:blur:fluid_jar:speed", "float": 3.700000, "set": false }
+
+> getoption decoration:blur:fluid_jar:speed
+< float: 3.700000
+< set: false
+
+> j/getoption decoration:blur:fluid_jar:turbulence
+< {"option": "decoration:blur:fluid_jar:turbulence", "float": 1.200000, "set": false }
+
+> getoption decoration:blur:fluid_jar:turbulence
+< float: 1.200000
+< set: false
+
+> j/getoption decoration:blur:glass:refraction
+< {"option": "decoration:blur:glass:refraction", "float": 20.000000, "set": false }
+
+> getoption decoration:blur:glass:refraction
+< float: 20.000000
+< set: false
+
+> j/getoption decoration:blur:glass:roughness
+< {"option": "decoration:blur:glass:roughness", "float": 1.000000, "set": false }
+
+> getoption decoration:blur:glass:roughness
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:blur:glass:size
+< {"option": "decoration:blur:glass:size", "float": 40.000000, "set": false }
+
+> getoption decoration:blur:glass:size
+< float: 40.000000
+< set: false
+
+> j/getoption decoration:blur:haze:intensity
+< {"option": "decoration:blur:haze:intensity", "float": 0.350000, "set": false }
+
+> getoption decoration:blur:haze:intensity
+< float: 0.350000
+< set: false
+
+> j/getoption decoration:blur:haze:iridescence
+< {"option": "decoration:blur:haze:iridescence", "float": 0.700000, "set": false }
+
+> getoption decoration:blur:haze:iridescence
+< float: 0.700000
+< set: false
+
+> j/getoption decoration:blur:heat_shimmer:speed
+< {"option": "decoration:blur:heat_shimmer:speed", "float": 1.000000, "set": false }
+
+> getoption decoration:blur:heat_shimmer:speed
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:blur:ignore_opacity
+< {"option": "decoration:blur:ignore_opacity", "bool": true, "set": false }
+
+> getoption decoration:blur:ignore_opacity
+< bool: true
+< set: false
+
+> j/getoption decoration:blur:input_methods
+< {"option": "decoration:blur:input_methods", "bool": false, "set": false }
+
+> getoption decoration:blur:input_methods
+< bool: false
+< set: false
+
+> j/getoption decoration:blur:input_methods_ignorealpha
+< {"option": "decoration:blur:input_methods_ignorealpha", "float": 0.200000, "set": false }
+
+> getoption decoration:blur:input_methods_ignorealpha
+< float: 0.200000
+< set: false
+
+> j/getoption decoration:blur:new_optimizations
+< {"option": "decoration:blur:new_optimizations", "bool": true, "set": false }
+
+> getoption decoration:blur:new_optimizations
+< bool: true
+< set: false
+
+> j/getoption decoration:blur:noise
+< {"option": "decoration:blur:noise", "float": 0.011700, "set": false }
+
+> getoption decoration:blur:noise
+< float: 0.011700
+< set: false
+
+> j/getoption decoration:blur:passes
+< {"option": "decoration:blur:passes", "int": 1, "set": false }
+
+> getoption decoration:blur:passes
+< int: 1
+< set: false
+
+> j/getoption decoration:blur:popups
+< {"option": "decoration:blur:popups", "bool": false, "set": false }
+
+> getoption decoration:blur:popups
+< bool: false
+< set: false
+
+> j/getoption decoration:blur:popups_ignorealpha
+< {"option": "decoration:blur:popups_ignorealpha", "float": 0.200000, "set": false }
+
+> getoption decoration:blur:popups_ignorealpha
+< float: 0.200000
+< set: false
+
+> j/getoption decoration:blur:proportional
+< {"option": "decoration:blur:proportional", "bool": false, "set": false }
+
+> getoption decoration:blur:proportional
+< bool: false
+< set: false
+
+> j/getoption decoration:blur:ripple:duration
+< {"option": "decoration:blur:ripple:duration", "float": 0.450000, "set": false }
+
+> getoption decoration:blur:ripple:duration
+< float: 0.450000
+< set: false
+
+> j/getoption decoration:blur:ripple:radius
+< {"option": "decoration:blur:ripple:radius", "float": 400.000000, "set": false }
+
+> getoption decoration:blur:ripple:radius
+< float: 400.000000
+< set: false
+
+> j/getoption decoration:blur:ripple:strength
+< {"option": "decoration:blur:ripple:strength", "float": 30.000000, "set": false }
+
+> getoption decoration:blur:ripple:strength
+< float: 30.000000
+< set: false
+
+> j/getoption decoration:blur:ripple:width
+< {"option": "decoration:blur:ripple:width", "float": 32.000000, "set": false }
+
+> getoption decoration:blur:ripple:width
+< float: 32.000000
+< set: false
+
+> j/getoption decoration:blur:size
+< {"option": "decoration:blur:size", "int": 8, "set": false }
+
+> getoption decoration:blur:size
+< int: 8
+< set: false
+
+> j/getoption decoration:blur:special
+< {"option": "decoration:blur:special", "bool": false, "set": false }
+
+> getoption decoration:blur:special
+< bool: false
+< set: false
+
+> j/getoption decoration:blur:variant
+< {"option": "decoration:blur:variant", "int": 0, "set": false }
+
+> getoption decoration:blur:variant
+< int: 0
+< set: false
+
+> j/getoption decoration:blur:vibrancy
+< {"option": "decoration:blur:vibrancy", "float": 0.169600, "set": false }
+
+> getoption decoration:blur:vibrancy
+< float: 0.169600
+< set: false
+
+> j/getoption decoration:blur:vibrancy_darkness
+< {"option": "decoration:blur:vibrancy_darkness", "float": 0.000000, "set": false }
+
+> getoption decoration:blur:vibrancy_darkness
+< float: 0.000000
+< set: false
+
+> j/getoption decoration:blur:water:damping
+< {"option": "decoration:blur:water:damping", "float": 0.950000, "set": false }
+
+> getoption decoration:blur:water:damping
+< float: 0.950000
+< set: false
+
+> j/getoption decoration:blur:water:duration
+< {"option": "decoration:blur:water:duration", "float": 12.000000, "set": false }
+
+> getoption decoration:blur:water:duration
+< float: 12.000000
+< set: false
+
+> j/getoption decoration:blur:water:radius
+< {"option": "decoration:blur:water:radius", "float": 20.000000, "set": false }
+
+> getoption decoration:blur:water:radius
+< float: 20.000000
+< set: false
+
+> j/getoption decoration:blur:water:speed
+< {"option": "decoration:blur:water:speed", "float": 0.760000, "set": false }
+
+> getoption decoration:blur:water:speed
+< float: 0.760000
+< set: false
+
+> j/getoption decoration:blur:water:strength
+< {"option": "decoration:blur:water:strength", "float": 32.000000, "set": false }
+
+> getoption decoration:blur:water:strength
+< float: 32.000000
+< set: false
+
+> j/getoption decoration:blur:xray
+< {"option": "decoration:blur:xray", "bool": false, "set": false }
+
+> getoption decoration:blur:xray
+< bool: false
+< set: false
+
+> j/getoption decoration:border_part_of_window
+< {"option": "decoration:border_part_of_window", "bool": true, "set": false }
+
+> getoption decoration:border_part_of_window
+< bool: true
+< set: false
+
+> j/getoption decoration:dim_around
+< {"option": "decoration:dim_around", "float": 0.400000, "set": false }
+
+> getoption decoration:dim_around
+< float: 0.400000
+< set: false
+
+> j/getoption decoration:dim_inactive
+< {"option": "decoration:dim_inactive", "bool": false, "set": false }
+
+> getoption decoration:dim_inactive
+< bool: false
+< set: false
+
+> j/getoption decoration:dim_modal
+< {"option": "decoration:dim_modal", "bool": true, "set": false }
+
+> getoption decoration:dim_modal
+< bool: true
+< set: false
+
+> j/getoption decoration:dim_special
+< {"option": "decoration:dim_special", "float": 0.200000, "set": false }
+
+> getoption decoration:dim_special
+< float: 0.200000
+< set: false
+
+> j/getoption decoration:dim_strength
+< {"option": "decoration:dim_strength", "float": 0.500000, "set": false }
+
+> getoption decoration:dim_strength
+< float: 0.500000
+< set: false
+
+> j/getoption decoration:fullscreen_opacity
+< {"option": "decoration:fullscreen_opacity", "float": 1.000000, "set": false }
+
+> getoption decoration:fullscreen_opacity
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:glow:color
+< {"option": "decoration:glow:color", "gradient": "ee33ccff 0deg", "set": false }
+
+> getoption decoration:glow:color
+< gradient data: ee33ccff 0deg
+< set: false
+
+> j/getoption decoration:glow:color_inactive
+< {"option": "decoration:glow:color_inactive", "gradient": "ffffffff 0deg", "set": false }
+
+> getoption decoration:glow:color_inactive
+< gradient data: ffffffff 0deg
+< set: false
+
+> j/getoption decoration:glow:enabled
+< {"option": "decoration:glow:enabled", "bool": false, "set": false }
+
+> getoption decoration:glow:enabled
+< bool: false
+< set: false
+
+> j/getoption decoration:glow:range
+< {"option": "decoration:glow:range", "int": 10, "set": false }
+
+> getoption decoration:glow:range
+< int: 10
+< set: false
+
+> j/getoption decoration:glow:render_power
+< {"option": "decoration:glow:render_power", "int": 3, "set": false }
+
+> getoption decoration:glow:render_power
+< int: 3
+< set: false
+
+> j/getoption decoration:inactive_opacity
+< {"option": "decoration:inactive_opacity", "float": 1.000000, "set": false }
+
+> getoption decoration:inactive_opacity
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:motion_blur:enabled
+< {"option": "decoration:motion_blur:enabled", "bool": false, "set": false }
+
+> getoption decoration:motion_blur:enabled
+< bool: false
+< set: false
+
+> j/getoption decoration:motion_blur:samples
+< {"option": "decoration:motion_blur:samples", "int": 7, "set": false }
+
+> getoption decoration:motion_blur:samples
+< int: 7
+< set: false
+
+> j/getoption decoration:rounding
+< {"option": "decoration:rounding", "int": 0, "set": false }
+
+> getoption decoration:rounding
+< int: 0
+< set: false
+
+> j/getoption decoration:rounding_power
+< {"option": "decoration:rounding_power", "float": 2.000000, "set": false }
+
+> getoption decoration:rounding_power
+< float: 2.000000
+< set: false
+
+> j/getoption decoration:screen_shader
+< {"option": "decoration:screen_shader", "str": "[[EMPTY]]", "set": false }
+
+> getoption decoration:screen_shader
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption decoration:shadow:color
+< {"option": "decoration:shadow:color", "gradient": "ee1a1a1a 0deg", "set": false }
+
+> getoption decoration:shadow:color
+< gradient data: ee1a1a1a 0deg
+< set: false
+
+> j/getoption decoration:shadow:color_inactive
+< {"option": "decoration:shadow:color_inactive", "gradient": "ffffffff 0deg", "set": false }
+
+> getoption decoration:shadow:color_inactive
+< gradient data: ffffffff 0deg
+< set: false
+
+> j/getoption decoration:shadow:enabled
+< {"option": "decoration:shadow:enabled", "bool": true, "set": false }
+
+> getoption decoration:shadow:enabled
+< bool: true
+< set: false
+
+> j/getoption decoration:shadow:offset
+< {"option": "decoration:shadow:offset", "vec2": [0,0], "set": false }
+
+> getoption decoration:shadow:offset
+< vec2: [0, 0]
+< set: false
+
+> j/getoption decoration:shadow:range
+< {"option": "decoration:shadow:range", "int": 4, "set": false }
+
+> getoption decoration:shadow:range
+< int: 4
+< set: false
+
+> j/getoption decoration:shadow:render_power
+< {"option": "decoration:shadow:render_power", "int": 3, "set": false }
+
+> getoption decoration:shadow:render_power
+< int: 3
+< set: false
+
+> j/getoption decoration:shadow:scale
+< {"option": "decoration:shadow:scale", "float": 1.000000, "set": false }
+
+> getoption decoration:shadow:scale
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:shadow:sharp
+< {"option": "decoration:shadow:sharp", "bool": false, "set": false }
+
+> getoption decoration:shadow:sharp
+< bool: false
+< set: false
+
+> j/getoption decoration:wobble:damping
+< {"option": "decoration:wobble:damping", "float": 12.000000, "set": false }
+
+> getoption decoration:wobble:damping
+< float: 12.000000
+< set: false
+
+> j/getoption decoration:wobble:enabled
+< {"option": "decoration:wobble:enabled", "bool": false, "set": false }
+
+> getoption decoration:wobble:enabled
+< bool: false
+< set: false
+
+> j/getoption decoration:wobble:intensity
+< {"option": "decoration:wobble:intensity", "float": 0.200000, "set": false }
+
+> getoption decoration:wobble:intensity
+< float: 0.200000
+< set: false
+
+> j/getoption decoration:wobble:mass
+< {"option": "decoration:wobble:mass", "float": 1.000000, "set": false }
+
+> getoption decoration:wobble:mass
+< float: 1.000000
+< set: false
+
+> j/getoption decoration:wobble:mesh
+< {"option": "decoration:wobble:mesh", "int": 12, "set": false }
+
+> getoption decoration:wobble:mesh
+< int: 12
+< set: false
+
+> j/getoption decoration:wobble:stiffness
+< {"option": "decoration:wobble:stiffness", "float": 200.000000, "set": false }
+
+> getoption decoration:wobble:stiffness
+< float: 200.000000
+< set: false
+
+> j/getoption decoration:wobble:value_epsilon
+< {"option": "decoration:wobble:value_epsilon", "float": 0.250000, "set": false }
+
+> getoption decoration:wobble:value_epsilon
+< float: 0.250000
+< set: false
+
+> j/getoption decoration:wobble:velocity_epsilon
+< {"option": "decoration:wobble:velocity_epsilon", "float": 2.000000, "set": false }
+
+> getoption decoration:wobble:velocity_epsilon
+< float: 2.000000
+< set: false
+
+> j/getoption dwindle:default_split_ratio
+< {"option": "dwindle:default_split_ratio", "float": 1.000000, "set": false }
+
+> getoption dwindle:default_split_ratio
+< float: 1.000000
+< set: false
+
+> j/getoption dwindle:force_split
+< {"option": "dwindle:force_split", "int": 0, "set": false }
+
+> getoption dwindle:force_split
+< int: 0
+< set: false
+
+> j/getoption dwindle:permanent_direction_override
+< {"option": "dwindle:permanent_direction_override", "bool": false, "set": false }
+
+> getoption dwindle:permanent_direction_override
+< bool: false
+< set: false
+
+> j/getoption dwindle:precise_mouse_move
+< {"option": "dwindle:precise_mouse_move", "bool": false, "set": false }
+
+> getoption dwindle:precise_mouse_move
+< bool: false
+< set: false
+
+> j/getoption dwindle:preserve_split
+< {"option": "dwindle:preserve_split", "bool": false, "set": false }
+
+> getoption dwindle:preserve_split
+< bool: false
+< set: false
+
+> j/getoption dwindle:smart_resizing
+< {"option": "dwindle:smart_resizing", "bool": true, "set": false }
+
+> getoption dwindle:smart_resizing
+< bool: true
+< set: false
+
+> j/getoption dwindle:smart_split
+< {"option": "dwindle:smart_split", "bool": false, "set": false }
+
+> getoption dwindle:smart_split
+< bool: false
+< set: false
+
+> j/getoption dwindle:special_scale_factor
+< {"option": "dwindle:special_scale_factor", "float": 1.000000, "set": false }
+
+> getoption dwindle:special_scale_factor
+< float: 1.000000
+< set: false
+
+> j/getoption dwindle:split_bias
+< {"option": "dwindle:split_bias", "int": 0, "set": false }
+
+> getoption dwindle:split_bias
+< int: 0
+< set: false
+
+> j/getoption dwindle:split_width_multiplier
+< {"option": "dwindle:split_width_multiplier", "float": 1.000000, "set": false }
+
+> getoption dwindle:split_width_multiplier
+< float: 1.000000
+< set: false
+
+> j/getoption dwindle:use_active_for_splits
+< {"option": "dwindle:use_active_for_splits", "bool": true, "set": false }
+
+> getoption dwindle:use_active_for_splits
+< bool: true
+< set: false
+
+> j/getoption ecosystem:enforce_permissions
+< {"option": "ecosystem:enforce_permissions", "bool": false, "set": false }
+
+> getoption ecosystem:enforce_permissions
+< bool: false
+< set: false
+
+> j/getoption ecosystem:no_donation_nag
+< {"option": "ecosystem:no_donation_nag", "bool": false, "set": false }
+
+> getoption ecosystem:no_donation_nag
+< bool: false
+< set: false
+
+> j/getoption ecosystem:no_update_news
+< {"option": "ecosystem:no_update_news", "bool": false, "set": false }
+
+> getoption ecosystem:no_update_news
+< bool: false
+< set: false
+
+> j/getoption experimental:wp_cm_1_2
+< {"option": "experimental:wp_cm_1_2", "bool": true, "set": false }
+
+> getoption experimental:wp_cm_1_2
+< bool: true
+< set: false
+
+> j/getoption general:allow_tearing
+< {"option": "general:allow_tearing", "bool": false, "set": false }
+
+> getoption general:allow_tearing
+< bool: false
+< set: false
+
+> j/getoption general:border_size
+< {"option": "general:border_size", "int": 1, "set": false }
+
+> getoption general:border_size
+< int: 1
+< set: false
+
+> j/getoption general:col.active_border
+< {"option": "general:col.active_border", "gradient": "ffffffff 0deg", "set": false }
+
+> getoption general:col.active_border
+< gradient data: ffffffff 0deg
+< set: false
+
+> j/getoption general:col.inactive_border
+< {"option": "general:col.inactive_border", "gradient": "ff444444 0deg", "set": false }
+
+> getoption general:col.inactive_border
+< gradient data: ff444444 0deg
+< set: false
+
+> j/getoption general:col.nogroup_border
+< {"option": "general:col.nogroup_border", "gradient": "ffffaaff 0deg", "set": false }
+
+> getoption general:col.nogroup_border
+< gradient data: ffffaaff 0deg
+< set: false
+
+> j/getoption general:col.nogroup_border_active
+< {"option": "general:col.nogroup_border_active", "gradient": "ffff00ff 0deg", "set": false }
+
+> getoption general:col.nogroup_border_active
+< gradient data: ffff00ff 0deg
+< set: false
+
+> j/getoption general:extend_border_grab_area
+< {"option": "general:extend_border_grab_area", "int": 15, "set": false }
+
+> getoption general:extend_border_grab_area
+< int: 15
+< set: false
+
+> j/getoption general:float_gaps
+< {"option": "general:float_gaps", "css": "0 0 0 0", "set": false }
+
+> getoption general:float_gaps
+< css gap data: 0 0 0 0
+< set: false
+
+> j/getoption general:gaps_in
+< {"option": "general:gaps_in", "css": "5 5 5 5", "set": false }
+
+> getoption general:gaps_in
+< css gap data: 5 5 5 5
+< set: false
+
+> j/getoption general:gaps_out
+< {"option": "general:gaps_out", "css": "20 20 20 20", "set": false }
+
+> getoption general:gaps_out
+< css gap data: 20 20 20 20
+< set: false
+
+> j/getoption general:gaps_workspaces
+< {"option": "general:gaps_workspaces", "int": 0, "set": false }
+
+> getoption general:gaps_workspaces
+< int: 0
+< set: false
+
+> j/getoption general:hover_icon_on_border
+< {"option": "general:hover_icon_on_border", "bool": true, "set": false }
+
+> getoption general:hover_icon_on_border
+< bool: true
+< set: false
+
+> j/getoption general:layout
+< {"option": "general:layout", "str": "dwindle", "set": false }
+
+> getoption general:layout
+< str: dwindle
+< set: false
+
+> j/getoption general:locale
+< {"option": "general:locale", "str": "", "set": false }
+
+> getoption general:locale
+< str: 
+< set: false
+
+> j/getoption general:modal_parent_blocking
+< {"option": "general:modal_parent_blocking", "bool": true, "set": false }
+
+> getoption general:modal_parent_blocking
+< bool: true
+< set: false
+
+> j/getoption general:no_focus_fallback
+< {"option": "general:no_focus_fallback", "bool": false, "set": false }
+
+> getoption general:no_focus_fallback
+< bool: false
+< set: false
+
+> j/getoption general:resize_corner
+< {"option": "general:resize_corner", "int": 0, "set": false }
+
+> getoption general:resize_corner
+< int: 0
+< set: false
+
+> j/getoption general:resize_on_border
+< {"option": "general:resize_on_border", "bool": false, "set": false }
+
+> getoption general:resize_on_border
+< bool: false
+< set: false
+
+> j/getoption general:snap:border_overlap
+< {"option": "general:snap:border_overlap", "bool": false, "set": false }
+
+> getoption general:snap:border_overlap
+< bool: false
+< set: false
+
+> j/getoption general:snap:enabled
+< {"option": "general:snap:enabled", "bool": false, "set": false }
+
+> getoption general:snap:enabled
+< bool: false
+< set: false
+
+> j/getoption general:snap:monitor_gap
+< {"option": "general:snap:monitor_gap", "int": 10, "set": false }
+
+> getoption general:snap:monitor_gap
+< int: 10
+< set: false
+
+> j/getoption general:snap:respect_gaps
+< {"option": "general:snap:respect_gaps", "bool": false, "set": false }
+
+> getoption general:snap:respect_gaps
+< bool: false
+< set: false
+
+> j/getoption general:snap:window_gap
+< {"option": "general:snap:window_gap", "int": 10, "set": false }
+
+> getoption general:snap:window_gap
+< int: 10
+< set: false
+
+> j/getoption gestures:close_max_timeout
+< {"option": "gestures:close_max_timeout", "int": 1000, "set": false }
+
+> getoption gestures:close_max_timeout
+< int: 1000
+< set: false
+
+> j/getoption gestures:scrolling:move_snap_cursor
+< {"option": "gestures:scrolling:move_snap_cursor", "bool": true, "set": false }
+
+> getoption gestures:scrolling:move_snap_cursor
+< bool: true
+< set: false
+
+> j/getoption gestures:scrolling:move_snap_to_grid
+< {"option": "gestures:scrolling:move_snap_to_grid", "bool": true, "set": false }
+
+> getoption gestures:scrolling:move_snap_to_grid
+< bool: true
+< set: false
+
+> j/getoption gestures:workspace_swipe_cancel_ratio
+< {"option": "gestures:workspace_swipe_cancel_ratio", "float": 0.500000, "set": false }
+
+> getoption gestures:workspace_swipe_cancel_ratio
+< float: 0.500000
+< set: false
+
+> j/getoption gestures:workspace_swipe_create_new
+< {"option": "gestures:workspace_swipe_create_new", "bool": true, "set": false }
+
+> getoption gestures:workspace_swipe_create_new
+< bool: true
+< set: false
+
+> j/getoption gestures:workspace_swipe_direction_lock
+< {"option": "gestures:workspace_swipe_direction_lock", "bool": true, "set": false }
+
+> getoption gestures:workspace_swipe_direction_lock
+< bool: true
+< set: false
+
+> j/getoption gestures:workspace_swipe_direction_lock_threshold
+< {"option": "gestures:workspace_swipe_direction_lock_threshold", "int": 10, "set": false }
+
+> getoption gestures:workspace_swipe_direction_lock_threshold
+< int: 10
+< set: false
+
+> j/getoption gestures:workspace_swipe_distance
+< {"option": "gestures:workspace_swipe_distance", "int": 300, "set": false }
+
+> getoption gestures:workspace_swipe_distance
+< int: 300
+< set: false
+
+> j/getoption gestures:workspace_swipe_forever
+< {"option": "gestures:workspace_swipe_forever", "bool": false, "set": false }
+
+> getoption gestures:workspace_swipe_forever
+< bool: false
+< set: false
+
+> j/getoption gestures:workspace_swipe_invert
+< {"option": "gestures:workspace_swipe_invert", "bool": true, "set": false }
+
+> getoption gestures:workspace_swipe_invert
+< bool: true
+< set: false
+
+> j/getoption gestures:workspace_swipe_min_speed_to_force
+< {"option": "gestures:workspace_swipe_min_speed_to_force", "int": 30, "set": false }
+
+> getoption gestures:workspace_swipe_min_speed_to_force
+< int: 30
+< set: false
+
+> j/getoption gestures:workspace_swipe_touch
+< {"option": "gestures:workspace_swipe_touch", "bool": false, "set": false }
+
+> getoption gestures:workspace_swipe_touch
+< bool: false
+< set: false
+
+> j/getoption gestures:workspace_swipe_touch_invert
+< {"option": "gestures:workspace_swipe_touch_invert", "bool": false, "set": false }
+
+> getoption gestures:workspace_swipe_touch_invert
+< bool: false
+< set: false
+
+> j/getoption gestures:workspace_swipe_use_r
+< {"option": "gestures:workspace_swipe_use_r", "bool": false, "set": false }
+
+> getoption gestures:workspace_swipe_use_r
+< bool: false
+< set: false
+
+> j/getoption group:auto_group
+< {"option": "group:auto_group", "bool": true, "set": false }
+
+> getoption group:auto_group
+< bool: true
+< set: false
+
+> j/getoption group:col.border_active
+< {"option": "group:col.border_active", "gradient": "66ffff00 0deg", "set": false }
+
+> getoption group:col.border_active
+< gradient data: 66ffff00 0deg
+< set: false
+
+> j/getoption group:col.border_inactive
+< {"option": "group:col.border_inactive", "gradient": "66777700 0deg", "set": false }
+
+> getoption group:col.border_inactive
+< gradient data: 66777700 0deg
+< set: false
+
+> j/getoption group:col.border_locked_active
+< {"option": "group:col.border_locked_active", "gradient": "66775500 0deg", "set": false }
+
+> getoption group:col.border_locked_active
+< gradient data: 66775500 0deg
+< set: false
+
+> j/getoption group:col.border_locked_inactive
+< {"option": "group:col.border_locked_inactive", "gradient": "66ff5500 0deg", "set": false }
+
+> getoption group:col.border_locked_inactive
+< gradient data: 66ff5500 0deg
+< set: false
+
+> j/getoption group:drag_into_group
+< {"option": "group:drag_into_group", "int": 1, "set": false }
+
+> getoption group:drag_into_group
+< int: 1
+< set: false
+
+> j/getoption group:focus_removed_window
+< {"option": "group:focus_removed_window", "bool": true, "set": false }
+
+> getoption group:focus_removed_window
+< bool: true
+< set: false
+
+> j/getoption group:group_on_movetoworkspace
+< {"option": "group:group_on_movetoworkspace", "bool": false, "set": false }
+
+> getoption group:group_on_movetoworkspace
+< bool: false
+< set: false
+
+> j/getoption group:groupbar:blur
+< {"option": "group:groupbar:blur", "bool": false, "set": false }
+
+> getoption group:groupbar:blur
+< bool: false
+< set: false
+
+> j/getoption group:groupbar:col.active
+< {"option": "group:groupbar:col.active", "gradient": "66ffff00 0deg", "set": false }
+
+> getoption group:groupbar:col.active
+< gradient data: 66ffff00 0deg
+< set: false
+
+> j/getoption group:groupbar:col.inactive
+< {"option": "group:groupbar:col.inactive", "gradient": "66777700 0deg", "set": false }
+
+> getoption group:groupbar:col.inactive
+< gradient data: 66777700 0deg
+< set: false
+
+> j/getoption group:groupbar:col.locked_active
+< {"option": "group:groupbar:col.locked_active", "gradient": "66ff5500 0deg", "set": false }
+
+> getoption group:groupbar:col.locked_active
+< gradient data: 66ff5500 0deg
+< set: false
+
+> j/getoption group:groupbar:col.locked_inactive
+< {"option": "group:groupbar:col.locked_inactive", "gradient": "66775500 0deg", "set": false }
+
+> getoption group:groupbar:col.locked_inactive
+< gradient data: 66775500 0deg
+< set: false
+
+> j/getoption group:groupbar:disable_when_only
+< {"option": "group:groupbar:disable_when_only", "bool": false, "set": false }
+
+> getoption group:groupbar:disable_when_only
+< bool: false
+< set: false
+
+> j/getoption group:groupbar:enabled
+< {"option": "group:groupbar:enabled", "bool": true, "set": false }
+
+> getoption group:groupbar:enabled
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:font_family
+< {"option": "group:groupbar:font_family", "str": "[[EMPTY]]", "set": false }
+
+> getoption group:groupbar:font_family
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption group:groupbar:font_size
+< {"option": "group:groupbar:font_size", "int": 8, "set": false }
+
+> getoption group:groupbar:font_size
+< int: 8
+< set: false
+
+> j/getoption group:groupbar:font_weight_active
+< invalid type (internal error)
+
+> getoption group:groupbar:font_weight_active
+< invalid type (internal error)
+
+> j/getoption group:groupbar:font_weight_inactive
+< invalid type (internal error)
+
+> getoption group:groupbar:font_weight_inactive
+< invalid type (internal error)
+
+> j/getoption group:groupbar:gaps_in
+< {"option": "group:groupbar:gaps_in", "int": 2, "set": false }
+
+> getoption group:groupbar:gaps_in
+< int: 2
+< set: false
+
+> j/getoption group:groupbar:gaps_out
+< {"option": "group:groupbar:gaps_out", "int": 2, "set": false }
+
+> getoption group:groupbar:gaps_out
+< int: 2
+< set: false
+
+> j/getoption group:groupbar:gradient_round_only_edges
+< {"option": "group:groupbar:gradient_round_only_edges", "bool": true, "set": false }
+
+> getoption group:groupbar:gradient_round_only_edges
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:gradient_rounding
+< {"option": "group:groupbar:gradient_rounding", "int": 2, "set": false }
+
+> getoption group:groupbar:gradient_rounding
+< int: 2
+< set: false
+
+> j/getoption group:groupbar:gradient_rounding_power
+< {"option": "group:groupbar:gradient_rounding_power", "float": 2.000000, "set": false }
+
+> getoption group:groupbar:gradient_rounding_power
+< float: 2.000000
+< set: false
+
+> j/getoption group:groupbar:gradients
+< {"option": "group:groupbar:gradients", "bool": false, "set": false }
+
+> getoption group:groupbar:gradients
+< bool: false
+< set: false
+
+> j/getoption group:groupbar:height
+< {"option": "group:groupbar:height", "int": 14, "set": false }
+
+> getoption group:groupbar:height
+< int: 14
+< set: false
+
+> j/getoption group:groupbar:indicator_gap
+< {"option": "group:groupbar:indicator_gap", "int": 0, "set": false }
+
+> getoption group:groupbar:indicator_gap
+< int: 0
+< set: false
+
+> j/getoption group:groupbar:indicator_height
+< {"option": "group:groupbar:indicator_height", "int": 3, "set": false }
+
+> getoption group:groupbar:indicator_height
+< int: 3
+< set: false
+
+> j/getoption group:groupbar:keep_upper_gap
+< {"option": "group:groupbar:keep_upper_gap", "bool": true, "set": false }
+
+> getoption group:groupbar:keep_upper_gap
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:middle_click_close
+< {"option": "group:groupbar:middle_click_close", "bool": true, "set": false }
+
+> getoption group:groupbar:middle_click_close
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:priority
+< {"option": "group:groupbar:priority", "int": 3, "set": false }
+
+> getoption group:groupbar:priority
+< int: 3
+< set: false
+
+> j/getoption group:groupbar:render_titles
+< {"option": "group:groupbar:render_titles", "bool": true, "set": false }
+
+> getoption group:groupbar:render_titles
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:round_only_edges
+< {"option": "group:groupbar:round_only_edges", "bool": true, "set": false }
+
+> getoption group:groupbar:round_only_edges
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:rounding
+< {"option": "group:groupbar:rounding", "int": 1, "set": false }
+
+> getoption group:groupbar:rounding
+< int: 1
+< set: false
+
+> j/getoption group:groupbar:rounding_power
+< {"option": "group:groupbar:rounding_power", "float": 2.000000, "set": false }
+
+> getoption group:groupbar:rounding_power
+< float: 2.000000
+< set: false
+
+> j/getoption group:groupbar:scrolling
+< {"option": "group:groupbar:scrolling", "bool": true, "set": false }
+
+> getoption group:groupbar:scrolling
+< bool: true
+< set: false
+
+> j/getoption group:groupbar:stacked
+< {"option": "group:groupbar:stacked", "bool": false, "set": false }
+
+> getoption group:groupbar:stacked
+< bool: false
+< set: false
+
+> j/getoption group:groupbar:text_color
+< {"option": "group:groupbar:text_color", "int": 4294967295, "set": false }
+
+> getoption group:groupbar:text_color
+< int: 4294967295
+< set: false
+
+> j/getoption group:groupbar:text_color_inactive
+< {"option": "group:groupbar:text_color_inactive", "int": -1, "set": false }
+
+> getoption group:groupbar:text_color_inactive
+< int: -1
+< set: false
+
+> j/getoption group:groupbar:text_color_locked_active
+< {"option": "group:groupbar:text_color_locked_active", "int": -1, "set": false }
+
+> getoption group:groupbar:text_color_locked_active
+< int: -1
+< set: false
+
+> j/getoption group:groupbar:text_color_locked_inactive
+< {"option": "group:groupbar:text_color_locked_inactive", "int": -1, "set": false }
+
+> getoption group:groupbar:text_color_locked_inactive
+< int: -1
+< set: false
+
+> j/getoption group:groupbar:text_offset
+< {"option": "group:groupbar:text_offset", "int": 0, "set": false }
+
+> getoption group:groupbar:text_offset
+< int: 0
+< set: false
+
+> j/getoption group:groupbar:text_padding
+< {"option": "group:groupbar:text_padding", "int": 0, "set": false }
+
+> getoption group:groupbar:text_padding
+< int: 0
+< set: false
+
+> j/getoption group:insert_after_current
+< {"option": "group:insert_after_current", "bool": true, "set": false }
+
+> getoption group:insert_after_current
+< bool: true
+< set: false
+
+> j/getoption group:merge_floated_into_tiled_on_groupbar
+< {"option": "group:merge_floated_into_tiled_on_groupbar", "bool": false, "set": false }
+
+> getoption group:merge_floated_into_tiled_on_groupbar
+< bool: false
+< set: false
+
+> j/getoption group:merge_groups_on_drag
+< {"option": "group:merge_groups_on_drag", "bool": true, "set": false }
+
+> getoption group:merge_groups_on_drag
+< bool: true
+< set: false
+
+> j/getoption group:merge_groups_on_groupbar
+< {"option": "group:merge_groups_on_groupbar", "bool": true, "set": false }
+
+> getoption group:merge_groups_on_groupbar
+< bool: true
+< set: false
+
+> j/getoption input-capture:capture_modifiers
+< {"option": "input-capture:capture_modifiers", "bool": false, "set": false }
+
+> getoption input-capture:capture_modifiers
+< bool: false
+< set: false
+
+> j/getoption input-capture:enforce_barriers
+< {"option": "input-capture:enforce_barriers", "bool": true, "set": false }
+
+> getoption input-capture:enforce_barriers
+< bool: true
+< set: false
+
+> j/getoption input:accel_profile
+< {"option": "input:accel_profile", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:accel_profile
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:emulate_discrete_scroll
+< {"option": "input:emulate_discrete_scroll", "int": 1, "set": false }
+
+> getoption input:emulate_discrete_scroll
+< int: 1
+< set: false
+
+> j/getoption input:float_switch_override_focus
+< {"option": "input:float_switch_override_focus", "int": 1, "set": false }
+
+> getoption input:float_switch_override_focus
+< int: 1
+< set: false
+
+> j/getoption input:focus_on_close
+< {"option": "input:focus_on_close", "int": 0, "set": false }
+
+> getoption input:focus_on_close
+< int: 0
+< set: false
+
+> j/getoption input:follow_mouse
+< {"option": "input:follow_mouse", "int": 1, "set": false }
+
+> getoption input:follow_mouse
+< int: 1
+< set: false
+
+> j/getoption input:follow_mouse_shrink
+< {"option": "input:follow_mouse_shrink", "int": 0, "set": false }
+
+> getoption input:follow_mouse_shrink
+< int: 0
+< set: false
+
+> j/getoption input:follow_mouse_threshold
+< {"option": "input:follow_mouse_threshold", "float": 0.000000, "set": false }
+
+> getoption input:follow_mouse_threshold
+< float: 0.000000
+< set: false
+
+> j/getoption input:force_no_accel
+< {"option": "input:force_no_accel", "bool": false, "set": false }
+
+> getoption input:force_no_accel
+< bool: false
+< set: false
+
+> j/getoption input:kb_file
+< {"option": "input:kb_file", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:kb_file
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:kb_layout
+< {"option": "input:kb_layout", "str": "us", "set": false }
+
+> getoption input:kb_layout
+< str: us
+< set: false
+
+> j/getoption input:kb_model
+< {"option": "input:kb_model", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:kb_model
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:kb_options
+< {"option": "input:kb_options", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:kb_options
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:kb_rules
+< {"option": "input:kb_rules", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:kb_rules
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:kb_variant
+< {"option": "input:kb_variant", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:kb_variant
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:left_handed
+< {"option": "input:left_handed", "bool": false, "set": false }
+
+> getoption input:left_handed
+< bool: false
+< set: false
+
+> j/getoption input:mouse_refocus
+< {"option": "input:mouse_refocus", "bool": true, "set": false }
+
+> getoption input:mouse_refocus
+< bool: true
+< set: false
+
+> j/getoption input:natural_scroll
+< {"option": "input:natural_scroll", "bool": false, "set": false }
+
+> getoption input:natural_scroll
+< bool: false
+< set: false
+
+> j/getoption input:numlock_by_default
+< {"option": "input:numlock_by_default", "bool": false, "set": false }
+
+> getoption input:numlock_by_default
+< bool: false
+< set: false
+
+> j/getoption input:off_window_axis_events
+< {"option": "input:off_window_axis_events", "int": 1, "set": false }
+
+> getoption input:off_window_axis_events
+< int: 1
+< set: false
+
+> j/getoption input:repeat_delay
+< {"option": "input:repeat_delay", "int": 600, "set": false }
+
+> getoption input:repeat_delay
+< int: 600
+< set: false
+
+> j/getoption input:repeat_rate
+< {"option": "input:repeat_rate", "int": 25, "set": false }
+
+> getoption input:repeat_rate
+< int: 25
+< set: false
+
+> j/getoption input:resolve_binds_by_sym
+< {"option": "input:resolve_binds_by_sym", "bool": false, "set": false }
+
+> getoption input:resolve_binds_by_sym
+< bool: false
+< set: false
+
+> j/getoption input:rotation
+< {"option": "input:rotation", "int": 0, "set": false }
+
+> getoption input:rotation
+< int: 0
+< set: false
+
+> j/getoption input:scroll_button
+< {"option": "input:scroll_button", "int": 0, "set": false }
+
+> getoption input:scroll_button
+< int: 0
+< set: false
+
+> j/getoption input:scroll_button_lock
+< {"option": "input:scroll_button_lock", "bool": false, "set": false }
+
+> getoption input:scroll_button_lock
+< bool: false
+< set: false
+
+> j/getoption input:scroll_factor
+< {"option": "input:scroll_factor", "float": 1.000000, "set": false }
+
+> getoption input:scroll_factor
+< float: 1.000000
+< set: false
+
+> j/getoption input:scroll_method
+< {"option": "input:scroll_method", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:scroll_method
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:scroll_points
+< {"option": "input:scroll_points", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:scroll_points
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:sensitivity
+< {"option": "input:sensitivity", "float": 0.000000, "set": false }
+
+> getoption input:sensitivity
+< float: 0.000000
+< set: false
+
+> j/getoption input:special_fallthrough
+< {"option": "input:special_fallthrough", "bool": false, "set": false }
+
+> getoption input:special_fallthrough
+< bool: false
+< set: false
+
+> j/getoption input:swallow_focus_click
+< {"option": "input:swallow_focus_click", "bool": false, "set": false }
+
+> getoption input:swallow_focus_click
+< bool: false
+< set: false
+
+> j/getoption input:tablet:absolute_region_position
+< {"option": "input:tablet:absolute_region_position", "bool": false, "set": false }
+
+> getoption input:tablet:absolute_region_position
+< bool: false
+< set: false
+
+> j/getoption input:tablet:active_area_position
+< {"option": "input:tablet:active_area_position", "vec2": [0,0], "set": false }
+
+> getoption input:tablet:active_area_position
+< vec2: [0, 0]
+< set: false
+
+> j/getoption input:tablet:active_area_size
+< {"option": "input:tablet:active_area_size", "vec2": [0,0], "set": false }
+
+> getoption input:tablet:active_area_size
+< vec2: [0, 0]
+< set: false
+
+> j/getoption input:tablet:enabled
+< {"option": "input:tablet:enabled", "bool": true, "set": false }
+
+> getoption input:tablet:enabled
+< bool: true
+< set: false
+
+> j/getoption input:tablet:left_handed
+< {"option": "input:tablet:left_handed", "bool": false, "set": false }
+
+> getoption input:tablet:left_handed
+< bool: false
+< set: false
+
+> j/getoption input:tablet:output
+< {"option": "input:tablet:output", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:tablet:output
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:tablet:region_position
+< {"option": "input:tablet:region_position", "vec2": [0,0], "set": false }
+
+> getoption input:tablet:region_position
+< vec2: [0, 0]
+< set: false
+
+> j/getoption input:tablet:region_size
+< {"option": "input:tablet:region_size", "vec2": [0,0], "set": false }
+
+> getoption input:tablet:region_size
+< vec2: [0, 0]
+< set: false
+
+> j/getoption input:tablet:relative_input
+< {"option": "input:tablet:relative_input", "bool": false, "set": false }
+
+> getoption input:tablet:relative_input
+< bool: false
+< set: false
+
+> j/getoption input:tablet:transform
+< {"option": "input:tablet:transform", "int": 0, "set": false }
+
+> getoption input:tablet:transform
+< int: 0
+< set: false
+
+> j/getoption input:tablettool:eraser_button_mode
+< {"option": "input:tablettool:eraser_button_mode", "int": 0, "set": false }
+
+> getoption input:tablettool:eraser_button_mode
+< int: 0
+< set: false
+
+> j/getoption input:tablettool:eraser_button_override
+< {"option": "input:tablettool:eraser_button_override", "int": 0, "set": false }
+
+> getoption input:tablettool:eraser_button_override
+< int: 0
+< set: false
+
+> j/getoption input:tablettool:pressure_range_max
+< {"option": "input:tablettool:pressure_range_max", "float": -1.000000, "set": false }
+
+> getoption input:tablettool:pressure_range_max
+< float: -1.000000
+< set: false
+
+> j/getoption input:tablettool:pressure_range_min
+< {"option": "input:tablettool:pressure_range_min", "float": -1.000000, "set": false }
+
+> getoption input:tablettool:pressure_range_min
+< float: -1.000000
+< set: false
+
+> j/getoption input:touchdevice:enabled
+< {"option": "input:touchdevice:enabled", "bool": true, "set": false }
+
+> getoption input:touchdevice:enabled
+< bool: true
+< set: false
+
+> j/getoption input:touchdevice:output
+< {"option": "input:touchdevice:output", "str": "[[Auto]]", "set": false }
+
+> getoption input:touchdevice:output
+< str: [[Auto]]
+< set: false
+
+> j/getoption input:touchdevice:transform
+< {"option": "input:touchdevice:transform", "int": 0, "set": false }
+
+> getoption input:touchdevice:transform
+< int: 0
+< set: false
+
+> j/getoption input:touchpad:clickfinger_behavior
+< {"option": "input:touchpad:clickfinger_behavior", "bool": false, "set": false }
+
+> getoption input:touchpad:clickfinger_behavior
+< bool: false
+< set: false
+
+> j/getoption input:touchpad:disable_while_typing
+< {"option": "input:touchpad:disable_while_typing", "bool": true, "set": false }
+
+> getoption input:touchpad:disable_while_typing
+< bool: true
+< set: false
+
+> j/getoption input:touchpad:drag_3fg
+< {"option": "input:touchpad:drag_3fg", "int": 0, "set": false }
+
+> getoption input:touchpad:drag_3fg
+< int: 0
+< set: false
+
+> j/getoption input:touchpad:drag_lock
+< {"option": "input:touchpad:drag_lock", "int": 0, "set": false }
+
+> getoption input:touchpad:drag_lock
+< int: 0
+< set: false
+
+> j/getoption input:touchpad:flip_x
+< {"option": "input:touchpad:flip_x", "bool": false, "set": false }
+
+> getoption input:touchpad:flip_x
+< bool: false
+< set: false
+
+> j/getoption input:touchpad:flip_y
+< {"option": "input:touchpad:flip_y", "bool": false, "set": false }
+
+> getoption input:touchpad:flip_y
+< bool: false
+< set: false
+
+> j/getoption input:touchpad:middle_button_emulation
+< {"option": "input:touchpad:middle_button_emulation", "bool": false, "set": false }
+
+> getoption input:touchpad:middle_button_emulation
+< bool: false
+< set: false
+
+> j/getoption input:touchpad:natural_scroll
+< {"option": "input:touchpad:natural_scroll", "bool": false, "set": false }
+
+> getoption input:touchpad:natural_scroll
+< bool: false
+< set: false
+
+> j/getoption input:touchpad:scroll_factor
+< {"option": "input:touchpad:scroll_factor", "float": 1.000000, "set": false }
+
+> getoption input:touchpad:scroll_factor
+< float: 1.000000
+< set: false
+
+> j/getoption input:touchpad:tap-and-drag
+< {"option": "input:touchpad:tap-and-drag", "bool": true, "set": false }
+
+> getoption input:touchpad:tap-and-drag
+< bool: true
+< set: false
+
+> j/getoption input:touchpad:tap-to-click
+< {"option": "input:touchpad:tap-to-click", "bool": true, "set": false }
+
+> getoption input:touchpad:tap-to-click
+< bool: true
+< set: false
+
+> j/getoption input:touchpad:tap_button_map
+< {"option": "input:touchpad:tap_button_map", "str": "[[EMPTY]]", "set": false }
+
+> getoption input:touchpad:tap_button_map
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption input:virtualkeyboard:release_pressed_on_close
+< {"option": "input:virtualkeyboard:release_pressed_on_close", "bool": false, "set": false }
+
+> getoption input:virtualkeyboard:release_pressed_on_close
+< bool: false
+< set: false
+
+> j/getoption input:virtualkeyboard:share_states
+< {"option": "input:virtualkeyboard:share_states", "int": 2, "set": false }
+
+> getoption input:virtualkeyboard:share_states
+< int: 2
+< set: false
+
+> j/getoption layers:allow_new_top_layers_over_existing_fullscreen
+< {"option": "layers:allow_new_top_layers_over_existing_fullscreen", "bool": true, "set": false }
+
+> getoption layers:allow_new_top_layers_over_existing_fullscreen
+< bool: true
+< set: false
+
+> j/getoption layers:layers_hog_keyboard_focus
+< {"option": "layers:layers_hog_keyboard_focus", "bool": true, "set": false }
+
+> getoption layers:layers_hog_keyboard_focus
+< bool: true
+< set: false
+
+> j/getoption layout:single_window_aspect_ratio
+< {"option": "layout:single_window_aspect_ratio", "vec2": [0,0], "set": false }
+
+> getoption layout:single_window_aspect_ratio
+< vec2: [0, 0]
+< set: false
+
+> j/getoption layout:single_window_aspect_ratio_tolerance
+< {"option": "layout:single_window_aspect_ratio_tolerance", "float": 0.100000, "set": false }
+
+> getoption layout:single_window_aspect_ratio_tolerance
+< float: 0.100000
+< set: false
+
+> j/getoption master:allow_small_split
+< {"option": "master:allow_small_split", "bool": false, "set": false }
+
+> getoption master:allow_small_split
+< bool: false
+< set: false
+
+> j/getoption master:always_keep_position
+< {"option": "master:always_keep_position", "bool": false, "set": false }
+
+> getoption master:always_keep_position
+< bool: false
+< set: false
+
+> j/getoption master:center_ignores_reserved
+< {"option": "master:center_ignores_reserved", "bool": false, "set": false }
+
+> getoption master:center_ignores_reserved
+< bool: false
+< set: false
+
+> j/getoption master:center_master_fallback
+< {"option": "master:center_master_fallback", "str": "left", "set": false }
+
+> getoption master:center_master_fallback
+< str: left
+< set: false
+
+> j/getoption master:drop_at_cursor
+< {"option": "master:drop_at_cursor", "bool": true, "set": false }
+
+> getoption master:drop_at_cursor
+< bool: true
+< set: false
+
+> j/getoption master:focus_master_on_close
+< {"option": "master:focus_master_on_close", "bool": false, "set": false }
+
+> getoption master:focus_master_on_close
+< bool: false
+< set: false
+
+> j/getoption master:mfact
+< {"option": "master:mfact", "float": 0.550000, "set": false }
+
+> getoption master:mfact
+< float: 0.550000
+< set: false
+
+> j/getoption master:new_on_active
+< {"option": "master:new_on_active", "str": "none", "set": false }
+
+> getoption master:new_on_active
+< str: none
+< set: false
+
+> j/getoption master:new_on_top
+< {"option": "master:new_on_top", "bool": false, "set": false }
+
+> getoption master:new_on_top
+< bool: false
+< set: false
+
+> j/getoption master:new_status
+< {"option": "master:new_status", "str": "slave", "set": false }
+
+> getoption master:new_status
+< str: slave
+< set: false
+
+> j/getoption master:orientation
+< {"option": "master:orientation", "str": "left", "set": false }
+
+> getoption master:orientation
+< str: left
+< set: false
+
+> j/getoption master:slave_count_for_center_master
+< {"option": "master:slave_count_for_center_master", "int": 2, "set": false }
+
+> getoption master:slave_count_for_center_master
+< int: 2
+< set: false
+
+> j/getoption master:smart_resizing
+< {"option": "master:smart_resizing", "bool": true, "set": false }
+
+> getoption master:smart_resizing
+< bool: true
+< set: false
+
+> j/getoption master:special_scale_factor
+< {"option": "master:special_scale_factor", "float": 1.000000, "set": false }
+
+> getoption master:special_scale_factor
+< float: 1.000000
+< set: false
+
+> j/getoption misc:allow_session_lock_restore
+< {"option": "misc:allow_session_lock_restore", "bool": false, "set": false }
+
+> getoption misc:allow_session_lock_restore
+< bool: false
+< set: false
+
+> j/getoption misc:always_follow_on_dnd
+< {"option": "misc:always_follow_on_dnd", "bool": true, "set": false }
+
+> getoption misc:always_follow_on_dnd
+< bool: true
+< set: false
+
+> j/getoption misc:animate_manual_resizes
+< {"option": "misc:animate_manual_resizes", "bool": false, "set": false }
+
+> getoption misc:animate_manual_resizes
+< bool: false
+< set: false
+
+> j/getoption misc:animate_mouse_windowdragging
+< {"option": "misc:animate_mouse_windowdragging", "bool": false, "set": false }
+
+> getoption misc:animate_mouse_windowdragging
+< bool: false
+< set: false
+
+> j/getoption misc:anr_missed_pings
+< {"option": "misc:anr_missed_pings", "int": 5, "set": false }
+
+> getoption misc:anr_missed_pings
+< int: 5
+< set: false
+
+> j/getoption misc:background_color
+< {"option": "misc:background_color", "int": 4279308561, "set": false }
+
+> getoption misc:background_color
+< int: 4279308561
+< set: false
+
+> j/getoption misc:bell_sound
+< {"option": "misc:bell_sound", "str": "default", "set": false }
+
+> getoption misc:bell_sound
+< str: default
+< set: false
+
+> j/getoption misc:close_special_on_empty
+< {"option": "misc:close_special_on_empty", "bool": true, "set": false }
+
+> getoption misc:close_special_on_empty
+< bool: true
+< set: false
+
+> j/getoption misc:col.splash
+< {"option": "misc:col.splash", "int": 1442840575, "set": false }
+
+> getoption misc:col.splash
+< int: 1442840575
+< set: false
+
+> j/getoption misc:disable_autoreload
+< {"option": "misc:disable_autoreload", "bool": false, "set": false }
+
+> getoption misc:disable_autoreload
+< bool: false
+< set: false
+
+> j/getoption misc:disable_hyprland_guiutils_check
+< {"option": "misc:disable_hyprland_guiutils_check", "bool": false, "set": false }
+
+> getoption misc:disable_hyprland_guiutils_check
+< bool: false
+< set: false
+
+> j/getoption misc:disable_hyprland_logo
+< {"option": "misc:disable_hyprland_logo", "bool": false, "set": false }
+
+> getoption misc:disable_hyprland_logo
+< bool: false
+< set: false
+
+> j/getoption misc:disable_scale_notification
+< {"option": "misc:disable_scale_notification", "bool": false, "set": false }
+
+> getoption misc:disable_scale_notification
+< bool: false
+< set: false
+
+> j/getoption misc:disable_splash_rendering
+< {"option": "misc:disable_splash_rendering", "bool": false, "set": false }
+
+> getoption misc:disable_splash_rendering
+< bool: false
+< set: false
+
+> j/getoption misc:disable_watchdog_warning
+< {"option": "misc:disable_watchdog_warning", "bool": false, "set": false }
+
+> getoption misc:disable_watchdog_warning
+< bool: false
+< set: false
+
+> j/getoption misc:disable_xdg_env_checks
+< {"option": "misc:disable_xdg_env_checks", "bool": false, "set": false }
+
+> getoption misc:disable_xdg_env_checks
+< bool: false
+< set: false
+
+> j/getoption misc:enable_anr_dialog
+< {"option": "misc:enable_anr_dialog", "bool": true, "set": false }
+
+> getoption misc:enable_anr_dialog
+< bool: true
+< set: false
+
+> j/getoption misc:enable_swallow
+< {"option": "misc:enable_swallow", "bool": false, "set": false }
+
+> getoption misc:enable_swallow
+< bool: false
+< set: false
+
+> j/getoption misc:exit_window_retains_fullscreen
+< {"option": "misc:exit_window_retains_fullscreen", "int": 0, "set": false }
+
+> getoption misc:exit_window_retains_fullscreen
+< int: 0
+< set: false
+
+> j/getoption misc:float_force_onscreen
+< {"option": "misc:float_force_onscreen", "int": 0, "set": false }
+
+> getoption misc:float_force_onscreen
+< int: 0
+< set: false
+
+> j/getoption misc:focus_on_activate
+< {"option": "misc:focus_on_activate", "bool": false, "set": false }
+
+> getoption misc:focus_on_activate
+< bool: false
+< set: false
+
+> j/getoption misc:font_family
+< {"option": "misc:font_family", "str": "Sans", "set": false }
+
+> getoption misc:font_family
+< str: Sans
+< set: false
+
+> j/getoption misc:force_default_wallpaper
+< {"option": "misc:force_default_wallpaper", "int": -1, "set": false }
+
+> getoption misc:force_default_wallpaper
+< int: -1
+< set: false
+
+> j/getoption misc:initial_workspace_token_timeout
+< {"option": "misc:initial_workspace_token_timeout", "int": 10, "set": false }
+
+> getoption misc:initial_workspace_token_timeout
+< int: 10
+< set: false
+
+> j/getoption misc:initial_workspace_tracking
+< {"option": "misc:initial_workspace_tracking", "int": 1, "set": false }
+
+> getoption misc:initial_workspace_tracking
+< int: 1
+< set: false
+
+> j/getoption misc:key_press_enables_dpms
+< {"option": "misc:key_press_enables_dpms", "bool": false, "set": false }
+
+> getoption misc:key_press_enables_dpms
+< bool: false
+< set: false
+
+> j/getoption misc:layers_hog_keyboard_focus
+< {"option": "misc:layers_hog_keyboard_focus", "bool": true, "set": false }
+
+> getoption misc:layers_hog_keyboard_focus
+< bool: true
+< set: false
+
+> j/getoption misc:lockdead_screen_delay
+< {"option": "misc:lockdead_screen_delay", "int": 1000, "set": false }
+
+> getoption misc:lockdead_screen_delay
+< int: 1000
+< set: false
+
+> j/getoption misc:middle_click_paste
+< {"option": "misc:middle_click_paste", "bool": true, "set": false }
+
+> getoption misc:middle_click_paste
+< bool: true
+< set: false
+
+> j/getoption misc:mouse_move_enables_dpms
+< {"option": "misc:mouse_move_enables_dpms", "bool": false, "set": false }
+
+> getoption misc:mouse_move_enables_dpms
+< bool: false
+< set: false
+
+> j/getoption misc:mouse_move_focuses_monitor
+< {"option": "misc:mouse_move_focuses_monitor", "bool": true, "set": false }
+
+> getoption misc:mouse_move_focuses_monitor
+< bool: true
+< set: false
+
+> j/getoption misc:name_vk_after_proc
+< {"option": "misc:name_vk_after_proc", "bool": true, "set": false }
+
+> getoption misc:name_vk_after_proc
+< bool: true
+< set: false
+
+> j/getoption misc:new_float_force_onscreen
+< {"option": "misc:new_float_force_onscreen", "int": 2, "set": false }
+
+> getoption misc:new_float_force_onscreen
+< int: 2
+< set: false
+
+> j/getoption misc:on_focus_under_fullscreen
+< {"option": "misc:on_focus_under_fullscreen", "int": 2, "set": false }
+
+> getoption misc:on_focus_under_fullscreen
+< int: 2
+< set: false
+
+> j/getoption misc:render_unfocused_fps
+< {"option": "misc:render_unfocused_fps", "int": 15, "set": false }
+
+> getoption misc:render_unfocused_fps
+< int: 15
+< set: false
+
+> j/getoption misc:screencopy_force_8b
+< {"option": "misc:screencopy_force_8b", "bool": true, "set": false }
+
+> getoption misc:screencopy_force_8b
+< bool: true
+< set: false
+
+> j/getoption misc:session_lock_blur
+< {"option": "misc:session_lock_blur", "bool": false, "set": false }
+
+> getoption misc:session_lock_blur
+< bool: false
+< set: false
+
+> j/getoption misc:session_lock_xray
+< {"option": "misc:session_lock_xray", "bool": false, "set": false }
+
+> getoption misc:session_lock_xray
+< bool: false
+< set: false
+
+> j/getoption misc:size_limits_tiled
+< {"option": "misc:size_limits_tiled", "bool": false, "set": false }
+
+> getoption misc:size_limits_tiled
+< bool: false
+< set: false
+
+> j/getoption misc:splash_font_family
+< {"option": "misc:splash_font_family", "str": "[[EMPTY]]", "set": false }
+
+> getoption misc:splash_font_family
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption misc:swallow_exception_regex
+< {"option": "misc:swallow_exception_regex", "str": "[[EMPTY]]", "set": false }
+
+> getoption misc:swallow_exception_regex
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption misc:swallow_regex
+< {"option": "misc:swallow_regex", "str": "[[EMPTY]]", "set": false }
+
+> getoption misc:swallow_regex
+< str: [[EMPTY]]
+< set: false
+
+> j/getoption misc:vrr
+< {"option": "misc:vrr", "int": 0, "set": false }
+
+> getoption misc:vrr
+< int: 0
+< set: false
+
+> j/getoption opengl:nvidia_anti_flicker
+< {"option": "opengl:nvidia_anti_flicker", "bool": true, "set": false }
+
+> getoption opengl:nvidia_anti_flicker
+< bool: true
+< set: false
+
+> j/getoption quirks:prefer_hdr
+< {"option": "quirks:prefer_hdr", "int": 0, "set": false }
+
+> getoption quirks:prefer_hdr
+< int: 0
+< set: false
+
+> j/getoption quirks:skip_non_kms_dmabuf_formats
+< {"option": "quirks:skip_non_kms_dmabuf_formats", "bool": false, "set": false }
+
+> getoption quirks:skip_non_kms_dmabuf_formats
+< bool: false
+< set: false
+
+> j/getoption render:async_commit
+< {"option": "render:async_commit", "bool": false, "set": false }
+
+> getoption render:async_commit
+< bool: false
+< set: false
+
+> j/getoption render:cm_auto_hdr
+< {"option": "render:cm_auto_hdr", "int": 1, "set": false }
+
+> getoption render:cm_auto_hdr
+< int: 1
+< set: false
+
+> j/getoption render:cm_enabled
+< {"option": "render:cm_enabled", "bool": true, "set": false }
+
+> getoption render:cm_enabled
+< bool: true
+< set: false
+
+> j/getoption render:cm_sdr_eotf
+< {"option": "render:cm_sdr_eotf", "str": "default", "set": false }
+
+> getoption render:cm_sdr_eotf
+< str: default
+< set: false
+
+> j/getoption render:commit_timing_enabled
+< {"option": "render:commit_timing_enabled", "bool": true, "set": false }
+
+> getoption render:commit_timing_enabled
+< bool: true
+< set: false
+
+> j/getoption render:ctm_animation
+< {"option": "render:ctm_animation", "int": 2, "set": false }
+
+> getoption render:ctm_animation
+< int: 2
+< set: false
+
+> j/getoption render:direct_scanout
+< {"option": "render:direct_scanout", "int": 0, "set": false }
+
+> getoption render:direct_scanout
+< int: 0
+< set: false
+
+> j/getoption render:expand_undersized_textures
+< {"option": "render:expand_undersized_textures", "bool": true, "set": false }
+
+> getoption render:expand_undersized_textures
+< bool: true
+< set: false
+
+> j/getoption render:fp16_sdr_tf
+< {"option": "render:fp16_sdr_tf", "int": 0, "set": false }
+
+> getoption render:fp16_sdr_tf
+< int: 0
+< set: false
+
+> j/getoption render:icc_vcgt_enabled
+< {"option": "render:icc_vcgt_enabled", "bool": true, "set": false }
+
+> getoption render:icc_vcgt_enabled
+< bool: true
+< set: false
+
+> j/getoption render:keep_unmodified_copy
+< {"option": "render:keep_unmodified_copy", "int": 2, "set": false }
+
+> getoption render:keep_unmodified_copy
+< int: 2
+< set: false
+
+> j/getoption render:new_render_scheduling
+< {"option": "render:new_render_scheduling", "bool": false, "set": false }
+
+> getoption render:new_render_scheduling
+< bool: false
+< set: false
+
+> j/getoption render:non_shader_cm
+< {"option": "render:non_shader_cm", "int": 3, "set": false }
+
+> getoption render:non_shader_cm
+< int: 3
+< set: false
+
+> j/getoption render:non_shader_cm_interop
+< {"option": "render:non_shader_cm_interop", "int": 2, "set": false }
+
+> getoption render:non_shader_cm_interop
+< int: 2
+< set: false
+
+> j/getoption render:not_shown_fifo_lock
+< {"option": "render:not_shown_fifo_lock", "int": 0, "set": false }
+
+> getoption render:not_shown_fifo_lock
+< int: 0
+< set: false
+
+> j/getoption render:send_content_type
+< {"option": "render:send_content_type", "bool": true, "set": false }
+
+> getoption render:send_content_type
+< bool: true
+< set: false
+
+> j/getoption render:use_fp16
+< {"option": "render:use_fp16", "int": 2, "set": false }
+
+> getoption render:use_fp16
+< int: 2
+< set: false
+
+> j/getoption render:use_shader_blur_blend
+< {"option": "render:use_shader_blur_blend", "bool": false, "set": false }
+
+> getoption render:use_shader_blur_blend
+< bool: false
+< set: false
+
+> j/getoption render:xp_mode
+< {"option": "render:xp_mode", "bool": false, "set": false }
+
+> getoption render:xp_mode
+< bool: false
+< set: false
+
+> j/getoption scrolling:column_width
+< {"option": "scrolling:column_width", "float": 0.500000, "set": false }
+
+> getoption scrolling:column_width
+< float: 0.500000
+< set: false
+
+> j/getoption scrolling:direction
+< {"option": "scrolling:direction", "str": "right", "set": false }
+
+> getoption scrolling:direction
+< str: right
+< set: false
+
+> j/getoption scrolling:explicit_column_widths
+< {"option": "scrolling:explicit_column_widths", "str": "0.333, 0.5, 0.667, 1.0", "set": false }
+
+> getoption scrolling:explicit_column_widths
+< str: 0.333, 0.5, 0.667, 1.0
+< set: false
+
+> j/getoption scrolling:focus_fit_method
+< {"option": "scrolling:focus_fit_method", "int": 1, "set": false }
+
+> getoption scrolling:focus_fit_method
+< int: 1
+< set: false
+
+> j/getoption scrolling:follow_focus
+< {"option": "scrolling:follow_focus", "int": 1, "set": false }
+
+> getoption scrolling:follow_focus
+< int: 1
+< set: false
+
+> j/getoption scrolling:follow_min_visible
+< {"option": "scrolling:follow_min_visible", "float": 0.400000, "set": false }
+
+> getoption scrolling:follow_min_visible
+< float: 0.400000
+< set: false
+
+> j/getoption scrolling:fullscreen_on_one_column
+< {"option": "scrolling:fullscreen_on_one_column", "bool": true, "set": false }
+
+> getoption scrolling:fullscreen_on_one_column
+< bool: true
+< set: false
+
+> j/getoption scrolling:wrap_focus
+< {"option": "scrolling:wrap_focus", "bool": true, "set": false }
+
+> getoption scrolling:wrap_focus
+< bool: true
+< set: false
+
+> j/getoption scrolling:wrap_swapcol
+< {"option": "scrolling:wrap_swapcol", "bool": true, "set": false }
+
+> getoption scrolling:wrap_swapcol
+< bool: true
+< set: false
+
+> j/getoption xwayland:create_abstract_socket
+< {"option": "xwayland:create_abstract_socket", "bool": false, "set": false }
+
+> getoption xwayland:create_abstract_socket
+< bool: false
+< set: false
+
+> j/getoption xwayland:enabled
+< {"option": "xwayland:enabled", "bool": true, "set": false }
+
+> getoption xwayland:enabled
+< bool: true
+< set: false
+
+> j/getoption xwayland:force_zero_scaling
+< {"option": "xwayland:force_zero_scaling", "bool": false, "set": false }
+
+> getoption xwayland:force_zero_scaling
+< bool: false
+< set: false
+
+> j/getoption xwayland:use_nearest_neighbor
+< {"option": "xwayland:use_nearest_neighbor", "bool": true, "set": false }
+
+> getoption xwayland:use_nearest_neighbor
+< bool: true
+< set: false
+
+# Which other spellings of a name it takes: a dot for a colon, a colon for a dot, _ for - and - for _.
+> j/getoption general.gaps_in
+< {"option": "general.gaps_in", "css": "5 5 5 5", "set": false }
+
+> getoption general.gaps_in
+< css gap data: 5 5 5 5
+< set: false
+
+> j/getoption decoration.shadow.offset
+< {"option": "decoration.shadow.offset", "vec2": [0,0], "set": false }
+
+> getoption decoration.shadow.offset
+< vec2: [0, 0]
+< set: false
+
+> j/getoption decoration:shadow.offset
+< {"option": "decoration:shadow.offset", "vec2": [0,0], "set": false }
+
+> getoption decoration:shadow.offset
+< vec2: [0, 0]
+< set: false
+
+> j/getoption general.col.active_border
+< {"option": "general.col.active_border", "gradient": "ffffffff 0deg", "set": false }
+
+> getoption general.col.active_border
+< gradient data: ffffffff 0deg
+< set: false
+
+> j/getoption general:col:active_border
+< {"option": "general:col:active_border", "gradient": "ffffffff 0deg", "set": false }
+
+> getoption general:col:active_border
+< gradient data: ffffffff 0deg
+< set: false
+
+> j/getoption input:touchpad:tap_to_click
+< {"option": "input:touchpad:tap_to_click", "bool": true, "set": false }
+
+> getoption input:touchpad:tap_to_click
+< bool: true
+< set: false
+
+> j/getoption input.touchpad.tap_to_click
+< {"option": "input.touchpad.tap_to_click", "bool": true, "set": false }
+
+> getoption input.touchpad.tap_to_click
+< bool: true
+< set: false
+
+> j/getoption input_capture:capture_modifiers
+< {"option": "input_capture:capture_modifiers", "bool": false, "set": false }
+
+> getoption input_capture:capture_modifiers
+< bool: false
+< set: false
+
+> j/getoption general:gaps-in
+< {"option": "general:gaps-in", "css": "5 5 5 5", "set": false }
+
+> getoption general:gaps-in
+< css gap data: 5 5 5 5
+< set: false
+
+# What a script is told of one of each kind that nobody has set, and of one there is not.
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('animations.enabled')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: boolean true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.border_size')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: number 1
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('decoration.active_opacity')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: number 1.0
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.gaps_in')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {bottom = number 5, left = number 5, right = number 5, top = number 5}
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.gaps_out')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {bottom = number 20, left = number 20, right = number 20, top = number 20}
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.col.active_border')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {angle = number 0.0, colors = {1 = string 0xFFFFFFFF}}
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.col.inactive_border')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {angle = number 0.0, colors = {1 = string 0xFF444444}}
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('decoration.shadow.offset')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {1 = number 0.0, 2 = number 0.0, x = number 0.0, y = number 0.0}
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('input.kb_layout')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string us
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('input.kb_variant')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string 
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('misc.background_color')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string 0xFF111111
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('no.such_option')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: nil nil
+
+# And when somebody has set them.
+> eval hl.config({ general = { border_size = 2, gaps_in = 3, gaps_out = { top = 1, right = 2, bottom = 3, left = 4 }, col = { active_border = { colors = { "rgba(33ccffee)", "rgb(00ff99)" }, angle = 45 }, inactive_border = "rgba(595959aa)" } }, decoration = { active_opacity = 0.9, shadow = { offset = { 2, 3 } } }, input = { kb_layout = "de", kb_variant = "" }, animations = { enabled = false }, misc = { background_color = "rgba(11223344)" } })
+< ok
+
+> j/getoption animations.enabled
+< {"option": "animations.enabled", "bool": false, "set": true }
+
+> getoption animations.enabled
+< bool: false
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('animations.enabled')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: boolean false
+
+> j/getoption general.border_size
+< {"option": "general.border_size", "int": 2, "set": true }
+
+> getoption general.border_size
+< int: 2
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.border_size')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: number 2
+
+> j/getoption decoration.active_opacity
+< {"option": "decoration.active_opacity", "float": 0.900000, "set": true }
+
+> getoption decoration.active_opacity
+< float: 0.900000
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('decoration.active_opacity')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: number 0.89999997615814209
+
+> j/getoption general.gaps_in
+< {"option": "general.gaps_in", "css": "3 3 3 3", "set": true }
+
+> getoption general.gaps_in
+< css gap data: 3 3 3 3
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.gaps_in')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {bottom = number 3, left = number 3, right = number 3, top = number 3}
+
+> j/getoption general.gaps_out
+< {"option": "general.gaps_out", "css": "1 2 3 4", "set": true }
+
+> getoption general.gaps_out
+< css gap data: 1 2 3 4
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.gaps_out')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {bottom = number 3, left = number 4, right = number 2, top = number 1}
+
+> j/getoption general.col.active_border
+< {"option": "general.col.active_border", "gradient": "ee33ccff ff00ff99 45deg", "set": true }
+
+> getoption general.col.active_border
+< gradient data: ee33ccff ff00ff99 45deg
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.col.active_border')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {angle = number 45.00000125223908, colors = {1 = string 0xEE33CCFF, 2 = string 0xFF00FF99}}
+
+> j/getoption general.col.inactive_border
+< {"option": "general.col.inactive_border", "gradient": "aa595959 0deg", "set": true }
+
+> getoption general.col.inactive_border
+< gradient data: aa595959 0deg
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('general.col.inactive_border')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {angle = number 0.0, colors = {1 = string 0xAA595959}}
+
+> j/getoption decoration.shadow.offset
+< {"option": "decoration.shadow.offset", "vec2": [2,3], "set": true }
+
+> getoption decoration.shadow.offset
+< vec2: [2, 3]
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('decoration.shadow.offset')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: {1 = number 2.0, 2 = number 3.0, x = number 2.0, y = number 3.0}
+
+> j/getoption input.kb_layout
+< {"option": "input.kb_layout", "str": "de", "set": true }
+
+> getoption input.kb_layout
+< str: de
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('input.kb_layout')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string de
+
+> j/getoption input.kb_variant
+< {"option": "input.kb_variant", "str": "", "set": true }
+
+> getoption input.kb_variant
+< str: 
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('input.kb_variant')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string 
+
+> j/getoption misc.background_color
+< {"option": "misc.background_color", "int": 1141973555, "set": true }
+
+> getoption misc.background_color
+< int: 1141973555
+< set: true
+
+> eval local function say(v) if type(v) ~= 'table' then return type(v) .. ' ' .. tostring(v) end local parts = {} for k, p in pairs(v) do parts[#parts + 1] = tostring(k) .. ' = ' .. say(p) end table.sort(parts) return '{' .. table.concat(parts, ', ') .. '}' end error(say(hl.get_config('misc.background_color')))
+< error: [string "local function say(v) if type(v) ~= 'table' t..."]:1: string 0x44112233

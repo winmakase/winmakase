@@ -1,0 +1,240 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Omarchy's config has loaded and there is no monitor yet.
+
+> j/status
+< 
+< {
+<     "configProvider": "lua",
+<     "backend": "error"
+< }
+< 
+
+> j/configerrors
+< [
+< 	""
+< ]
+< 
+
+> j/monitors
+< []
+
+> j/activeworkspace
+< unsafe state
+
+> j/activewindow
+< {}
+
+# The first monitor. Its name is ours to choose.
+> output create headless KEY-1
+< ok
+* createworkspace>>1
+* createworkspacev2>>1,1
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* monitoradded>>KEY-1
+* monitoraddedv2>>0,KEY-1,
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/activeworkspace
+< {
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }
+
+> j/activewindow
+< {}
+
+> j/clients
+< []
+
+# A bar along the top, 26 high, as Omarchy's is.
+! open --layer omarchy-bar
+* openlayer>>omarchy-bar
+* activelayout>>hl-virtual-keyboard-keyboard,English (US)
+* activelayout>>hl-virtual-keyboard-keyboard,English (US)
+
+# The second monitor.
+> output create headless KEY-2
+< ok
+* createworkspace>>2
+* createworkspacev2>>2,2
+* monitoradded>>KEY-2
+* monitoraddedv2>>1,KEY-2,
+* focusedmon>>KEY-2,2
+* focusedmonv2>>KEY-2,2
+* createworkspace>>11
+* createworkspacev2>>11,11
+* workspace>>11
+* workspacev2>>11,11
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+
+> j/monitors
+< [{
+<     "id": 0,
+<     "name": "KEY-1",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 0,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 26, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": true,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< },{
+<     "id": 1,
+<     "name": "KEY-2",
+<     "description": "",
+<     "make": "",
+<     "model": "",
+<     "serial": "",
+<     "width": 1920,
+<     "height": 1080,
+<     "physicalWidth": 0,
+<     "physicalHeight": 0,
+<     "refreshRate": 60.00000,
+<     "x": 960,
+<     "y": 0,
+<     "activeWorkspace": {
+<         "address": "11",
+<         "id": 11,
+<         "type": "normal",
+<         "name": "11"
+<     },
+<     "specialWorkspace": {
+<         "address": "",
+<         "type": "",
+<         "name": ""
+<     },
+<     "reserved": [0, 0, 0, 0],
+<     "scale": 2,
+<     "transform": 0,
+<     "focused": false,
+<     "dpmsStatus": true,
+<     "vrr": false,
+<     "solitary": "0",
+<     "solitaryBlockedBy": ["WINDOWED","CANDIDATE"],
+<     "activelyTearing": false,
+<     "tearingBlockedBy": ["NOT_TORN","USER","SUPPORT","CANDIDATE"],
+<     "directScanoutTo": "0",
+<     "directScanoutBlockedBy": ["USER","SW","CANDIDATE"],
+<     "disabled": false,
+<     "currentFormat": "XRGB8888",
+<     "mirrorOf": "none",
+<     "availableModes": ["1920x1080@60.00Hz"],
+<     "colorManagementPreset": "srgb",
+<     "sdrBrightness": 1,
+<     "sdrSaturation": 1,
+<     "sdrMinLuminance": 0.2,
+<     "sdrMaxLuminance": 80,
+<     "hardwareCursorsInUse": true,
+<     "hardwareDetails": {
+<         "backend": "headless",
+<         "hdr": false,
+<         "chroma": false,
+<         "bt2020": false,
+<         "vrrCapable": false
+<     }
+< }]
+
+> j/workspaces
+< [{
+<     "address": "1",
+<     "id": 1,
+<     "type": "normal",
+<     "name": "1",
+<     "monitor": "KEY-1",
+<     "monitorID": 0,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< },{
+<     "address": "11",
+<     "id": 11,
+<     "type": "normal",
+<     "name": "11",
+<     "monitor": "KEY-2",
+<     "monitorID": 1,
+<     "windows": 0,
+<     "hasfullscreen": false,
+<     "lastwindow": "0x0",
+<     "lastwindowtitle": "",
+<     "ispersistent": false,
+<     "tiledLayout": "dwindle"
+< }]
+
+> j/clients
+< []

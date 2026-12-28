@@ -1,0 +1,1036 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two windows side by side on workspace 1: Alacritty, then chrome, which has the focus. Workspace 2 has none.
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# A surface that asks exclusively. To the empty workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:10
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 283
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>,
+* activewindowv2>>
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 718, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface that asks exclusively. To the empty workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:10
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:10
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# A window on workspace 2.
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+@ chrome hears 125
+@ chrome loses it
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 481, 10
+
+! open new ?
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,?
+* openwindow>>5e00000000c1,2,new,?
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# A surface, exclusive. To workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:10
+* workspace>>1
+* workspacev2>>1,1
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 283
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 718, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The same, but by a request for the window that is there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000c1" })
+< ok
+* workspace>>2
+* workspacev2>>2,2
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface, exclusive. To workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:10
+* workspace>>1
+* workspacev2>>1,1
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:10
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The same, but by a request for the window that is there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000c1" })
+< ok
+* workspace>>2
+* workspacev2>>2,2
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface, demand. To workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 283
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! key SUPER + code:11
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 718, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The same, but by a request for the window that is there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000c1" })
+< ok
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface, demand. To workspace 2 and back, and then it closes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The same, but it closes on workspace 2.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! key SUPER + code:11
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The same, but by a request for the window that is there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open --surface menu demand whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000c1" })
+< ok
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ menu loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+@ chrome has it
+@ new hears 125
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+# A surface that asks exclusively. The active window goes to workspace 2, and the user with it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + SHIFT + code:11
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+@ menu hears 42
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The same, but the user stays.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + SHIFT + ALT + code:11
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+@ menu hears 125
+@ menu hears 56
+@ menu hears 42
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + code:11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface that asks exclusively. The scratchpad, with no window in it, comes and goes.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + S
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+@ menu hears 125
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The same with a window in it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + ALT + S
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* movewindow>>5e00000000b1,special:scratchpad
+* movewindowv2>>5e00000000b1,special:scratchpad,special:scratchpad
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome hears 56
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 717, 283
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + S
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ menu hears 125
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+@ menu hears 125
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 717, 283
+
+# The same, but it closes with the scratchpad there.
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ Alacritty loses it
+@ menu has it
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! key SUPER + S
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ menu hears 125
+
+? letter: menu | active: Alacritty | surfaces: omarchy-bar menu | mouse: 717, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 717, 283
+
+# A surface that asks exclusively. The active window closes, and then to workspace 1 and back.
+! key SUPER + code:11
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 480, 283
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ menu has it
+@ new loses it
+
+? letter: menu | active: new | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close new
+* closewindow>>5e00000000c1
+* activewindow>>,
+* activewindowv2>>
+
+? letter: menu | active: none | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! key SUPER + code:10
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: none | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* workspace>>2
+* workspacev2>>2,2
+@ menu hears 125
+
+? letter: menu | active: none | surfaces: omarchy-bar menu | mouse: 480, 283
+
+! close menu
+* closelayer>>menu
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283

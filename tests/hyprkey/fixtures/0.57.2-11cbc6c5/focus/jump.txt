@@ -1,0 +1,1238 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two windows side by side on workspace 1: Alacritty, then chrome, which has the focus.
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# The focus to the left, to the right, and to where there is nothing.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + LEFT
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + RIGHT
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + RIGHT
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + UP
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# One trades places with the other, and then with nobody.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + LEFT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + SHIFT + RIGHT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + RIGHT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+# The split is turned, and turned back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + J
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + UP
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 157
+
+! key SUPER + J
+@ Alacritty hears 125
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 157
+
+# A tile gets larger, and smaller.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + code:20
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + code:21
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+# A tile floats. The focus to the other and back, and it is a tile again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,1
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + LEFT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + RIGHT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,0
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+# Full screen, and back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + F
+* fullscreen>>1
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + F
+* fullscreen>>0
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+# A new window opens, and a key closes it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! open new ?
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,?
+* openwindow>>5e00000000c1,1,new,?
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ chrome loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + W
+* closewindow>>5e00000000c1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+# It is sent to the empty workspace 2 and one goes along. Back to 1 and to 2 again, and it is brought back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + code:10
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# To an empty workspace and back, by its number and by the next and the last.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + code:12
+* createworkspace>>3
+* createworkspacev2>>3,3
+* activewindow>>,
+* activewindowv2>>
+* workspace>>3
+* workspacev2>>3,3
+@ chrome hears 125
+@ chrome loses it
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>3
+* destroyworkspacev2>>3,3
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + TAB
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + SHIFT + TAB
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + CTRL + TAB
+* createworkspace>>3
+* createworkspacev2>>3,3
+* activewindow>>,
+* activewindowv2>>
+* workspace>>3
+* workspacev2>>3,3
+@ chrome hears 125
+@ chrome hears 29
+@ chrome loses it
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 717, 283
+
+! key SUPER + CTRL + TAB
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>3
+* destroyworkspacev2>>3,3
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# It is sent to workspace 4 alone, and has never had the focus there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + ALT + code:13
+* createworkspace>>4
+* createworkspacev2>>4,4
+* movewindow>>5e00000000b1,4
+* movewindowv2>>5e00000000b1,4,4
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome hears 56
+@ chrome hears 42
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 718, 200
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + code:13
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>4
+* workspacev2>>4,4
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>4
+* destroyworkspacev2>>4,4
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# Into the scratchpad, which is shown, hidden and shown again, and back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + ALT + S
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* movewindow>>5e00000000b1,special:scratchpad
+* movewindowv2>>5e00000000b1,special:scratchpad,special:scratchpad
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome hears 56
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + S
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 718, 200
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key SUPER + S
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# Alt+Tab with only one window there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+! key ALT + TAB
+@ chrome hears 56
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + LEFT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 200
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The focus to the left, to the right, and to where there is nothing.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + LEFT
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + RIGHT
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + RIGHT
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + UP
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# One trades places with the other, and then with nobody.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + LEFT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 283
+
+! key SUPER + SHIFT + RIGHT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + RIGHT
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# The split is turned, and turned back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + J
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + UP
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 157
+
+! key SUPER + J
+@ Alacritty hears 125
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 157
+
+# A tile gets larger, and smaller.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + code:20
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:21
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# A tile floats. The focus to the other and back, and it is a tile again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,1
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + LEFT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + RIGHT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,0
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# Full screen, and back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + F
+* fullscreen>>1
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + F
+* fullscreen>>0
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# A new window opens, and a key closes it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! open new ?
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,?
+* openwindow>>5e00000000c1,1,new,?
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ chrome loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + W
+* closewindow>>5e00000000c1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# It is sent to the empty workspace 2 and one goes along. Back to 1 and to 2 again, and it is brought back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:10
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + code:11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + code:10
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:11
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# To an empty workspace and back, by its number and by the next and the last.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + code:12
+* createworkspace>>3
+* createworkspacev2>>3,3
+* activewindow>>,
+* activewindowv2>>
+* workspace>>3
+* workspacev2>>3,3
+@ chrome hears 125
+@ chrome loses it
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>3
+* destroyworkspacev2>>3,3
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + TAB
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + SHIFT + TAB
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + CTRL + TAB
+* createworkspace>>3
+* createworkspacev2>>3,3
+* activewindow>>,
+* activewindowv2>>
+* workspace>>3
+* workspacev2>>3,3
+@ chrome hears 125
+@ chrome hears 29
+@ chrome loses it
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + CTRL + TAB
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>3
+* destroyworkspacev2>>3,3
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+# It is sent to workspace 4 alone, and has never had the focus there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + SHIFT + ALT + code:13
+* createworkspace>>4
+* createworkspacev2>>4,4
+* movewindow>>5e00000000b1,4
+* movewindowv2>>5e00000000b1,4,4
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome hears 56
+@ chrome hears 42
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 481, 10
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + code:13
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>4
+* workspacev2>>4,4
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>4
+* destroyworkspacev2>>4,4
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# Into the scratchpad, which is shown, hidden and shown again, and back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + ALT + S
+* createworkspace>>special:scratchpad
+* createworkspacev2>>special:scratchpad,special:scratchpad
+* movewindow>>5e00000000b1,special:scratchpad
+* movewindowv2>>5e00000000b1,special:scratchpad,special:scratchpad
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome hears 56
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + S
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + S
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome hears 125
+@ chrome loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 481, 10
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key SUPER + S
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activespecial>>special:scratchpad,KEY-1
+* activespecialv2>>special:scratchpad,special:scratchpad,KEY-1
+@ Alacritty hears 125
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activespecial>>,KEY-1
+* activespecialv2>>,,KEY-1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>special:scratchpad
+* destroyworkspacev2>>special:scratchpad,special:scratchpad
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# Alt+Tab with only one window there.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+! key ALT + TAB
+@ chrome hears 56
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + LEFT
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+! key SUPER + SHIFT + code:10
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# The one that has the focus is asked for again, by its address.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 717,200
+
+! mouse by 1,0
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+# One floats, and a command puts it under the mouse, which lies still on the active one. Then the mouse moves in it, away and back.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,1
+@ chrome hears 125
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000a1" })
+< ok
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ chrome loses it
+
+! mouse to 100,400
+
+! mouse by 1,0
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 101, 400
+
+> dispatch hl.dsp.window.resize({ x = 300, y = 440, window = "address:0x5e00000000b1" })
+< ok
+
+> dispatch hl.dsp.window.move({ x = 20, y = 60, window = "address:0x5e00000000b1" })
+< ok
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 101, 400
+
+! mouse by 1,0
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 102, 400
+
+! mouse by 40,0
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 142, 400
+
+! mouse to 800,400
+
+! mouse by 1,0
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 801, 400
+
+! mouse to 100,400
+
+! mouse by 1,0
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 101, 400

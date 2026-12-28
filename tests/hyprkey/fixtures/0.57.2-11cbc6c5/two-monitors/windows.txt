@@ -1,0 +1,149 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two windows open, one after the other.
+
+! open Alacritty ~
+* windowtitle>>5e00000000a1
+* windowtitlev2>>5e00000000a1,~
+* openwindow>>5e00000000a1,1,Alacritty,~
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+
+> j/activewindow
+< {
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< }
+
+! open chrome Omarchy
+* windowtitle>>5e00000000b1
+* windowtitlev2>>5e00000000b1,Omarchy
+* openwindow>>5e00000000b1,1,chrome,Omarchy
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+# A title changes.
+! title of chrome: Omarchy Manual
+* windowtitle>>5e00000000b1
+* windowtitlev2>>5e00000000b1,Omarchy Manual
+* activewindow>>chrome,Omarchy Manual
+* activewindowv2>>5e00000000b1
+
+! title of chrome: Omarchy
+* windowtitle>>5e00000000b1
+* windowtitlev2>>5e00000000b1,Omarchy
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1

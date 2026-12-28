@@ -1,0 +1,5 @@
+# The driver of three monitors that are not there, built from driver/ by build.sh, with the catalogue that Inf2Cat made. It comes from the lab, LAB/artifacts/monitors/guest, and only when the sum is right.
+rig-monitors.dll 88cc168c0a702888c5b1ab31e0f2e3410744f587c5172a12f5d98439ad128fd0
+rig-monitors.exe dd5d722695455d721356e044f3d90a3af72c53ecb3b7c6a50fdc6aa3512062dc
+rig-monitors.inf 6ff6655e39eabe4c3302c3f9d44a90a4b0ca597afa213439840977f61add4278
+rig-monitors.cat 853f8c469a98b58eb90c9d58e7a1df97686bef4d76c7bf0216dcc64d82f706b1

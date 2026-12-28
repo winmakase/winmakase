@@ -1,0 +1,3115 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Three tiles on workspace 1: Alacritty, chrome and new. chrome has the focus.
+
+! open new ?
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,?
+* openwindow>>5e00000000c1,1,new,?
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ chrome loses it
+@ new has it
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new loses it
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 157
+
+# Super+F, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + F
+* fullscreen>>1
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 157
+
+! key SUPER + F
+* fullscreen>>0
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 157
+
+# Super+F. Another workspace and back, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + F
+* fullscreen>>1
+@ chrome hears 125
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+@ chrome hears 125
+@ chrome loses it
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ chrome has it
+
+! key SUPER + F
+* fullscreen>>0
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# Super+F. It is sent to workspace 2 and brought back, and is small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + F
+* fullscreen>>1
+@ chrome hears 125
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* fullscreen>>0
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+! key SUPER + SHIFT + code:10
+* fullscreen>>0
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* fullscreen>>1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+! key SUPER + F
+* fullscreen>>0
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# Super+Alt+F, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + ALT + F
+* fullscreen>>1
+@ chrome hears 125
+@ chrome hears 56
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 1,
+<     "fullscreenClient": 1,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+! key SUPER + ALT + F
+* fullscreen>>0
+@ chrome hears 125
+@ chrome hears 56
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+# Super+Alt+F. Another workspace and back, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + ALT + F
+* fullscreen>>1
+@ chrome hears 125
+@ chrome hears 56
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+@ chrome hears 125
+@ chrome loses it
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ chrome has it
+
+! key SUPER + ALT + F
+* fullscreen>>0
+@ chrome hears 125
+@ chrome hears 56
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+# Super+Alt+F. It is sent to workspace 2 and brought back, and is small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + ALT + F
+* fullscreen>>1
+@ chrome hears 125
+@ chrome hears 56
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* fullscreen>>0
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 1,
+<     "fullscreenClient": 1,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + SHIFT + code:10
+* fullscreen>>0
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* fullscreen>>1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 1,
+<     "fullscreenClient": 1,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+! key SUPER + ALT + F
+* fullscreen>>0
+@ chrome hears 125
+@ chrome hears 56
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 283
+
+# By its own wish, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! chrome asks to be full
+* fullscreen>>1
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+! chrome asks to be small
+* fullscreen>>0
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+# By its own wish. Another workspace and back, and small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! chrome asks to be full
+* fullscreen>>1
+
+! key SUPER + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* activewindow>>,
+* activewindowv2>>
+* workspace>>2
+* workspacev2>>2,2
+@ chrome hears 125
+@ chrome loses it
+
+! key SUPER + code:10
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>1
+* workspacev2>>1,1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ chrome has it
+
+! chrome asks to be small
+* fullscreen>>0
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# By its own wish. It is sent to workspace 2 and brought back, and is small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! chrome asks to be full
+* fullscreen>>1
+
+! key SUPER + SHIFT + code:11
+* createworkspace>>2
+* createworkspacev2>>2,2
+* fullscreen>>0
+* movewindow>>5e00000000b1,2
+* movewindowv2>>5e00000000b1,2,2
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* workspace>>2
+* workspacev2>>2,2
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome hears 125
+@ chrome hears 42
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "2",
+<         "id": 2,
+<         "type": "normal",
+<         "name": "2"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+! key SUPER + SHIFT + code:10
+* fullscreen>>0
+* movewindow>>5e00000000b1,1
+* movewindowv2>>5e00000000b1,1,1
+* fullscreen>>1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+* workspace>>1
+* workspacev2>>1,1
+* fullscreen>>0
+* activewindow>>,
+* activewindowv2>>
+* fullscreen>>1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* destroyworkspace>>2
+* destroyworkspacev2>>2,2
+@ Alacritty has it
+@ Alacritty loses it
+@ chrome hears 125
+@ chrome hears 42
+@ chrome loses it
+@ chrome has it
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+! chrome asks to be small
+* fullscreen>>0
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< },{
+<     "address": "0x5e00000000c1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "new",
+<     "title": "?",
+<     "initialClass": "new",
+<     "initialTitle": "?",
+<     "pid": 1003,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": [],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 2,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000004"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# A tile beside it closes while it fills the monitor by itself.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! chrome asks to be full
+* fullscreen>>1
+
+! close new
+* closewindow>>5e00000000c1
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [461, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+! chrome asks to be small
+* fullscreen>>0
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 290],
+<     "size": [936, 238],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 242, 409
+
+# It floats, fills the monitor by itself, and is small again.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,1
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 137],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": true,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 409
+
+! chrome asks to be full
+* fullscreen>>1
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": false,
+<     "acceptsInput": false,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": false,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 0],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": true,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 2,
+<     "fullscreenClient": 2,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 409
+
+! chrome asks to be small
+* fullscreen>>0
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [936, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [0, 137],
+<     "size": [960, 540],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": true,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 409
+
+! key SUPER + T
+* changefloatingmode>>5e00000000b1,0
+@ chrome hears 125
+
+> j/clients
+< [{
+<     "address": "0x5e00000000a1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [12, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "Alacritty",
+<     "title": "~",
+<     "initialClass": "Alacritty",
+<     "initialTitle": "~",
+<     "pid": 1001,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["terminal*", "transparent-window*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 1,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000002"
+< },{
+<     "address": "0x5e00000000b1",
+<     "mapped": true,
+<     "hidden": false,
+<     "visible": true,
+<     "acceptsInput": true,
+<     "at": [487, 38],
+<     "size": [461, 490],
+<     "workspace": {
+<         "address": "1",
+<         "id": 1,
+<         "type": "normal",
+<         "name": "1"
+<     },
+<     "floating": false,
+<     "monitor": 0,
+<     "class": "chrome",
+<     "title": "Omarchy",
+<     "initialClass": "chrome",
+<     "initialTitle": "Omarchy",
+<     "pid": 1002,
+<     "xwayland": false,
+<     "pinned": false,
+<     "pinFullscreened": false,
+<     "fullscreen": 0,
+<     "fullscreenClient": 0,
+<     "fullscreenHandler": "default",
+<     "allowedOverFullscreen": true,
+<     "grouped": [],
+<     "tags": ["chromium-based-browser*"],
+<     "swallowing": "0x0",
+<     "focusHistoryID": 0,
+<     "inhibitingIdle": false,
+<     "xdgTag": "",
+<     "xdgDescription": "",
+<     "contentType": "none",
+<     "tearingHint": false,
+<     "stableId": "18000003"
+< }]
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 409

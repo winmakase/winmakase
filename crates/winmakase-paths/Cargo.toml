@@ -1,0 +1,15 @@
+[package]
+name = "winmakase-paths"
+description = "The two ways a path is written in the session: Omarchy's, and Windows'."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[lints.clippy]
+all = "deny"

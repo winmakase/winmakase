@@ -1,0 +1,667 @@
+# Hyprland 0.57.2, commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+# Two windows side by side on the first monitor: Alacritty, then chrome, which has the focus. The second monitor has none.
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 480, 270
+
+# A small surface has the keyboard exclusively. A click on the window that is not the active one, on the active one, on the bar and on the surface itself.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 244, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 244, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 244, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 717,283
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 718, 283
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 481, 10
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 901, 500
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 901, 500
+
+! close menu
+* closelayer>>menu
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The same with one on demand.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 243,283
+
+! mouse by 1,0
+* activewindow>>Alacritty,~
+* activewindowv2>>5e00000000a1
+@ Alacritty has it
+@ panel loses it
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! click
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar panel | mouse: 244, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: Alacritty | active: Alacritty | surfaces: omarchy-bar | mouse: 244, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ Alacritty loses it
+@ chrome has it
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 717,283
+@ chrome has it
+@ panel loses it
+
+! mouse by 1,0
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 718, 283
+
+! click
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 718, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 718, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 480,10
+
+! mouse by 1,0
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 481, 10
+
+! click
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 481, 10
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 481, 10
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! click
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# It is there without the keyboard and then wants it on demand. A click on it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! panel wants the keyboard: demand
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 717, 283
+
+! mouse to 900,500
+@ chrome loses it
+@ panel has it
+
+! mouse by 1,0
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! click
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# It wants no keyboard. A click on it.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel none corner
+* openlayer>>panel
+
+! mouse to 900,500
+
+! mouse by 1,0
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! click
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar panel | mouse: 901, 500
+
+! close panel
+* closelayer>>panel
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 901, 500
+
+# The other monitor, with no window on it. No surface, then one exclusively, then on demand.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+! click
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! close menu
+* closelayer>>menu
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! click
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! close panel
+* closelayer>>panel
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+# The same with surfaces that cover the first monitor.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! close menu
+* closelayer>>menu
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand whole
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! click
+
+? letter: panel | active: chrome | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! close panel
+* closelayer>>panel
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+# A window on the other monitor.
+! mouse to 1440,283
+
+! mouse by 1,0
+
+! open new ?
+* windowtitle>>5e00000000c1
+* windowtitlev2>>5e00000000c1,?
+* openwindow>>5e00000000c1,11,new,?
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ chrome loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new loses it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 717, 283
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ chrome loses it
+@ new has it
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 1441, 283
+
+! click
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new loses it
+
+! open --surface menu exclusive corner
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! close menu
+* closelayer>>menu
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand corner
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+@ panel loses it
+
+? letter: new | active: new | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! click
+
+? letter: new | active: new | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 1441, 283
+
+# The same with surfaces that cover the first monitor.
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+@ chrome has it
+@ new loses it
+
+! open --surface menu exclusive whole
+* openlayer>>menu
+@ chrome loses it
+@ menu has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! click
+
+? letter: menu | active: chrome | surfaces: omarchy-bar menu | mouse: 1441, 283
+
+! close menu
+* closelayer>>menu
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+@ chrome has it
+
+? letter: chrome | active: chrome | surfaces: omarchy-bar | mouse: 1441, 283
+
+> dispatch hl.dsp.focus({ window = "address:0x5e00000000b1" })
+< ok
+* focusedmon>>KEY-1,1
+* focusedmonv2>>KEY-1,1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+* activewindow>>chrome,Omarchy
+* activewindowv2>>5e00000000b1
+
+! open --surface panel demand whole
+* openlayer>>panel
+@ chrome loses it
+@ panel has it
+
+! mouse to 1440,283
+* focusedmon>>KEY-2,11
+* focusedmonv2>>KEY-2,11
+
+! mouse by 1,0
+* activewindow>>new,?
+* activewindowv2>>5e00000000c1
+@ new has it
+@ panel loses it
+
+? letter: new | active: new | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! click
+
+? letter: new | active: new | surfaces: omarchy-bar panel | mouse: 1441, 283
+
+! close panel
+* closelayer>>panel
+
+? letter: new | active: new | surfaces: omarchy-bar | mouse: 1441, 283
+
+! close new
+* closewindow>>5e00000000c1
+* activewindow>>,
+* activewindowv2>>
+
+? letter: nobody | active: none | surfaces: omarchy-bar | mouse: 1441, 283

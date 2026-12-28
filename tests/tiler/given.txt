@@ -1,0 +1,3 @@
+# As tests/port/given.txt says. noren-try.exe is the tiler's window of a hundred habits, built from crates/noren-win. clicked.exe is the hand of guest/clicked.ps1, from crates/noren-win/sandbox/clicked.cs.
+noren-try.exe 4a34c2e924251a163d40cfc9d3ff19b7ae5ce3a60c32be54f9eb2705ed81d7e9
+clicked.exe 035485d455c922a8432442d0f7452a7f316e0beb6a4f0d51e226e24d7346aef1

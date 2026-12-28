@@ -1,0 +1,25 @@
+Quickshell
+
+Quickshell upstream: https://git.outfoxxed.me/quickshell/quickshell
+Windows port by ShawnChiu: https://github.com/ShawnChiu/quickshell-windows
+Winmakase builds a modified version of that port. See components.md for the
+revision, LGPL-3.0.txt and GPL-3.0.txt for the licence terms.
+
+Omarchy
+
+The notification engine began as Omapager, Copyright (c) 2026 Neil Jagdish
+Patel, under the MIT License (https://github.com/omacom/omapager).
+See omarchy.txt for the MIT terms.
+
+Omarchy's default/alsa directory includes the ALSA project's HP-ZBook,
+Anduril-BlueChip and HP-EliteBook configurations. All three carry the
+same BSD 3-Clause text and notice in omarchy-alsa.txt.
+The NVIDIA audio configurations in that directory declare BSD-3-Clause.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+See qt/BSD-3-Clause.txt for the terms.
+
+The camera tunings for OV08X40 and OV02C10 in default/camera declare
+CC0-1.0. See qt/CC0-1.0.txt.
+
+See omarchy-icons.txt for the sources of the glyphs in Omarchy's icon
+font and omarchy-hermes.txt for the Hermes glyph's MIT licence and credit.
