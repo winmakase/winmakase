@@ -22,6 +22,11 @@ function Prove-Hypr {
   if (-not $right) { throw 'NOT A RESULT: the build that is meant to be tested does not run, so nothing after this would say anything about it' }
 }
 
+function Follow-Windows {
+  [Desk]::Request($hyprPipe, 'eval hl.config({ input = { follow_mouse = 1 } })') | Out-Null
+  $mode = (Hyprctl 'getoption input:follow_mouse').int
+  Must 'set-up: Omarchy hover focus is on' ($mode -eq 1) "follow_mouse = $mode"
+}
 # As the rig's, for a program that wants arguments.
 function Start-Hypr([switch]$Fake) {
   if (-not (Get-Process winmakase-hypr -ErrorAction SilentlyContinue)) { $words = Words; Start-Process $hypr @words -WindowStyle Hidden | Out-Null }

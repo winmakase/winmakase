@@ -733,7 +733,13 @@ fn a_window_that_hides_and_comes_back_between_two_looks_is_placed_at_once() {
 /// on another monitor's bar Windows tells nobody.
 #[test]
 fn the_shell_is_told_of_the_monitor_that_the_mouse_comes_onto() {
-    let config = "hl.config({ input = { follow_mouse = 1 } })";
+    for mode in [0, 1] {
+        let config = format!("hl.config({{ input = {{ follow_mouse = {mode} }} }})");
+        check_monitor_motion(&config);
+    }
+}
+
+fn check_monitor_motion(config: &str) {
     let mut start = Start::new("mouse", config, three(), &[(0, false), (1920, false)]);
     start.settle();
     let goes = |start: &Start, x, y| {

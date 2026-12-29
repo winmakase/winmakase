@@ -57,7 +57,28 @@ $had = Refused; $right = 0; foreach ($i in 1..4) { $t = ('one', 'two')[$i % 2]; 
 $needed = (Refused) - $had; Check 'set-up: four times a program asked, and Noren needed its own key' ($right -eq 4 -and $needed -gt 0) "$right of 4 came to the front, $needed of the requests needed a key"
 None-Down 'after a focus that Windows refused'
 
-# Omarchy's follow_mouse. A program can move the pointer without any raw mouse input.
+# The pointer has already reached the paste target when the user presses Ctrl+C.
+$source = Place 'one'; $target = Place 'two'
+Click-On 'one'; Press 'Ctrl+A'; Keys 'qwx'; Press 'Ctrl+A'
+Must 'set-up: the source has the text to copy' ([Hyp]::Text($source.Handle) -ceq 'qwx') (Foreground)
+Set-Clipboard -Value 'old'
+$x = $target.X + 120; $y = $target.Y + 100
+[Desk]::SetCursorPos($x, $y) | Out-Null
+[Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero)
+$over = Until 3 { $at = [Windows.Forms.Cursor]::Position; [Desk]::At($at.X, $at.Y).Handle -eq $target.Handle }
+$from = Foreground; Press 'Ctrl+C'
+$copied = Until 3 { (Get-Clipboard -Raw -ErrorAction SilentlyContinue) -ceq 'qwx' }
+Check 'by default Ctrl+C copies the selection while the pointer is over the other window' ($over -ge 0 -and $from -eq 'one' -and $copied -ge 0 -and (Active) -eq 'one') "front $from, over after $over ms, copied after $copied ms"
+Click-On 'two'; Press 'Ctrl+A'; Press 'Ctrl+V'
+$pasted = Until 3 { [Hyp]::Text($target.Handle) -ceq 'qwx' }
+Check 'clicking the other window gives it the keyboard and Ctrl+V pastes there' ((Foreground) -eq 'two' -and (Active) -eq 'two' -and $pasted -ge 0) "front $(Foreground), pasted after $pasted ms"
+
+# The user's file takes precedence on save. A program can move the pointer without any raw mouse input.
+$userInput = 'C:\t\home\.config\hypr\input.lua'
+$original = [IO.File]::ReadAllBytes($userInput)
+[IO.File]::AppendAllText($userInput, "`nhl.config({ input = { follow_mouse = 1 } })`n")
+$ms = Until 8 { (Hyprctl 'getoption input:follow_mouse').int -eq 1 }
+Check 'saving input.lua enables hover focus without restarting' ($ms -ge 0) "after $ms ms"
 $p = Place 'three'
 [Desk]::SetCursorPos($p.X + 80, $p.Y + 80) | Out-Null
 $ms = Until 3 { (Foreground) -eq 'three' -and (Active) -eq 'three' }
@@ -65,6 +86,9 @@ Check 'a single programmatic pointer move brings focus along' ($ms -ge 0) "in $m
 function Hover([int]$X, [int]$Y) { [Desk]::SetCursorPos($X, $Y) | Out-Null; foreach ($i in 1..6) { [Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 } }
 $p = Place 'one'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2); $ms = Until 3 { (Active) -eq 'one' }; Check 'the mouse brings focus along' ($ms -ge 0 -and (Foreground) -eq 'one') "$(Active) in $ms ms; Windows says $(Foreground)"
 $p = Place 'three'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2); Until 3 { (Active) -eq 'three' } | Out-Null
+[IO.File]::WriteAllBytes($userInput, $original)
+$ms = Until 8 { (Hyprctl 'getoption input:follow_mouse').int -eq 0 }
+Check 'removing the override restores click focus without restarting' ($ms -ge 0) "after $ms ms"
 
 $t = Active; $before = Place $t; Press 'Super+Shift+Left'; $ms = Until 3 { (Place $t).X -ne $before.X -or (Place $t).Y -ne $before.Y }; Start-Sleep -Milliseconds 300; $after = Place $t
 Check 'Super+Shift+Left moves the window' ($ms -ge 0 -and (Active) -eq $t) "$t from $($before.X),$($before.Y) to $($after.X),$($after.Y) in $ms ms"

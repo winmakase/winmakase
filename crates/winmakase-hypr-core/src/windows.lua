@@ -4,6 +4,10 @@
 -- Four things have a setting in Winmakase's config.toml: [keys] alt_tab, [keys] console,
 -- [keys.chords] and [agents] programs.
 
+-- Windows doesn't copy a selection until you press Ctrl+C. Keep the keyboard
+-- with the selection while the pointer moves toward the place to paste.
+hl.config({ input = { follow_mouse = 0 } })
+
 -- Winmakase's own rule. What a coding agent opens goes to special:agent, the hidden
 -- workspace Omarchy gives its agent's browser (default/hypr/apps/agent.lua), and takes
 -- neither your screen nor your keyboard. A window is an agent's if one of the agents'

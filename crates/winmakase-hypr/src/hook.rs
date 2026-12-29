@@ -122,6 +122,36 @@ struct Act {
 /// milliseconds, which start over after 49 days.
 type Tick = u32;
 
+struct Modifier {
+    code: u16,
+    /// Each repeat confirms the key is still down for forget_what_is_lost.
+    last: Tick,
+    /// Only for shortcut timings. A replacement hook may never have seen the press.
+    pressed: Option<Tick>,
+}
+
+impl Modifier {
+    /// True on the first down. Keep the original press through repeats.
+    fn change(keys: &mut Vec<Self>, code: u16, down: bool, time: Tick) -> bool {
+        if let Some(i) = keys.iter().position(|key| key.code == code) {
+            if down {
+                keys[i].last = time;
+            } else {
+                keys.remove(i);
+            }
+            return false;
+        }
+        if down {
+            keys.push(Self {
+                code,
+                last: time,
+                pressed: Some(time),
+            });
+        }
+        down
+    }
+}
+
 struct Swallowed {
     since: Tick,
     /// The binds that want to hear it come up.
@@ -146,9 +176,9 @@ struct Hook {
     send: Rc<dyn Fn(Event)>,
     todo: Todo,
     /// Super keys held now. Only we know: Windows never saw them go down.
-    held: Vec<(u16, Tick)>,
+    held: Vec<Modifier>,
     /// Those of [`MODIFIERS`] that we let go down to Windows and have not seen come up.
-    modifiers: Vec<(u16, Tick)>,
+    modifiers: Vec<Modifier>,
     /// Swallowed keys that are down, and buttons of the mouse.
     down: HashMap<u16, Swallowed>,
     space: Option<Tick>,
@@ -1048,8 +1078,8 @@ impl Hook {
             return;
         };
         let stays = |since: Tick| since.wrapping_sub(tick) as i32 >= 0;
-        self.held.retain(|(_, since)| stays(*since));
-        self.modifiers.retain(|(_, since)| stays(*since));
+        self.held.retain(|key| stays(key.last));
+        self.modifiers.retain(|key| stays(key.last));
         if self.held.is_empty() {
             self.end_lifts();
         } else {
@@ -1073,16 +1103,13 @@ impl Hook {
     /// Shift, Ctrl, Alt or Win went down or came up. True to keep that from Windows.
     fn modifier(&mut self, code: u16, down: bool, at: Tick) -> bool {
         let kept = self.says.comes_by(code, down, false);
-        self.modifiers.retain(|(held, _)| *held != code);
-        if down {
-            self.modifiers.push((code, at));
-        }
+        Modifier::change(&mut self.modifiers, code, down, at);
         kept
     }
 
     fn say_what_is_held(&self) {
         let all = self.modifiers.iter().chain(&self.held);
-        let held = |code| all.clone().any(|(held, _)| *held == code);
+        let held = |code| all.clone().any(|key| key.code == code);
         let held = Held::bits(held);
         self.says.held.store(held, Ordering::SeqCst);
         self.says.lifted.fetch_and(held, Ordering::SeqCst);
@@ -1100,8 +1127,8 @@ impl Hook {
                 .press
                 .extend(Held::codes(restored).into_iter().map(|code| (code, false)));
         }
-        self.modifiers.retain(|(code, _)| {
-            restored & Held::bits(|key| key == *code) == 0 && (self.keyboard.is_down)(*code)
+        self.modifiers.retain(|key| {
+            restored & Held::bits(|code| code == key.code) == 0 && (self.keyboard.is_down)(key.code)
         });
         self.say_what_is_held();
     }
@@ -1111,16 +1138,11 @@ impl Hook {
         if down && before == 0 {
             self.end_lifts();
         }
-        self.held.retain(|(held, _)| *held != code);
-        let new = self.held.len() == before;
-        if down {
-            if new {
-                // The other one with it is no Super by itself.
-                (self.alone, self.first) = (self.held.is_empty(), true);
-            }
-            // Again for every repeat, each of which says that it is down.
-            self.held.push((code, time));
-        } else {
+        let new = Modifier::change(&mut self.held, code, down, time);
+        if new {
+            // The other one with it is no Super by itself.
+            (self.alone, self.first) = (before == 0, true);
+        } else if !down {
             self.end_buttons();
         }
         // Windows gets it ahead of a key that is for Windows, and else not at all. So nothing of
@@ -1189,9 +1211,18 @@ impl Hook {
                 self.super_key(code, true, now, 0);
             }
         }
-        let mut modifiers: Vec<_> = MODIFIERS.iter().map(|(_, code)| (*code, now)).collect();
-        modifiers.retain(|(code, _)| self.is_down(*code) && self.is_held(*code));
-        self.modifiers = modifiers;
+        for key in &mut self.held {
+            key.pressed = None;
+        }
+        for (_, code) in MODIFIERS {
+            if self.is_down(code) && self.is_held(code) {
+                self.modifiers.push(Modifier {
+                    code,
+                    last: now,
+                    pressed: None,
+                });
+            }
+        }
         self.say_what_is_held();
     }
 }
@@ -1482,8 +1513,8 @@ pub fn start(table: Arc<RwLock<Arc<Table>>>, send: impl Fn(Event) + Send + Sync 
 }
 
 /// Hands the callback keys nobody typed, each a virtual key and whether it goes down,
-/// and gives back what it reports. Windows is not told, and nothing is typed. The focus takes
-/// from one chord to the next.
+/// one millisecond apart, and gives back what it reports. Windows is not told, and nothing
+/// is typed. The focus takes from one chord to the next.
 pub fn rehearse(table: Arc<RwLock<Arc<Table>>>, typed: &[(u16, bool)]) -> Vec<Event> {
     let down = Rc::new(RefCell::new(Vec::<u16>::new()));
     let reported = Rc::new(RefCell::new(Vec::new()));
@@ -1512,14 +1543,14 @@ pub fn rehearse(table: Arc<RwLock<Arc<Table>>>, typed: &[(u16, bool)]) -> Vec<Ev
         front: || None,
     };
     HOOK.set(Some(hook));
-    for (code, goes_down) in typed {
+    for (time, (code, goes_down)) in typed.iter().enumerate() {
         // SAFETY: no pointers.
         let scan = unsafe { MapVirtualKeyW(u32::from(*code), MAPVK_VK_TO_VSC) };
         let key = KBDLLHOOKSTRUCT {
             vkCode: u32::from(*code),
             scanCode: scan,
             flags: 0,
-            time: 0,
+            time: time as Tick,
             dwExtraInfo: 0,
         };
         let message = if *goes_down { WM_KEYDOWN } else { WM_KEYUP };

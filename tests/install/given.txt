@@ -5,7 +5,7 @@ screens/vcruntime140.dll 31a2d232cec68d4c634b82ba1e9fbd51560a9c2d5d8607174585882
 screens/wtsapi32.dll 2ad9e4317bcc7a4764cda19f07334246a8cb94c76868aedbf957e0f40a9baf14
 # When Winmakase or Inno changes version, run make-setup on an unsigned build before exporting the release.
 # Verify and sign our new uninstaller once. Pin its signed filename and SHA-256 here before the final setup build.
-inno/signed/uninst-6.7.4-386ca7da51.e32 6214796788cd5388d41ea5253d9e11e45d2d11b7ac1deb99c1e7e09d6086562a
+inno/signed/uninst-6.7.4-86e7be0911.e32 770ac895a3b40a4fa9c87e34ab40a916484b51e8a703bf13df1dac533c4f6c56
 inno/inno.ps1 installer/v2/inno.ps1
 inno/winmakase.iss installer/v2/winmakase.iss
 install.ps1 installer/v2/install.ps1

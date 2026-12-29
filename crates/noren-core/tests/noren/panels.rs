@@ -258,6 +258,26 @@ fn the_mouse_goes_between_a_surface_on_demand_and_the_windows() {
     assert_eq!((front(&rig), rig.focused()), (Some("popup"), Some(three)));
 }
 
+#[test]
+fn a_popup_can_take_the_keyboard_on_hover_even_when_a_window_cannot() {
+    let (mut rig, [_, _, three, ..]) = Rig::desk();
+    rig.style(Default::default(), false);
+    rig.mouse(1000, 900);
+    rig.mouse(100, 500);
+    rig.settle();
+    assert_eq!(rig.focused(), Some(three));
+
+    let corner = Rect::new(0, 900, 300, 180);
+    rig.desk_mut()
+        .panel_opens("popup", Some(Wish::OnDemand), corner);
+    rig.settle();
+    rig.ask(Ask::FocusWindow(three));
+    assert_eq!(front(&rig), None);
+    rig.mouse(100, 1000);
+    rig.settle();
+    assert_eq!((front(&rig), rig.focused()), (Some("popup"), Some(three)));
+}
+
 /// Of two that want it for themselves alone the upper one goes, and the other lies elsewhere.
 #[test]
 fn the_mouse_gives_the_keyboard_to_an_exclusive_surface_that_does_not_have_it() {

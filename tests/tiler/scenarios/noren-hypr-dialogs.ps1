@@ -344,6 +344,7 @@ function Try-Way([string]$Kind, [string]$Way) {
 }
 Open-Demo 'tile' 'DarkOrange'; Come-Up 'tile'; $script:n = 0; $script:shown = $false; $named = @{}
 # Two ways back for each kind. "both" by Alt+Tab and "off" with its workspace were each red twice while nearly all others were green.
+Follow-Windows
 $tried = [ordered]@{ nested = 'with its workspace', 'by the mouse'; both = 'by Alt+Tab', 'with its workspace'; off = 'with its workspace', 'by the mouse' }
 foreach ($kind in $tried.Keys) { foreach ($way in $tried[$kind]) { $said = Try-Way $kind $way; Check "$($kind): back $way, the last question is in front and hears its answer, then the first box, then the window" (-not $said) $said } }
 foreach ($kind in $named.Keys) { Note "what Windows' own calls name as the box of the window, $kind" $named[$kind] }

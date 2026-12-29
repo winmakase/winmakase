@@ -18,6 +18,16 @@ Winmakase can't tile or hide an elevated window. It can stay visible across work
 
 ## Windows and tiling
 
+**Click a window to give it the keyboard.** Omarchy normally moves focus with the pointer. Winmakase keeps it with your selection so you can move toward another window before pressing Ctrl+C. Click the destination, then press Ctrl+V. Win+Space still opens on the monitor under the pointer, and interactive bar popups can take the keyboard on hover.
+
+To restore Omarchy's behavior, add this line to `~/.config/hypr/input.lua` and save. With automatic reload enabled, it takes effect within a few seconds.
+
+```lua
+hl.config({ input = { follow_mouse = 1 } })
+```
+
+Remove the line to return to click-to-focus. Winmakase treats modes 2 and 3 like 0.
+
 - **No window groups or title-bar removal in v1.** Full screen can cover the bar while leaving the app's own title bar visible. Full screen inside a tile is unavailable.
 - **No scrolling layout.** Win+Alt+L switches the workspace between tiling and floating. Use Win+T to float individual windows.
 - **Click a dialog before typing** if something minimized its parent window. The window can reappear with focus in the wrong place.

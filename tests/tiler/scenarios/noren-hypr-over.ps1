@@ -67,6 +67,7 @@ if ($boss) {
   if ($ms -ge 0) { Press 'Esc'; $shut = Until 3 { (In-Front) -notlike 'Qt*' }; Check 'and Escape closes the menu' ($shut -ge 0) "after $shut ms; in front: $(In-Front)"; if ($shut -lt 0) { Click ([int]((Width) * 0.9)) ([int]((Height) * 0.3)); $null = Until 3 { (In-Front) -notlike 'Qt*' } } }
   Click ([int]((Width) * 0.9)) ([int]((Height) * 0.3)); Start-Sleep 1
   # The focus follows the mouse, and it counts only when it has moved.
+  Follow-Windows
   [Force]::Lower($admin); Start-Sleep 1; $n = (Log-Lines).Count; foreach ($at in @(((Width) * 0.9), ((Height) * 0.3)), @(300, ((Height) - 300)), @(320, ((Height) - 280))) { [Desk]::SetCursorPos([int]$at[0], [int]$at[1]) | Out-Null; [Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700 }
   $on = [Desk]::At(320, (Height) - 280).Class; $keys = @(Log-Lines | Select-Object -Skip $n | Where-Object { $_ -match ' noren-focus ' }); Check 'the mouse passes over the administrator''s window: Noren asks for nobody' ($on -eq 'ConsoleWindowClass' -and -not $keys) "under the mouse: $on; $($keys.Count) requests"
   if ($ms -ge 0) { Check 'and ours keep the keyboard' ((In-Front) -eq 'noren-backdrop') "in front: $(In-Front)" }

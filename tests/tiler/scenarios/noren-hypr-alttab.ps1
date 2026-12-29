@@ -41,6 +41,7 @@ function Front-Is-Shell { $f = [Desk]::Describe([Desk]::GetForegroundWindow()); 
 # The shell stays for all that follows: it puts a window of its own before Windows' taskbar, and that is before Windows' Alt+Tab as well.
 $env:WINMAKASE_HOME = 'C:\t\run\winmakase'; New-Item -ItemType Directory -Force $env:WINMAKASE_HOME, C:\t\agents | Out-Null; $config = "$env:WINMAKASE_HOME\config.toml"
 Limit 'shell answers' (Start-Shell) 30000
+Follow-Windows
 foreach ($w in @('one', 'SteelBlue'), @('two', 'DarkOrange')) { Open-Demo $w[0] $w[1] }
 # Both float, small and in a corner each, where the menu is not.
 $y = [int]((Height) - 420); $left = @{ one = 30; two = (Width) - 350 }

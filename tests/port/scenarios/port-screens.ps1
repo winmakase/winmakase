@@ -39,10 +39,33 @@ $stood = @(Shell-Windows | ForEach-Object { "$($_.Handle)" }); function Opened {
 $b = @(Bars | Where-Object X -eq 1280)[0]; [Desk]::SetCursorPos($b.X + 30, $b.Y + 13) | Out-Null; [Desk]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Pause 300 'a hand is there before it clicks'; Click ($b.X + 22) ($b.Y + 13)
 $ms = Until 5 { @(Opened).Count }; $menu = @(Opened)[0]; Shot 'button'; Must 'set-up: a click on the first button of a bar opens the menu' ($ms -ge 0) "after $ms ms, clicked at $($b.X + 22),$($b.Y + 13)"
 Check 'a button of a bar opens the menu on the monitor of that bar, with the focus on another' ($menu.X -eq 1280) "it came up at $($menu.X),$($menu.Y), after $ms ms, on the bar at $($b.X)"
-Keys '{ESC}'; $null = Until 5 { -not @(Opened).Count }
+# The menu can be visible before Windows gives it the keyboard. An earlier Escape
+# goes to the window underneath and the next shortcut closes the previous menu.
+function Close-Menu {
+  $ready = Until 5 { @(Opened | Where-Object { $_.Handle -eq (Front).Handle }).Count }
+  Must 'the open menu has the keyboard before Escape' ($ready -ge 0) "after $ready ms"
+  Keys '{ESC}'
+  $closed = Until 5 { -not @(Opened).Count }
+  Must 'Escape closed the menu before the next shortcut' ($closed -ge 0) "after $closed ms"
+}
+Close-Menu
 # The same window, asked for by a key while the first monitor has the focus.
 [Desk]::SetCursorPos(300, 480) | Out-Null; foreach ($i in 1..8) { [Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero); Pause 30 'a hand moves the mouse there, and Windows tells nobody of a pointer that is only put somewhere' }; Click 320 500; $f = Until 5 { (Hyprctl monitors | ForEach-Object { $_ } | Where-Object focused).name -eq $names[0] }; Shortcut 'omarchy:menu.root'; $ms = Until 5 { @(Opened).Count }; $again = @(Opened)[0]
-Check 'and a key opens it on the monitor that has the focus, also when it was on another before' ($f -ge 0 -and $ms -ge 0 -and $again.X -eq 0) "at $($again.X),$($again.Y) after $ms ms, the same window: $($again.Handle -eq $menu.Handle); the first monitor had the focus after $f ms"; Keys '{ESC}'; $null = Until 5 { -not @(Opened).Count }
+Check 'and a key opens it on the monitor that has the focus, also when it was on another before' ($f -ge 0 -and $ms -ge 0 -and $again.X -eq 0) "at $($again.X),$($again.Y) after $ms ms, the same window: $($again.Handle -eq $menu.Handle); the first monitor had the focus after $f ms"
+Close-Menu
+
+# Move from monitor one to three without clicking. The keyboard stays behind but the launcher follows.
+$beforeMove = [Desk]::At(320, 500).Handle
+$back = Until 5 { $beforeMove -and (Front).Handle -eq $beforeMove }
+Must 'set-up: the first monitor has the keyboard before moving to the third' ($back -ge 0) "after $back ms"
+[Desk]::SetCursorPos(1550, 500) | Out-Null
+[Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero)
+$moved = Until 5 { (Hyprctl monitors | ForEach-Object { $_ } | Where-Object focused).name -eq $names[2] }
+$stayed = (Front).Handle -eq $beforeMove
+Chord 0x5B, 0x20
+$ms = Until 5 { @(Opened | Where-Object { $_.X -eq 1280 -and $_.Handle -eq (Front).Handle }).Count }
+Check "Super+Space opens on the pointer's monitor without a click and the window kept the keyboard until then" ($moved -ge 0 -and $stayed -and $ms -ge 0) "monitor after $moved ms, kept keyboard $stayed, launcher after $ms ms, $(Say (Opened))"
+Close-Menu
 
 # One that the config switches off, as a line in monitors.lua does, has none until it is on again. Windows still has it.
 $about = (Hyprctl monitors | ForEach-Object { $_ } | Where-Object name -eq $names[2]).description; $switch = { param($Off) [Desk]::Request($hyprPipe, "eval hl.monitor({ output = `"desc:$about`", disabled = $Off })") | Out-Null }

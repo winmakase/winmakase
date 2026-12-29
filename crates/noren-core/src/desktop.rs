@@ -3976,7 +3976,7 @@ impl Core {
     /// The monitor that it is on is the active one, whatever lies there and whoever is in front, and
     /// that takes the keyboard from nobody: Hyprland's misc:mouse_move_focuses_monitor. On a window
     /// that counts, too, only if it has come onto it. An open special workspace keeps the mouse to
-    /// itself. In Hyprland it is so without `follow_mouse` as well. Here nobody hears the mouse then.
+    /// itself. The monitor and interactive shell surfaces follow even with click-to-focus.
     fn point(&mut self, now: Millis, under: Under, out: &mut Vec<Command>) {
         let on = self.lying(under);
         let under = Under { on, ..under };
@@ -4004,7 +4004,7 @@ impl Core {
             self.pointer = Some(under);
         }
         let busy = self.windows.values().any(|w| w.seen.moving);
-        let Some(was) = was.filter(|_| !busy && self.style.follow_mouse) else {
+        let Some(was) = was.filter(|_| !busy) else {
             return;
         };
         let mut monitors = self.monitors.iter().filter(|m| m.here);
@@ -4037,7 +4037,9 @@ impl Core {
                 }
                 None
             }
-            Some(Focus::Win(win)) => Some(win),
+            // Without hover focus a window is like empty space here. The monitor still
+            // changes and, if the desk has the keyboard, its backdrop must change too.
+            Some(Focus::Win(win)) => self.style.follow_mouse.then_some(win),
             Some(Focus::Empty(_)) | None => None,
         };
         // An open special workspace keeps the mouse to itself.

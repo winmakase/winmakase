@@ -131,6 +131,7 @@ $kinds = @(
   @{ Name = "a box that closes as it loses the front, and the mouse rests on the box's own window before the click"; Key = 0x71; Moves = $true; Rests = $true }
 )
 $times = 2; $env:WINMAKASE_PROFILE = '1'; Start-Hypr; $deaf = [Lists]::Listen(); if ($deaf) { throw "NOT A RESULT: nobody hears the mouse: $deaf" }
+Follow-Windows
 foreach ($t in @('left', 'SteelBlue'), @('right', 'DarkOrange')) { Start-Process "$dir\$($t[0]).exe" -ArgumentList $t[0], $t[1], "$dir\$($t[0]).txt" | Out-Null; Come-Up $t[0] }; Start-Sleep 1
 $rounds = @(foreach ($kind in $kinds) { foreach ($i in 1..$times) { Try-Round $kind }; Shot "after-$($kinds.IndexOf($kind) + 1)" | Out-Null })
 # A request that Windows does not agree to is written 900 ms after it was made. The line has the time at which it was made, and how long it stood.

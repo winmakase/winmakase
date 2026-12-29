@@ -75,12 +75,14 @@ impl Hook {
             return;
         }
         let held = self.says.held.load(Ordering::SeqCst);
-        let mods = if sent {
-            masks(windows)
+        let participating = if sent {
+            windows
         } else {
             let down = (windows & !self.says.typing()) | self.says.lifted();
-            masks(down & !Held::bits(|c| WINS.contains(&c))) | (masks(held) & SUPER)
+            let wins = Held::bits(|c| WINS.contains(&c));
+            (down & !wins) | (held & wins)
         };
+        let mods = masks(participating);
         // A lost Super release must not turn the rest of a sentence into
         // shortcuts. A lifted modifier on its own isn't evidence of one either.
         if mods & (CTRL | ALT | SUPER) == 0
@@ -116,6 +118,18 @@ impl Hook {
             line.set("action", actions.join(","));
         }
         line.set("held", states(held));
+        // How long at least one modifier of this chord was already down. Use the
+        // input timestamps, even if the hook was late. Never time our own injection.
+        if !sent {
+            let keys = self.modifiers.iter().chain(&self.held);
+            let ages = keys
+                .filter(|key| participating & Held::bits(|code| code == key.code) != 0)
+                .filter_map(|key| key.pressed)
+                .map(|pressed| key.time.wrapping_sub(pressed));
+            if let Some(ms) = ages.max() {
+                line.set("held_ms", ms);
+            }
+        }
         line.set("windows", states(windows));
         let class = (self.keyboard.front)()
             .map(native::window_class)

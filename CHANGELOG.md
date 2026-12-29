@@ -2,6 +2,14 @@
 
 All notable changes to Winmakase. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.3]
+
+### Changed
+- Click a window to give it the keyboard. You can now select text, move the pointer to the destination and still press Ctrl+C to copy from the original window. Win+Space follows the pointer to another monitor. To restore Omarchy's hover focus, see [Windows and tiling](docs/limits.md#windows-and-tiling).
+
+### Added
+- Shortcut logs now show how long a modifier key was held when you pressed the shortcut. They record no plain typing.
+
 ## [1.0.2]
 
 ### Fixed

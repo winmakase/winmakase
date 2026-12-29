@@ -125,6 +125,7 @@ fn nothing_typed_is_in_the_log() {
         keys.extend(tap(&[SHIFT], u16::from(b'Q')));
         keys.extend(typed(text));
         keys.push((SUPER, false));
+        keys.push((CTRL, true)); // The next Ctrl down is a repeat.
         keys.extend(tap(&[CTRL], b'C'.into()));
         keys.extend(tap(&[CTRL, SHIFT], b'V'.into()));
         keys.extend(tap(&[0xA4], 9));
@@ -147,11 +148,12 @@ fn nothing_typed_is_in_the_log() {
         .filter(|line| line.contains(" shortcut "))
         .collect();
     assert_eq!(shortcuts.len(), 6, "{one}");
-    for name in ["CTRL+C", "CTRL+SHIFT+V", "ALT+TAB"] {
+    for (name, ms) in [("CTRL+C", 2), ("CTRL+SHIFT+V", 2), ("ALT+TAB", 1)] {
         let line = shortcuts
             .iter()
             .find(|s| s.contains(&format!(" name={name} ")))
             .unwrap();
+        assert!(line.contains(&format!(" held_ms={ms} ")), "{line}");
         assert!(
             line.contains(" result=passed ")
                 && line.contains(" held=")
@@ -163,6 +165,7 @@ fn nothing_typed_is_in_the_log() {
         shortcuts
             .iter()
             .any(|line| line.contains(" name=SUPER+LEFT ")
+                && line.contains(" held_ms=1 ")
                 && line.contains(" action=focus ")
                 && line.contains(" result=bound "))
     );
@@ -210,7 +213,8 @@ fn nothing_typed_is_in_the_log() {
         hook::rehearse(server.core.borrow().table.clone(), &keys);
         let after = read(&logs);
         let added = &after[before..];
-        if added.contains(" shortcut ")
+        if added.contains(" held_ms=")
+            || added.contains(" shortcut ")
             || added.contains(" unbound ")
             || added.contains(" chord name=")
         {
