@@ -79,7 +79,7 @@ fn about(place: &Place, settings: &Settings) -> String {
     ));
     for finding in check::look(place, settings)
         .into_iter()
-        .chain(check::rights(place, false))
+        .chain(check::rights(place, check::Scope::Report))
         .chain(check::files(place))
         .chain(check::terminals(place))
     {

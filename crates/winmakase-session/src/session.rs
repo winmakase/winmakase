@@ -1,13 +1,13 @@
 //! Bringing a session up, and taking it down from whatever state it is in.
 
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use crate::banners::{self, Back};
 use crate::desk::{self, Screen};
 use crate::explorer;
-use crate::look;
 use crate::patience::{LONGEST, Patience, Verdict, Work};
 use crate::place::Place;
 use crate::process::{self, Held, Parents, Process};
@@ -15,6 +15,7 @@ use crate::record::{Phase, Record};
 use crate::say::{self, Log};
 use crate::settings::{Settings, Theirs};
 use crate::snap;
+use crate::stop::{Outcome, Save, Stop};
 use crate::taskbar::{self, AUTOHIDE, Away, Back as Bar};
 use crate::watch::{self, Watch};
 
@@ -26,6 +27,8 @@ pub struct Session {
     /// Start the shell with the plugins that somebody has added switched off.
     pub without_plugins: bool,
     in_use: RefCell<Option<InUse>>,
+    manager: Option<Held>,
+    bar: Option<(Held, Stop)>,
 }
 
 /// Which monitors the window manager uses. The others may be switched off in its config.
@@ -39,7 +42,7 @@ impl InUse {
     const GOOD_FOR: Duration = Duration::from_secs(10);
 }
 
-const HYPR: &str = "winmakase-hypr";
+const BAR_LIMIT: Duration = Duration::from_secs(10);
 /// Its program.
 pub const STAND_IN: &str = r"hypr\winmakase-hypr.exe";
 /// And the shell's.
@@ -100,11 +103,34 @@ fn one_line(said: &str) -> String {
     said.trim().to_owned()
 }
 
-/// Whether the shell's settings have a bar in the place of Omarchy's own.
-fn names_own_bar(settings: &str) -> bool {
+fn same_screen(a: &Screen, b: &Screen) -> bool {
+    a.name == b.name && (a.width, a.height, a.dpi) == (b.width, b.height, b.dpi)
+}
+
+/// Only Omarchy knows how to size a themed bar. Until we see one, use the
+/// default height from the bundled Style.qml at this screen's scale.
+fn thickness(on: &Screen, edge: usize, bars: &[Screen], default: i32) -> i32 {
+    let known = bars.iter().filter(|b| b.dpi > 0 && b.edges[edge] > 0);
+    let (size, dpi) = known
+        .max_by_key(|b| (same_screen(b, on), b.dpi == on.dpi))
+        .map_or((default, 96), |b| (b.edges[edge], b.dpi));
+    let now = if on.dpi == 0 { 96 } else { on.dpi };
+    (f64::from(size) * f64::from(now) / f64::from(dpi)).round() as i32
+}
+
+/// No prediction for a replacement bar. It may float, or cover only some screens.
+fn omarchy_edge(settings: &str) -> Option<usize> {
     let settings: serde_json::Value = serde_json::from_str(settings).unwrap_or_default();
     let bar = settings["bar"]["id"].as_str().unwrap_or_default();
-    !matches!(bar, "" | "omarchy.bar")
+    if !matches!(bar, "" | "omarchy.bar") {
+        return None;
+    }
+    Some(match settings["bar"]["position"].as_str() {
+        Some("left") => 0,
+        Some("right") => 2,
+        Some("bottom") => 3,
+        _ => 1,
+    })
 }
 
 /// What the stand-in writes in its log about the keyboard, once in each start.
@@ -149,6 +175,8 @@ impl Session {
             log,
             without_plugins: false,
             in_use: RefCell::new(None),
+            manager: None,
+            bar: None,
         }
     }
 
@@ -176,54 +204,30 @@ impl Session {
 
     // ---- What runs ----
 
-    /// What the session started, and what that started in turn: everything that runs from
-    /// our own programs' folder, began after the session did and isn't somebody's own. The
-    /// keeper is not among them, nor are the commands beside it.
-    fn ours(&self) -> Vec<Process> {
-        let (since, app) = (self.since(), &self.place.app);
-        let parents = Parents::now();
-        process::all()
-            .into_iter()
-            .filter(|p| p.started >= since && process::is_below(&p.path, app))
-            .filter(|p| p.path.parent() != Some(app) && !is_somebodys(p, &parents, app))
-            .filter(Process::may_be_ended)
-            .collect()
+    pub fn keeper(&self) -> Option<Process> {
+        let keeper = self.record.keeper.as_ref()?;
+        (is_keeper(keeper, &self.place.app) && keeper.watch().is_some()).then(|| keeper.clone())
     }
 
-    /// The one that is written down, and one that nobody wrote down but that has started
-    /// what is there.
-    pub fn keepers(&self) -> Vec<Process> {
-        let mut all: Vec<Process> = self.record.keeper.iter().cloned().collect();
-        let parents = Parents::now();
-        let above = self.ours().into_iter().filter_map(|p| parents.of(&p));
-        all.extend(above.filter(|p| is_keeper(p, &self.place.app)));
-        all.sort_by_key(|p| p.id);
-        all.dedup_by_key(|p| p.id);
-        all.retain(|p| p.id != std::process::id());
-        all
+    /// A cut-off launch can be reclaimed by its recorded birth and the installed
+    /// path of its role. A command run from our folder proves neither.
+    fn recorded(&self, which: &Option<Process>, program: &str) -> Option<Process> {
+        let part = which.as_ref()?;
+        let keeper = self.record.keeper.as_ref()?;
+        (is_keeper(keeper, &self.place.app)
+            && part.started >= keeper.started
+            && process::is_same(&part.path, &self.place.app.join(program))
+            && part.watch().is_some())
+        .then(|| part.clone())
     }
 
-    fn since(&self) -> u64 {
-        let keeper = self.record.keeper.as_ref();
-        keeper.map_or(0, |keeper| keeper.started)
-    }
-
-    /// What an earlier session has left because nobody could end it. This one runs well
-    /// beside it, but nobody can replace or delete its files.
-    pub fn stuck(&self) -> Vec<Process> {
-        let since = self.since();
-        let mut found = process::named(&[HYPR, "quickshell"]);
-        found.retain(|p| p.started < since && process::is_below(&p.path, &self.place.app));
-        let parents = Parents::now();
-        found.retain(|p| !is_somebodys(p, &parents, &self.place.app));
-        found
-    }
-
-    fn ours_named(&self, name: &str) -> Option<Process> {
-        self.ours().into_iter().find(|process| process.role == name)
-    }
-
-    pub fn start_shell(&self) -> Result<Process, String> {
+    pub fn start_shell(&mut self) -> Result<Process, String> {
+        if self.bar.is_some() {
+            return Err("the previous bar has not finished".into());
+        }
+        let stop = Stop::new().map_err(|e| format!("cannot prepare to stop the bar: {e}"))?;
+        let mut environment = self.place.session(&self.settings);
+        environment.insert("WINMAKASE_STOP_PREFIX".into(), stop.prefix.clone());
         watch::no_cards_yet();
         let config = self.place.omarchys_shell();
         // Its detailed log has every window title, notification and typed reply in it. Said
@@ -233,26 +237,65 @@ impl Session {
         } else {
             "--no-detailed-logs"
         };
-        process::start(
+        let (shell, held) = process::start_held(
             "bar and menu",
             &self.place.shell(),
             &["--no-color", detailed, "-n", "-p", &config],
             &self.place.starts_in(),
-            &self.place.session(&self.settings),
-        )
+            &environment,
+        )?;
+        self.record.stop_prefix.clone_from(&stop.prefix);
+        self.bar = Some((held, stop));
+        Ok(shell)
     }
 
-    fn start_hypr(&self) -> Result<Process, String> {
+    fn start_hypr(&mut self) -> Result<Process, String> {
         // The keeper starts it, and it starts `GONE` when the keeper ends.
+        let mut environment = self.place.session(&self.settings);
+        if let Some(keeper) = &self.record.keeper {
+            environment.insert(
+                winmakase_start::STOP_EVENT.into(),
+                watch::stop_event(keeper),
+            );
+        }
+        let mut bare = desk::screens();
+        bare.sort_by_key(|on| (on.x, on.y) != (0, 0));
+        let before: Vec<_> = bare.iter().map(|on| on.edges).collect();
+        if self.settings.taskbar == Theirs::Hide {
+            desk::without_taskbars(&mut bare);
+        }
+        self.record.first = bare.clone();
+        if let Some(edge) = self.bar_edge() {
+            let default = std::fs::read_to_string(self.place.app.join("bar-height.txt"))
+                .ok()
+                .and_then(|s| s.trim().parse::<u16>().ok())
+                .map_or(0, i32::from);
+            for on in &mut self.record.first {
+                on.edges[edge] =
+                    on.edges[edge].saturating_add(thickness(on, edge, &self.record.bars, default));
+            }
+        }
+        let rooms: Vec<winmakase_start::FirstRoom> = bare
+            .into_iter()
+            .zip(&self.record.first)
+            .zip(before)
+            .map(|((b, on), was)| (b.name, (b.width, b.height), b.dpi, b.edges, on.edges, was))
+            .collect();
+        environment.insert(
+            winmakase_start::FIRST_ROOMS.into(),
+            serde_json::to_string(&rooms).map_err(|e| e.to_string())?,
+        );
         let keeper = std::process::id().to_string();
         let arguments = [KEPT_BY, &keeper, DESK];
-        process::start(
+        let (hypr, held) = process::start_held(
             "window manager",
             &self.place.app.join(STAND_IN),
             &arguments,
             &self.place.starts_in(),
-            &self.place.session(&self.settings),
-        )
+            &environment,
+        )?;
+        self.manager = Some(held);
+        Ok(hypr)
     }
 
     fn ask_hypr(&self, arguments: &[&str]) -> process::Ran {
@@ -314,7 +357,7 @@ impl Session {
         let shown = shell.map_or(Vec::new(), |shell| desk::shown_by(shell.id));
         let now = desk::screens();
         // It may float, be a short one, or be on one monitor only, and whoever chose it knows.
-        if self.own_bar() {
+        if self.bar_edge().is_none() {
             return if shown.is_empty() { now } else { Vec::new() };
         }
         let mut without = desk::without_bar(&now, &shown);
@@ -345,9 +388,43 @@ impl Session {
         self.place.home().join(flag).exists()
     }
 
-    fn own_bar(&self) -> bool {
-        let settings = self.place.home().join(r".config\omarchy\shell.json");
-        std::fs::read_to_string(settings).is_ok_and(|settings| names_own_bar(&settings))
+    fn bar_edge(&self) -> Option<usize> {
+        if self.bar_hidden() {
+            return None;
+        }
+        let file = self.place.home().join(r".config\omarchy\shell.json");
+        let text = std::fs::read_to_string(file).unwrap_or_default();
+        omarchy_edge(&text)
+    }
+
+    /// An early sight of the shell need not mean that Explorer has given it the strip yet.
+    /// Keep the last good measurement then, and measure again before returning the taskbar.
+    pub(crate) fn remember_bars(&mut self, now: &[Screen]) {
+        let Some(edge) = self.bar_edge() else { return };
+        let Some(shell) = self.record.shell.as_ref().filter(|shell| shell.alive()) else {
+            return;
+        };
+        let shown = desk::shown_by(shell.id);
+        for on in now {
+            let Some(bare) = self.record.bare.iter().find(|b| same_screen(b, on)) else {
+                continue;
+            };
+            let took = on.edges[edge] - bare.edges[edge];
+            if took <= 0
+                || !shown
+                    .iter()
+                    .any(|place| desk::bar_on(place, on) == Some((edge, took)))
+            {
+                continue;
+            }
+            let mut bar = on.clone();
+            bar.edges = [0; 4];
+            bar.edges[edge] = took;
+            self.record
+                .bars
+                .retain(|b| !same_screen(b, on) || b.edges[edge] == 0);
+            self.record.bars.push(bar);
+        }
     }
 
     // ---- Up ----
@@ -361,6 +438,7 @@ impl Session {
             began: say::now(),
             keeper: Some(keeper),
             no_key: self.record.no_key,
+            bars: std::mem::take(&mut self.record.bars),
             ..Record::default()
         };
         self.save()?;
@@ -374,6 +452,7 @@ impl Session {
             desk::say_edges(&self.record.screens),
             self.record.windows.len()
         ));
+        let layout = Instant::now();
         self.place.lay_out(&self.settings)?;
         if let Some(theme) = self.place.has_pictures_now() {
             let program = r"cmds\omarchy-theme-set.exe";
@@ -387,12 +466,21 @@ impl Session {
                 )
             });
         }
+        if self.settings.profile {
+            let ms = layout.elapsed().as_millis();
+            self.say(format!("  layout and theme check took {ms} ms"));
+        }
+        let building = Instant::now();
         let menu = self.place.run(
             &self.settings,
             r"cmds\winmakase-omarchy.exe",
             &["build-menu"],
             30,
         );
+        if self.settings.profile {
+            let ms = building.elapsed().as_millis();
+            self.say(format!("  build-menu took {ms} ms"));
+        }
         if !menu.well() {
             return Err(format!("the menu could not be built: {}", menu.why()));
         }
@@ -473,7 +561,7 @@ impl Session {
                 return Err(why);
             }
             // One of the plugins may be what keeps it from coming up.
-            self.quit_shell(self.shell_hangs());
+            self.quit_shell(watch)?;
             let Some(names) = self.plugins_aside() else {
                 return Err(why);
             };
@@ -485,7 +573,10 @@ impl Session {
                 format!("{why}, also without the plugins you added, which are off now: {names}")
             })?;
         }
-        self.say(format!("  reserved {}", desk::say_edges(&desk::screens())));
+        watch.rooms_ready();
+        let now = desk::screens();
+        self.remember_bars(&now);
+        self.say(format!("  reserved {}", desk::say_edges(&now)));
         Ok(away)
     }
 
@@ -611,6 +702,19 @@ impl Session {
     /// there now, and none keeps the others from being done. The caller has the lock.
     /// True when nothing is left.
     pub fn take_down(&mut self, why: &str) -> bool {
+        self.take_down_with(why, banners::When::Stopping)
+    }
+
+    pub fn recover(&mut self) {
+        self.take_down_with("it was cut off", banners::When::Recovering);
+    }
+
+    fn take_down_with(&mut self, why: &str, when: banners::When) -> bool {
+        // Failure and recovery can enter here without a stop request. Signal the
+        // same event before Explorer can give the manager a different work area.
+        if let Some(keeper) = &self.record.keeper {
+            watch::ask_keeper(keeper);
+        }
         self.record.phase = Phase::Stopping;
         self.record.trouble.clear();
         if self.record.why.is_empty() {
@@ -619,11 +723,30 @@ impl Session {
         self.keep();
         self.say(format!("putting everything back: {}", self.record.why));
 
-        // First of all, so that nothing is started again. One that is just ending gets
-        // the time for it.
-        for keeper in self.keepers() {
-            if !keeper.goes_within(3) {
-                self.end(&keeper);
+        if let Some(keeper) = &self.record.keeper
+            && keeper.id != std::process::id()
+            && is_keeper(keeper, &self.place.app)
+            && let Some(held) = keeper.reclaim()
+            && !held.wait(3)
+        {
+            held.end();
+        }
+        if self.manager.is_none() {
+            self.manager = self
+                .recorded(&self.record.hypr, STAND_IN)
+                .and_then(|p| p.reclaim());
+        }
+        if self.bar.is_none()
+            && let Some(held) = self
+                .recorded(&self.record.shell, SHELL)
+                .and_then(|p| p.reclaim())
+        {
+            if let Some(stop) = Stop::reopen(&self.record.stop_prefix) {
+                self.bar = Some((held, stop));
+            } else {
+                held.end();
+                held.wait(10);
+                self.trouble("the cut-off bar did not confirm its save".into());
             }
         }
         // Where our bars have room, before Windows' taskbar has its own again.
@@ -633,20 +756,20 @@ impl Session {
         // the shell has ended, below.
         if self.record.taskbar.is_some() {
             taskbar::show(true);
+            self.say("asked Windows to show the taskbar");
         }
-        let hangs = self.shell_hangs();
-        let mut told = false;
-        if !hangs {
-            match taskbar::put_back_early(&self.record) {
-                Ok(Bar::WasNotOurs) => {}
-                Ok(_) => {
-                    told = true;
-                    self.say("the Windows taskbar is as it was");
-                }
-                Err(why) => self.say(format!("  the Windows taskbar has to wait: {why}")),
-            }
-        }
-        if let Err(why) = self.banners_back() {
+        // No synchronous Explorer call through a possibly frozen tray. While
+        // the manager gives windows back, the shell can save and leave.
+        let ending = self.bar.take().map(|(held, stop)| {
+            self.say("ask the bar and menu to quit");
+            std::thread::spawn(move || {
+                stop.finish(&held, None, BAR_LIMIT)
+                    .expect("no restart to interrupt")
+            })
+        });
+        // Read while the bar saves, so that the look below is short.
+        let names = process::script_names(&self.place.app);
+        if let Err(why) = self.banners_back(when) {
             self.say(format!(
                 "  Windows' notification banners have to wait: {why}"
             ));
@@ -661,7 +784,7 @@ impl Session {
         }
 
         let mut open = self.record.windows.clone();
-        if let Some(hypr) = self.ours_named(HYPR) {
+        if let Some(hypr) = self.manager.as_ref().filter(|held| !held.ended()) {
             let mut exits = false;
             self.say("ask the window manager to give every window back and exit");
             // One that has just started doesn't listen yet, and one that hangs never does.
@@ -669,32 +792,55 @@ impl Session {
             let mut answer = process::Ran::default();
             within(4, || {
                 answer = self.ask_hypr(&["-j", "clients"]);
-                answer.code.is_none() || answer.well() || !hypr.alive()
+                answer.code.is_none() || answer.well() || hypr.ended()
             });
             if answer.well() {
-                open.extend(clients(&answer.said));
+                match answer.into_answer("the window manager's list of clients") {
+                    Ok(list) => open.extend(clients(&list)),
+                    Err(why) => self.say(format!("  {why}, using the recorded windows")),
+                }
                 answer = self.ask_hypr(&["dispatch", "hl.dsp.exit()"]);
                 exits = answer.well();
             }
-            if !exits && hypr.alive() {
+            if !exits && !hypr.ended() {
                 self.say(format!("  it does not listen: {}", answer.why()));
             }
-            if !hypr.goes_within(if exits { 10 } else { 0 }) {
-                self.end(&hypr);
-                hypr.goes_within(3);
+            if !hypr.wait(if exits { 10 } else { 0 }) {
+                hypr.end();
+                hypr.wait(10);
             }
         }
-        // Only now. With the bar gone first, the window manager would move every tile into
-        // its room, and the next start would move them back.
-        self.quit_shell(hangs);
-        self.say("  the bar and menu are gone. Now what they had started");
-        process::all_go_within(&self.ours(), 2);
-        let left = || self.remains();
-        for process in left() {
-            self.end(&process);
+        if let Some(ending) = ending {
+            match ending.join() {
+                // Not asked again here: the job counts no helper a moment before
+                // the last one has closed its files, and only that look held them.
+                Ok(result) => {
+                    if !result.gone {
+                        self.trouble("could not confirm that the bar and helpers ended".into());
+                    }
+                    self.finished(result, true);
+                }
+                Err(_) => self.trouble("could not confirm the bar's save or exit".into()),
+            }
         }
-        within(5, || left().is_empty());
-        let still = left();
+        let mut still = self.remains();
+        // Not before now: what a script starts while the bar saves counts too.
+        // End the survivors together, then wait on the same handles, with one
+        // shared deadline.
+        let scripts = self.scripts(names);
+        for (_, held) in &scripts {
+            if !held.ended() {
+                held.end();
+            }
+        }
+        // On a PC that has no time to spare the last ones took more than 2 s
+        // to go (session-drift-1231-151922). Only one that hangs takes 10.
+        let until = Instant::now() + Duration::from_secs(10);
+        for (process, held) in scripts {
+            if !held.wait_for(until.saturating_duration_since(Instant::now())) {
+                still.push(process);
+            }
+        }
         if still.is_empty() {
             self.say("  nothing of ours runs any more");
         } else {
@@ -704,12 +850,12 @@ impl Session {
         self.explorer_back();
         let mut why = String::new();
         if !within(5, || {
-            self.taskbar_back(told).map_err(|error| why = error).is_ok()
+            self.taskbar_back().map_err(|error| why = error).is_ok()
         }) {
             self.trouble(format!("the Windows taskbar may not be as it was: {why}"));
         }
         if !within(5, || {
-            self.banners_back().map_err(|error| why = error).is_ok()
+            self.banners_back(when).map_err(|error| why = error).is_ok()
         }) {
             self.trouble(format!(
                 "Windows may still be in its Do Not Disturb, which you can turn off in Settings > System > Notifications: {why}"
@@ -730,13 +876,11 @@ impl Session {
                 ));
             }
         }
-        // Windows' setting for light and dark programs, which follows the theme. The command that
-        // changes it writes down what the user had.
-        if look::file(&self.place).exists()
-            && let Some(why) = self.give_back(r"cmds\winmakase-omarchy.exe", "give-back")
+        if winmakase_colours::pending(&self.colour_state())
+            && let Some(why) = self.give_back(r"cmds\winmakase-omarchy.exe", "give-back-mode")
         {
             self.trouble(format!(
-                "Windows' programs may still be light or dark as our theme was: {why}"
+                "Windows may still have our light or dark mode or accent colour: {why}"
             ));
         }
 
@@ -792,25 +936,18 @@ impl Session {
         whole
     }
 
-    /// From Explorer itself, now that our shell has gone. `told` is whether it said so before,
-    /// through the shell.
-    fn taskbar_back(&mut self, told: bool) -> Result<(), String> {
-        let back = taskbar::put_back(&mut self.record, &Self::file(&self.place), &self.log)?;
-        match (back, told) {
-            (Bar::IsNow, true) => {
-                self.say("the Windows taskbar had changed again, and is as it was now")
-            }
-            (Bar::IsNow | Bar::WasThere, false) => self.say("the Windows taskbar is as it was"),
-            (Bar::WasThere, true) | (Bar::WasNotOurs, _) => {}
+    fn taskbar_back(&mut self) -> Result<(), String> {
+        if taskbar::put_back(&mut self.record, &Self::file(&self.place), &self.log)?
+            != Bar::WasNotOurs
+        {
+            self.say("the Windows taskbar is as it was");
         }
         Ok(())
     }
 
-    fn banners_back(&self) -> Result<(), String> {
-        match banners::give_back(&banners::file(&self.place))? {
-            Back::WasNotOurs => {}
-            Back::AsItWas => self.say("Windows shows its notification banners again"),
-            Back::Changed => self.say("Windows' Do Not Disturb stays as somebody has set it since"),
+    fn banners_back(&self, when: banners::When) -> Result<(), String> {
+        if banners::give_back(&banners::file(&self.place), &self.log, when)? == Back::AsItWas {
+            self.say("Windows shows its notification banners again");
         }
         Ok(())
     }
@@ -849,43 +986,85 @@ impl Session {
         }
     }
 
-    fn end(&self, process: &Process) {
-        self.say(format!("  ending {process}, which is still there"));
-        process.end();
-    }
-
     fn trouble(&mut self, what: String) {
         self.say(format!("  TROUBLE: {what}"));
         self.record.trouble.push(what);
     }
 
-    /// Whether nothing comes back from it. On a busy PC it may stand still for a moment.
-    pub fn shell_hangs(&self) -> bool {
-        let shell = self.record.shell.as_ref().filter(|shell| shell.alive());
-        shell.is_some_and(|shell| desk::answers(shell.id, 2000) == Some(false))
+    fn scripts(&mut self, names: Option<HashSet<String>>) -> Vec<(Process, Held)> {
+        let Some(keeper) = self.record.keeper.as_ref() else {
+            return Vec::new();
+        };
+        let skip: Vec<_> = [&self.record.hypr, &self.record.shell]
+            .into_iter()
+            .flatten()
+            .map(|p| p.id)
+            .collect();
+        let began = Instant::now();
+        let app = &self.place.app;
+        if keeper.id != std::process::id() {
+            // After a cut-off even the parent of a long-running script can be
+            // gone. Keep the full recovery survey, including older packages.
+            let parents = Parents::now();
+            return process::all()
+                .into_iter()
+                .filter(|p| !skip.contains(&p.id) && p.started >= keeper.started)
+                .filter(|p| p.path.parent() != Some(app) && process::is_below(&p.path, app))
+                .filter(|p| !is_somebodys(p, &parents, app))
+                .filter_map(|p| Some((p.clone(), p.reclaim()?)))
+                .collect();
+        }
+        let scripts = names.and_then(|names| process::scripts(&names, app, keeper, &skip));
+        let Some(scripts) = scripts else {
+            self.trouble("could not check which session scripts are still running".into());
+            return Vec::new();
+        };
+        self.say(format!(
+            "  looked for session scripts in {} ms, found {}",
+            began.elapsed().as_millis(),
+            scripts.len()
+        ));
+        scripts
     }
 
-    /// One that hangs would never hear that it is to quit.
-    pub fn quit_shell(&self, hangs: bool) {
-        let Some(shell) = self.record.shell.clone().filter(Process::alive) else {
-            return;
+    /// On a restart, keep the launch if its exit is uncertain. Even the retry
+    /// without plugins has to go through this door.
+    pub(crate) fn quit_shell(&mut self, watch: &Watch) -> Result<(), String> {
+        if let Some((held, stop)) = &self.bar {
+            let Some(result) = stop.finish(held, Some(watch.event()), BAR_LIMIT) else {
+                return Err("the session is stopping".into());
+            };
+            let gone = result.gone;
+            self.finished(result, false);
+            if !gone {
+                return Err("The previous bar or its helpers may still be running. Restart the PC before starting another bar.".into());
+            }
+            self.bar = None;
+        }
+        self.go_on(watch)
+    }
+
+    fn finished(&mut self, result: Outcome, stopping: bool) {
+        let warning = match result.save {
+            Save::Confirmed if result.hung => Some("the bar saved but hung on exit"),
+            Save::Unasked | Save::Confirmed => None,
+            Save::Failed => Some("the bar could not save its settings"),
+            Save::Missing => Some("the bar did not confirm its save"),
         };
-        let patience = if hangs {
-            self.say("the bar and menu did not answer for 2 s, so they are not asked to quit");
-            0
-        } else {
-            self.say("ask the bar and menu to quit");
-            let config = self.place.omarchys_shell();
-            let quit = ["kill", "-p", &config, "--any-display"];
-            let heard = self.place.run(&self.settings, SHELL, &quit, 8).well();
-            if heard { 8 } else { 1 }
-        };
-        if !shell.goes_within(patience) {
-            self.end(&shell);
-            shell.goes_within(3);
+        if let Some(why) = warning {
+            if stopping {
+                self.trouble(why.to_owned());
+            } else {
+                self.say(format!("  TROUBLE: {why}"));
+            }
+        }
+        if result.hung {
+            self.say("  the bar was still there after 10 s");
+        }
+        if result.gone {
+            self.say("  the bar and menu are gone, helpers gone");
         }
     }
-
     /// Save, and go on without it if that fails.
     fn keep(&self) {
         if let Err(error) = self.save() {
@@ -893,10 +1072,18 @@ impl Session {
         }
     }
 
-    /// Our programs that are there although nothing runs. A keeper that has finished and
-    /// still shows its message is nothing to clear up.
     pub fn remains(&self) -> Vec<Process> {
-        [self.ours(), self.stuck()].concat()
+        [
+            self.recorded(&self.record.hypr, STAND_IN),
+            self.recorded(&self.record.shell, SHELL),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    }
+
+    pub(crate) fn colour_state(&self) -> PathBuf {
+        self.place.home().join(r".local\state")
     }
 
     /// Whether anything of a session is there, written down or not.
@@ -904,6 +1091,7 @@ impl Session {
         !self.record.is_over()
             || self.record.taskbar.is_some()
             || banners::file(&self.place).exists()
+            || winmakase_colours::pending(&self.colour_state())
             || !self.remains().is_empty()
     }
 }
@@ -991,14 +1179,44 @@ mod tests {
 
     #[test]
     fn only_a_bar_that_somebody_chose_may_have_no_room() {
-        assert!(names_own_bar(
-            r#"{"bar": {"id": "alice.island", "position": "top"}}"#
-        ));
+        assert!(omarchy_edge(r#"{"bar": {"id": "alice.island", "position": "top"}}"#).is_none());
         // Omarchy's by its name or by none, as its own settings have it, and a file cut short.
         for bar in [r#"{"id": "omarchy.bar"}"#, r#"{"id": ""}"#, "{}"] {
-            assert!(!names_own_bar(&format!(r#"{{"bar": {bar}}}"#)), "{bar}");
+            assert_eq!(
+                omarchy_edge(&format!(r#"{{"bar": {bar}}}"#)),
+                Some(1),
+                "{bar}"
+            );
         }
-        assert!(!names_own_bar(r#"{"bar": {"id": "alice.isl"#));
+        assert_eq!(omarchy_edge(r#"{"bar": {"id": "alice.isl"#), Some(1));
+        assert_eq!(omarchy_edge(r#"{"bar":{"position":"bottom"}}"#), Some(3));
+    }
+
+    #[test]
+    fn a_measured_bar_goes_by_size_and_scale_on_the_edge_it_was_on() {
+        let a = Screen {
+            name: "a".into(),
+            width: 1920,
+            height: 1080,
+            dpi: 96,
+            edges: [0, 32, 0, 0],
+            ..Screen::default()
+        };
+        let mut b = Screen {
+            name: "b".into(),
+            dpi: 144,
+            x: 1920,
+            ..a.clone()
+        };
+        assert_eq!(thickness(&b, 1, &[], 24), 36);
+        assert_eq!(thickness(&b, 1, std::slice::from_ref(&a), 24), 48);
+        assert_eq!(thickness(&b, 3, std::slice::from_ref(&a), 24), 36);
+        b.edges[1] = 54;
+        let moved = Screen {
+            x: -1920,
+            ..b.clone()
+        };
+        assert_eq!(thickness(&moved, 1, &[b, a], 24), 54);
     }
 
     #[test]
@@ -1026,7 +1244,7 @@ mod tests {
         const STAGE: &str = "WINMAKASE_TEST_ABOVE";
         let this = std::env::current_exe().unwrap();
         let temp = std::env::temp_dir();
-        let next = |stage: String| {
+        let next = |program: &Path, stage: String| {
             let mut all: process::Environment = std::env::vars()
                 .filter(|(name, _)| !name.starts_with('='))
                 .collect();
@@ -1035,28 +1253,64 @@ mod tests {
                 "--exact",
                 "session::tests::what_a_session_started_is_told_from_what_somebody_started",
             ];
-            process::start("test", &this, &only, &temp, &all).unwrap()
+            process::start("test", program, &only, &temp, &all).unwrap()
+        };
+        let found = |app: &Path, keeper: &Process| {
+            let names = process::script_names(app).unwrap();
+            process::scripts(&names, app, keeper, &[])
+                .unwrap()
+                .into_iter()
+                .map(|(p, _)| p.id)
+                .collect::<Vec<_>>()
         };
         match std::env::var(STAGE) {
             Ok(stage) if stage.is_empty() => {
                 return std::thread::sleep(Duration::from_secs(20));
             }
             Ok(file) => {
-                let last = toml::to_string(&next(String::new())).unwrap();
-                return std::fs::write(file, last).unwrap();
+                // First look while both the helper and its fork are still running.
+                let keeper = Parents::now()
+                    .of(&Process::this("helper").unwrap())
+                    .unwrap();
+                let last = next(&this, String::new());
+                let live = found(Path::new(&file).parent().unwrap(), &keeper);
+                return std::fs::write(file, serde_json::to_vec(&(last, live)).unwrap()).unwrap();
             }
             Err(_) => {}
         }
-        let app = this.parent().unwrap();
-        let file = temp.join(format!("winmakase-above-{}", std::process::id()));
-        assert!(next(file.display().to_string()).goes_within(20));
-        let last: Process = toml::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
-        std::fs::remove_file(&file).unwrap();
-        assert!(last.alive() && !is_somebodys(&last, &Parents::now(), app));
-        last.end();
-        // One whose own parents run, up to whoever runs the tests.
-        let one = next(String::new());
-        assert!(is_somebodys(&one, &Parents::now(), app));
-        one.end();
+        // Setup copies Git's programs after packing. Only its own list names them.
+        let app = temp.join(format!("winmakase-above-{}", std::process::id()));
+        std::fs::create_dir(&app).unwrap();
+        std::fs::create_dir(app.join("cmds")).unwrap();
+        std::fs::write(app.join(r"cmds\names.txt"), "").unwrap();
+        std::fs::create_dir_all(app.join(r"git\usr\bin")).unwrap();
+        let helper = app.join(r"git\usr\bin\helper.exe");
+        std::fs::copy(&this, &helper).unwrap();
+        std::fs::write(
+            app.join(r"git\copied.txt"),
+            "2.56.1\nusr\\bin\\helper.exe\n",
+        )
+        .unwrap();
+
+        // For the second look use a separate keeper. This test is now the user's terminal.
+        let keeper = next(&this, String::new());
+        let file = app.join("child");
+        let parent = next(&helper, file.display().to_string());
+        assert!(parent.goes_within(20));
+        let (last, live): (Process, Vec<u32>) =
+            serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
+        let one = next(&helper, String::new());
+        let parents = Parents::now();
+        assert!(last.alive() && !is_somebodys(&last, &parents, &app));
+        assert!(one.alive() && is_somebodys(&one, &parents, &app));
+        let orphaned = found(&app, &keeper);
+        for child in [&last, &one, &keeper] {
+            child.end();
+            assert!(child.goes_within(5));
+        }
+        std::fs::remove_dir_all(app).unwrap();
+        let mut both = vec![parent.id, last.id];
+        both.sort_unstable();
+        assert_eq!((live, orphaned), (both, vec![last.id]));
     }
 }

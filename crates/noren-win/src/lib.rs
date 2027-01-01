@@ -12,6 +12,7 @@
 
 mod app_id;
 mod berth;
+mod cold;
 mod desk;
 mod edge;
 mod edid;
@@ -21,14 +22,17 @@ mod hooks;
 mod monitors;
 mod mouse;
 mod ours;
+pub mod permission;
 mod programs;
 mod sys;
 mod thread;
 mod window;
 
 use std::path::Path;
+use std::sync::OnceLock;
 
 pub use berth::forget;
+pub use cold::Cold;
 pub use desk::{Counts, SPARE_MARK, WinDesk};
 pub use edge::give_back;
 pub use glass::{all_solid, fade, no_more};
@@ -36,7 +40,14 @@ pub use monitors::monitors;
 pub use ours::Look;
 pub use programs::{Job, Whose, outranks_us};
 pub use sys::{Hwnd, micros, millis, put_pointer};
-pub use thread::{Handle, Line, Options, Outcome, Shown};
+pub use thread::{FirstRoom, Handle, HomeRoom, Line, Options, Outcome, Shown};
+
+static WALLPAPER_WARNING: OnceLock<fn(&str)> = OnceLock::new();
+
+/// Send failures from wallpaper workers to the session log.
+pub fn on_wallpaper_warning(warn: fn(&str)) {
+    let _ = WALLPAPER_WARNING.set(warn);
+}
 
 /// The home of Windows Sandbox's only account. The rig's second machine has a folder of the
 /// same name.

@@ -48,11 +48,12 @@ pub trait Keeper {
     /// is dropped. None when no chord is, and then it is a program that asks: what it wants
     /// in front is as much on its way, but it is not to end what a chord waits for.
     fn hold(&self) -> Option<Held>;
-    /// Has the mind know who is in front. True when no look had shown it yet.
-    fn notice(&self) -> bool;
-    /// The same, and when that was news the desk has looked by the time this comes back. False
-    /// when it took too long.
+    /// Tell the mind who is in front and return that window followed by its owners.
+    fn notice(&self) -> Vec<u64>;
+    /// Wait for a look when that was not enough.
     fn look(&self) -> bool;
+    /// Only a desk drawing wallpaper needs to hear that a fade finished.
+    fn patches(&self, _on: bool) {}
     /// Makes a window so solid, of 255.
     fn fade(&self, window: u64, alpha: u8);
     /// Whether the session is locked.
@@ -441,8 +442,20 @@ impl<K: Keeper> Backend for Noren<K> {
         self.mind.board().read()
     }
 
-    fn looked(&self) -> Option<Typing> {
-        self.keeper.look().then(|| self.mind.board().read())
+    fn looked(&self) -> Option<(u64, Typing)> {
+        let mut front = self.keeper.notice();
+        if self.mind.unclear() {
+            if !self.keeper.look() {
+                return None;
+            }
+            front = self.keeper.notice();
+        }
+        let mut typing = self.mind.board().read();
+        // An unlisted popup types for its owner. Nobody can vouch for any other window.
+        if !front.contains(&typing.window) {
+            typing.window = 0;
+        }
+        Some((front.first().copied().unwrap_or(0), typing))
     }
 
     fn holder(&self) -> Holder {
@@ -450,6 +463,7 @@ impl<K: Keeper> Backend for Noren<K> {
     }
 
     fn look(&mut self, look: &Look) -> Result<(), Refused> {
+        self.keeper.patches(look.frame && look.blur);
         self.ask(None, style(look))?;
         if look.apart.is_empty() {
             Ok(())
@@ -552,15 +566,22 @@ fn reason(why: noren_core::Reason) -> Reason {
 
 /// The config's look. Noren leaves out the monitors it disables as if they were not plugged
 /// in. The agents' windows pile up on one workspace that nobody looks at, so there it
-/// leaves them the size they have. Windows' line is one pixel wide, whatever the config says.
+/// leaves them the size they have. The native line uses the first stop even during a drag.
 fn style(look: &Look) -> Ask {
-    let line = |colour| match look.border {
-        true => rgb(colour).map_or(Outline::Own, Outline::Of),
-        false => Outline::Without,
+    let line = |colour: noren_core::Gradient| match look.border_size {
+        0 => Outline::Without,
+        _ => colour.line(),
     };
     Ask::Style(Style {
-        active: line(&look.active_border),
-        inactive: line(&look.inactive_border),
+        active: line(look.active_border),
+        inactive: line(look.inactive_border),
+        caption: look.caption,
+        blur: look.blur,
+        frame: (look.frame && (look.border_size > 0 || look.blur)).then_some(noren_core::Frame {
+            width: look.border_size,
+            active: look.active_border,
+            inactive: look.inactive_border,
+        }),
         square: look.square,
         gaps: gaps(&look.gaps),
         lone: look.lone.and_then(shape),
@@ -571,13 +592,6 @@ fn style(look: &Look) -> Ask {
         disabled: look.disabled.clone(),
         floating: look.apart.clone(),
     })
-}
-
-/// From #rrggbb.
-fn rgb(colour: &str) -> Option<[u8; 3]> {
-    let hex = colour.strip_prefix('#').filter(|hex| hex.len() == 6)?;
-    let [_, rgb @ ..] = u32::from_str_radix(hex, 16).ok()?.to_be_bytes();
-    Some(rgb)
 }
 
 /// None where Hyprland takes no notice of it either, and for a width of nothing, by which it
@@ -662,8 +676,26 @@ fn translate(action: &Action, core: &Core) -> Result<Ask, Refused> {
             window: placed(*window)?,
             on: *on,
         },
-        Action::PickUp { at } => Ask::PickUp { at: *at },
-        Action::PutDown { at } => Ask::PutDown { at: *at },
+        Action::PickUp {
+            at,
+            button,
+            resize: true,
+        } => Ask::StartResize {
+            at: *at,
+            button: *button,
+        },
+        Action::PickUp {
+            at,
+            button,
+            resize: false,
+        } => Ask::PickUp {
+            at: *at,
+            button: *button,
+        },
+        Action::PutDown { at, button } => Ask::PutDown {
+            at: *at,
+            button: *button,
+        },
         Action::Leave(window) => Ask::Leave(*window),
         Action::Pin { window, on } => Ask::Pin {
             window: placed(*window)?,

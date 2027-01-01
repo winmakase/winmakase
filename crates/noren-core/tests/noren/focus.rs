@@ -1237,6 +1237,79 @@ fn a_key_of_ours_that_came_and_moved_nobody_is_followed_by_another_soon_and_then
 }
 
 #[test]
+fn a_late_key_leaves_a_newer_click_alone_before_noren_sees_it() {
+    let (mut rig, [one, two, three, ..]) = Rig::desk();
+    rig.desk_mut().activate(three);
+    rig.settle();
+    (rig.desk_mut().refuses, rig.desk_mut().key_slow) = (true, true);
+    rig.say(Ask::FocusWindow(one)).unwrap();
+    rig.step();
+    assert!(rig.fake().calls.contains(&Call::Insist(Focus::Win(one))));
+    rig.desk_mut().activate(two);
+    rig.noren.key(rig.now);
+    assert_eq!(rig.fake().foreground(), Foreground::Known(Focus::Win(two)));
+    rig.settle();
+    assert_eq!(rig.focused(), Some(two));
+}
+
+/// The window in front was minimised by its own program, and nobody was in front. Windows put its
+/// taskbar there while our key was on its way, which is no wish of the user's. On 31 December
+/// 2026 the call was left out then, and the window came back without the keyboard.
+#[test]
+fn a_late_key_still_counts_when_windows_has_put_the_taskbar_in_front() {
+    let (mut rig, [one, ..]) = Rig::desk();
+    (rig.desk_mut().refuses, rig.desk_mut().key_slow) = (true, true);
+    rig.desk_mut().nobody();
+    rig.say(Ask::FocusWindow(one)).unwrap();
+    rig.step();
+    assert!(rig.fake().calls.contains(&Call::Insist(Focus::Win(one))));
+    rig.desk_mut().look_away();
+    rig.noren.key(rig.now);
+    // That key is Windows' leave for the next call.
+    rig.desk_mut().refuses = false;
+    rig.settle();
+    assert_eq!(rig.fake().foreground(), Foreground::Known(Focus::Win(one)));
+    assert_eq!(rig.focused(), Some(one));
+}
+
+/// With no key free for us the second call follows the first in the same turn, and nobody comes
+/// back to it. So it is made whoever has come in front since the look.
+#[test]
+fn without_a_key_of_ours_the_second_call_is_made_at_once() {
+    let (mut rig, [one, ..]) = Rig::desk();
+    rig.desk_mut().refuses = true;
+    rig.desk_mut().blink();
+    rig.say(Ask::FocusWindow(one)).unwrap();
+    rig.step();
+    assert_eq!(rig.fake().foreground(), Foreground::Known(Focus::Win(one)));
+    rig.settle();
+    assert_eq!(rig.focused(), Some(one));
+}
+
+#[test]
+fn a_front_that_never_rests_gives_a_request_no_more_time() {
+    let (mut rig, [one, ..]) = Rig::desk();
+    (rig.desk_mut().refuses, rig.desk_mut().key_slow) = (true, true);
+    let waits = ask_and_hold(&rig, Ask::FocusWindow(one));
+    rig.step();
+    for turn in 0..FOCUS_WINDOW / 10 {
+        assert_eq!(waits(), Told::Nothing);
+        match turn % 2 {
+            0 => rig.desk_mut().look_away(),
+            _ => rig.desk_mut().nobody(),
+        }
+        rig.noren.key(rig.now);
+        rig.pass(10);
+    }
+    assert_eq!(waits(), Told::NeverCame);
+    rig.forget_calls();
+    rig.desk_mut().look_away();
+    rig.noren.key(rig.now);
+    rig.pass(10);
+    assert_eq!(rig.fake().calls, []);
+}
+
+#[test]
 fn a_key_of_ours_counts_however_late_but_not_when_the_request_is_over() {
     let (mut rig, [one, two, ..]) = Rig::desk();
     (rig.desk_mut().refuses, rig.desk_mut().key_slow) = (true, true);

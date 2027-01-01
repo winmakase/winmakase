@@ -217,6 +217,10 @@ fn run(words: &[&str]) -> Result<bool, String> {
         }
         ["git"] => git::again().map(|()| true),
         ["git", "find"] => git::find().map(|()| true),
+        ["wait-for-colours", app] => {
+            setup::wait_for_colours(std::path::Path::new(app));
+            Ok(true)
+        }
         ["remove"] => setup::remove(false),
         ["remove", "--everything"] => setup::remove(true),
         ["version" | "--version"] => {

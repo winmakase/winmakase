@@ -3,6 +3,7 @@
 # first focus that Windows refused. Both are the stand-in's and Noren's own, for keys no keyboard has. Our hook kept their release to itself, and Windows has a key as down
 # until its release has got past every hook.
 . C:\t\tiler\behind.ps1
+. C:\t\tiler\read-copy.ps1
 . C:\t\hypr-tools\trial.ps1
 . C:\t\hypr\tools.ps1; . $asNoren
 $log = 'C:\t\run\hypr\rig\hyprland.log'
@@ -66,9 +67,8 @@ $x = $target.X + 120; $y = $target.Y + 100
 [Desk]::SetCursorPos($x, $y) | Out-Null
 [Desk]::mouse_event(1, 3, 3, 0, [UIntPtr]::Zero)
 $over = Until 3 { $at = [Windows.Forms.Cursor]::Position; [Desk]::At($at.X, $at.Y).Handle -eq $target.Handle }
-$from = Foreground; Press 'Ctrl+C'
-$copied = Until 3 { (Get-Clipboard -Raw -ErrorAction SilentlyContinue) -ceq 'qwx' }
-Check 'by default Ctrl+C copies the selection while the pointer is over the other window' ($over -ge 0 -and $from -eq 'one' -and $copied -ge 0 -and (Active) -eq 'one') "front $from, over after $over ms, copied after $copied ms"
+$from = Foreground; $copy = Read-AfterCopy 3
+Check 'by default Ctrl+C copies the selection while the pointer is over the other window' ($over -ge 0 -and $from -eq 'one' -and $copy.ms -ge 0 -and $copy.text -ceq 'qwx' -and (Active) -eq 'one') "front $from, over after $over ms, copied after $($copy.ms) ms"
 Click-On 'two'; Press 'Ctrl+A'; Press 'Ctrl+V'
 $pasted = Until 3 { [Hyp]::Text($target.Handle) -ceq 'qwx' }
 Check 'clicking the other window gives it the keyboard and Ctrl+V pastes there' ((Foreground) -eq 'two' -and (Active) -eq 'two' -and $pasted -ge 0) "front $(Foreground), pasted after $pasted ms"
@@ -134,12 +134,9 @@ Shot 'sent-to-2'
 
 # The wheel goes through the workspaces while Super is down, and is the window's own at any other time. 1 and 2 are all there are, so either way round leads to the other one.
 # Like Hyprland we take one turn in 0.3 s for the key, and what comes sooner goes to the window under the mouse.
-Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -OutputAssembly C:\t\scrolls.exe -OutputType WindowsApplication -TypeDefinition 'using System.Windows.Forms; class S : Form { protected override void WndProc(ref Message m) { if (m.Msg == 0x20A) System.IO.File.AppendAllText(@"C:\t\wheel.txt", ((short)((long)m.WParam >> 16)) + " "); if (m.Msg == 0x201 || m.Msg == 0x202) System.IO.File.AppendAllText(@"C:\t\button.txt", m.Msg == 0x201 ? "down " : "up "); base.WndProc(ref m); } [System.STAThread] static void Main() { Application.Run(new S { Text = "scrolls", Width = 700, Height = 500 }); } }'
-# The file is there, and empty, a moment before its first word is (noren-hypr-1226-050828).
-function Heard { $said = "$(Get-Content C:\t\wheel.txt -Raw -ErrorAction SilentlyContinue)".Trim(); if ($said) { $said } else { 'nothing' } }
-function Turn([int]$By) { [Desk]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes($By), 0), [UIntPtr]::Zero) }
+. C:\t\tiler\wheel.ps1
 function Super-Is([bool]$Down) { [Hyp]::Key((Code 'Super'), $Down); Start-Sleep -Milliseconds 100 }
-Start-Process C:\t\scrolls.exe; $ms = Until 10 { (Active) -eq 'scrolls' }; Start-Sleep -Milliseconds 300; $p = Place 'scrolls'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2)
+Start-Process C:\t\run\scrolls.exe; $ms = Until 10 { (Active) -eq 'scrolls' }; Start-Sleep -Milliseconds 300; $p = Place 'scrolls'; Hover ($p.X + $p.W / 2) ($p.Y + $p.H / 2)
 Turn -120; Until 2 { (Heard) -eq '-120' } | Out-Null; Check 'set-up: the wheel without Super is the window''s' ($ms -ge 0 -and (Heard) -eq '-120' -and (Workspace) -eq 2) "it heard: $(Heard); on $(Workspace)"
 $n = [Hyp]::Count(); Super-Is $true
 $gone = foreach ($by in -120, 120, -120, 120) { $from = Workspace; Turn $by; $ms = Until 2 { (Workspace) -ne $from }; "$from to $(Workspace) in $ms ms"; Start-Sleep -Milliseconds 400 }
@@ -151,7 +148,7 @@ Check 'with Super up again the wheel is the window''s at once' ((Heard) -eq "$wa
 
 # Super and the left button take the window along that lies there. Its program hears neither the press nor the release of it, and both of any other click.
 function Button([bool]$Down) { [Desk]::mouse_event($(if ($Down) { 2 } else { 4 }), 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 150 }
-function Clicks { $said = "$(Get-Content C:\t\button.txt -Raw -ErrorAction SilentlyContinue)".Trim(); if ($said) { $said } else { 'nothing' } }
+function Clicks { $said = "$(Get-Content C:\t\run\button.txt -Raw -ErrorAction SilentlyContinue)".Trim(); if ($said) { $said } else { 'nothing' } }
 # Where in it the mouse is, and how big it is.
 function Held([string]$Title) { $at = [Windows.Forms.Cursor]::Position; $its = Place $Title; "$($at.X - $its.X),$($at.Y - $its.Y) of $($its.W)x$($its.H)" }
 function Lies([string]$Title) { $c = Client $Title; "$Title at $($c.at -join ',') $($c.size -join 'x')$(if ($c.floating) { ' floating' })" }
@@ -168,7 +165,31 @@ Check 'Super let go first ends it as well' ($up -match 'floating' -and $ms -ge 0
 Check 'and its program has heard none of it' ((Clicks) -eq 'down up') "it heard: $(Clicks)"
 Button $true; Button $false; Until 2 { (Clicks) -eq 'down up down up' } | Out-Null; Check 'the next click is its own again' ((Clicks) -eq 'down up down up') "it heard: $(Clicks)"
 # The bar's own click, with Super down: the place of the number 1 (Pill). Hover ends 18 px further down than it is told, and that is below the bar.
-Hover 27 1; [Desk]::SetCursorPos(44, 13) | Out-Null; [Desk]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100; $spot = [Windows.Forms.Cursor]::Position; Super-Is $true; Button $true; Button $false; Super-Is $false; $ms = Until 3 { (Workspace) -eq 1 }; Check 'a click on the bar is the bar''s, with Super down too' ($ms -ge 0) "on $(Workspace) after $ms ms, clicked at $($spot.X),$($spot.Y)"
+Hover 27 1; [Desk]::SetCursorPos(44, 13) | Out-Null; [Desk]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 100; $spot = [Windows.Forms.Cursor]::Position
+# Since 80333b86 a bound button outside a game is consumed even where there is
+# no window to move. Prove the binding ran and the same spot works without Super.
+function Bar-Chords([int]$Code) {
+  $count = 0
+  foreach ($f in Get-ChildItem C:\t\home\.local\state\winmakase\logs\hypr-*.log) {
+    $reader = New-Object IO.StreamReader ([IO.File]::Open($f.FullName, 'Open', 'Read', 'ReadWrite, Delete'))
+    try { $count += [regex]::Matches($reader.ReadToEnd(), "chord name=SUPER\+mouse:$Code ").Count } finally { $reader.Dispose() }
+  }
+  $count
+}
+Must 'the bar can switch from 2 to 1' ((Workspace) -eq 2)
+$tiles = "$(Lies 'scrolls'); $(Lies $t)"
+foreach ($code in 272,273) {
+  $beforeBar = Bar-Chords $code
+  Super-Is $true
+  if ($code -eq 272) { Button $true; Button $false }
+  else { foreach ($eventFlag in 8,16) { [Desk]::mouse_event($eventFlag, 0, 0, 0, [UIntPtr]::Zero) } }
+  Super-Is $false
+  $heard = Until 3 { (Bar-Chords $code) -eq $beforeBar + 1 }
+  $changed = Until 1 { (Workspace) -ne 2 }
+  Check "Super plus button $code over the bar is consumed without moving a tile" ($heard -ge 0 -and $changed -lt 0 -and $tiles -eq "$(Lies 'scrolls'); $(Lies $t)") "workspace $(Workspace), chord after $heard ms, clicked at $($spot.X),$($spot.Y)"
+}
+Button $true; Button $false; $ms = Until 3 { (Workspace) -eq 1 }
+Check 'a plain click at the same spot on the bar switches workspaces' ($ms -ge 0) "on $(Workspace) after $ms ms, clicked at $($spot.X),$($spot.Y)"
 Press 'Super+2'; Until 3 { (Workspace) -eq 2 } | Out-Null; Hypr-Do "hl.dsp.focus({ window = 'title:^scrolls$' })"; Until 3 { (Active) -eq 'scrolls' } | Out-Null
 Press 'Super+W'; Until 5 { -not (Client 'scrolls') } | Out-Null; $ms = Until 3 { (Active) -eq $t }; if ($ms -lt 0) { throw "NOT A RESULT: $(Active) is the active one after the wheel, not $t" }
 

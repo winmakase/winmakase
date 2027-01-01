@@ -11,6 +11,21 @@
 //! that bash mounts. `WINMAKASE_MOUNT` names that folder. Without it only the older
 //! form is known, `/c/x` for `C:/x`, which Qt reads wrongly.
 
+/// MSYS stores a link as a small file with a UTF-16 target.
+pub const LINK_MARK: &[u8] = b"!<symlink>\xff\xfe";
+
+pub fn msys_target(bytes: &[u8]) -> Option<String> {
+    let units: Vec<u16> = bytes
+        .strip_prefix(LINK_MARK)?
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| u16::from_le_bytes(*pair))
+        .take_while(|unit| *unit != 0)
+        .collect();
+    Some(String::from_utf16_lossy(&units))
+}
+
 /// The folder the session's bash mounts under its own name, without the drive.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Mount {

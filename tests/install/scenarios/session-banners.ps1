@@ -1,4 +1,5 @@
 # Windows' own notification banners, hidden while Winmakase runs. It is done with Windows' Do Not Disturb, which outlives every program of ours.
+# Wants a new Windows: dismissing Shut Down Windows in an earlier test can silence banners even without Winmakase.
 # Red means: somebody sees each notification twice, or the first one after a start not at all, or somebody whose session has ended, by whatever way, sees none at all any more, or somebody who set Do Not Disturb by hand finds it changed.
 # Must have run: winmakase-session, winmakase-hypr, quickshell
 . C:\kit\rig\session-tools.ps1

@@ -229,7 +229,7 @@ fn write() -> Result<bool, String> {
         if let Some(answer) = answers.borrow().get(&question) {
             return Option::clone(answer);
         }
-        let answer = guard::ours(name, args);
+        let answer = crate::toggles::hypr_choice(name, args).or_else(|| guard::ours(name, args));
         answers.borrow_mut().insert(question, answer.clone());
         answer
     };
@@ -368,6 +368,50 @@ mod tests {
         );
         assert_eq!(rows["ours"], json!({"label": "Ours ✓", "action": "b"}));
         assert_eq!(rows["ours-off"], json!({"label": "Off", "action": "b"}));
+    }
+
+    #[test]
+    fn documented_menu_paths_have_visible_ancestors_and_actions() {
+        // The paths in the user guide, limits and changelog, including Windows'
+        // names for Snapshots and Update > Omarchy. Assume an installed plugin.
+        let paths = [
+            "appearance.windows.transparency.glassy",
+            "trigger.toggle.screensaver-off",
+            "trigger.toggle.idle-lock-on",
+            "trigger.toggle.clipboard-history.on",
+            "trigger.capture.color",
+            "trigger.capture.qr",
+            "trigger.capture.text",
+            "install.style.background",
+            "setup.plugin.enable",
+            "setup.default.terminal.wt",
+            "setup.default.editor.plain",
+            "update.plugins",
+            "update.omarchy",
+            "system.snapshots",
+            "system.lock",
+        ];
+        let mut source = Rows::new();
+        for path in paths {
+            let mut id = path;
+            loop {
+                source.insert(id.into(), json!({"label": id}));
+                let Some((parent, _)) = id.rsplit_once('.') else {
+                    break;
+                };
+                id = parent;
+            }
+            source[path]["action"] = json!(path);
+        }
+        let installed = |_: &str, _: &[String]| Some((0, String::new()));
+        let overlay = build(&source, &rules(), &Rows::new(), &installed);
+        source.extend(overlay);
+        for (id, row) in &source {
+            assert!(row.get("label").is_some(), "hidden menu row: {id}");
+        }
+        for path in paths {
+            assert!(source[path]["action"].is_string(), "no action: {path}");
+        }
     }
 
     #[test]

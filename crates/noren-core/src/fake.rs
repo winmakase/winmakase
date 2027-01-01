@@ -19,7 +19,7 @@ use crate::input::{
     Focus, Foreground, Layer, Millis, MonitorId, Panel, Seen, Sight, Title, Under, WinId, Wish,
     Wished,
 };
-use crate::surfaces::{Wallpaper, plan_surfaces};
+use crate::surfaces::{Wallpaper, plan_layers};
 use crate::wanted::{Slot, Stage, Surface};
 use std::collections::BTreeMap;
 
@@ -193,6 +193,12 @@ pub struct FakeDesk {
     /// How Windows draws the edge of each window: the line, and whether it is square. There
     /// from the start for one that somebody else has been at.
     pub edges: BTreeMap<WinId, (Outline, bool)>,
+    pub rings: BTreeMap<WinId, crate::Ring>,
+    pub faded: std::collections::BTreeSet<WinId>,
+    pub no_compositor: bool,
+    pub captions: BTreeMap<WinId, crate::Caption>,
+    pub high_contrast: bool,
+    pub refuse_caption: Option<WinId>,
     /// How often it was told.
     pub trims: usize,
     /// The same for the word that was left on them.
@@ -1008,6 +1014,16 @@ impl FakeDesk {
 }
 
 impl Desk for FakeDesk {
+    fn draws_frames(&self) -> bool {
+        !self.no_compositor
+    }
+    fn faded(&mut self, win: WinId) -> bool {
+        self.faded.contains(&win)
+    }
+    fn rings(&mut self, rings: &[crate::Ring], _blur: bool) {
+        self.rings = rings.iter().map(|r| (r.win, *r)).collect();
+    }
+
     fn class_of(_: u64) -> String {
         "Menu".into()
     }
@@ -1107,6 +1123,10 @@ impl Desk for FakeDesk {
         (!self.key_lost && !self.key_slow).then(|| self.again(on))
     }
 
+    fn front_changed(&self) -> bool {
+        self.foreground() != self.told.foreground
+    }
+
     fn again(&mut self, on: Focus) -> Insisted {
         let refused = self.no_focus || self.shut;
         if !refused && !self.no_key {
@@ -1167,6 +1187,10 @@ impl Desk for FakeDesk {
         }
     }
 
+    fn high_contrast(&self) -> bool {
+        self.high_contrast
+    }
+
     fn trim(&mut self, win: WinId, trim: Trim) -> Result<(), i32> {
         self.trims += 1;
         let Some(app) = self.apps.get(&win) else {
@@ -1180,6 +1204,13 @@ impl Desk for FakeDesk {
         match trim {
             Trim::Outline(new) => *outline = new,
             Trim::Square(new) => *square = new,
+            Trim::Caption(_) if self.refuse_caption == Some(win) => return Err(-1),
+            Trim::Caption(Some(colours)) => {
+                self.captions.insert(win, colours);
+            }
+            Trim::Caption(None) => {
+                self.captions.remove(&win);
+            }
         }
         Ok(())
     }
@@ -1224,7 +1255,7 @@ impl Desk for FakeDesk {
             // Each is put in its place again.
             have.clear();
         }
-        for (surface, after) in plan_surfaces(&have, &ours) {
+        for (surface, after) in plan_layers(&have, &ours, stages.iter().any(|s| s.frames)) {
             self.stack.retain(|item| *item != Slot::Ours(surface));
             // The first of all goes right over the wallpaper, where it covers nothing else.
             let after = after.and_then(|after| self.height_of(after));
@@ -1243,6 +1274,14 @@ impl Desk for FakeDesk {
         if gone(self.holder()) {
             self.nobody();
         }
+    }
+
+    fn divide(&mut self, after: WinId, row: &[Surface]) {
+        self.stack
+            .retain(|slot| !matches!(slot, Slot::Ours(s) if row.contains(s)));
+        let at = self.height(after) + 1;
+        self.stack
+            .splice(at..at, row.iter().copied().map(Slot::Ours));
     }
 
     fn announce(&mut self) {

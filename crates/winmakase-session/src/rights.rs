@@ -61,7 +61,7 @@ fn error(code: u32) -> io::Error {
 }
 
 /// Something Windows gave us, to be given back.
-struct Lent(*mut std::ffi::c_void);
+pub(crate) struct Lent(pub(crate) *mut std::ffi::c_void);
 
 impl Drop for Lent {
     fn drop(&mut self) {
@@ -116,7 +116,7 @@ fn ours() -> io::Result<Lent> {
 }
 
 /// A security descriptor, as Windows writes one down.
-fn from_words(words: &str) -> io::Result<Lent> {
+pub(crate) fn from_words(words: &str) -> io::Result<Lent> {
     let mut rights: PSECURITY_DESCRIPTOR = null_mut();
     // SAFETY: the text ends in a zero.
     let made = unsafe {

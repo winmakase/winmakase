@@ -114,6 +114,53 @@ mod tests {
     }
 
     #[test]
+    fn sign_in_checks_the_program_folder_itself_and_all_the_data() {
+        use crate::check::{self, Finding, Scope};
+
+        let all = std::env::temp_dir().join(format!("winmakase-sign-in-{}", std::process::id()));
+        let (app, data) = (all.join("app"), all.join("data"));
+        rights::make_private(&all, &mut |_, _, _| panic!("unexpected owner")).unwrap();
+        fs::create_dir(&app).unwrap();
+        fs::create_dir(&data).unwrap();
+        let place = Place::new(&app, &data).unwrap();
+        let refused = |scope| {
+            check::rights(&place, scope)
+                .into_iter()
+                .any(|finding| matches!(finding, Finding::No(_)))
+        };
+        let grant = |path: &Path| {
+            run(
+                "icacls",
+                &[path.to_str().unwrap(), "/grant", "*S-1-5-32-545:M"],
+            )
+        };
+        assert!(!refused(Scope::Full));
+        let child = app.join("child");
+        fs::write(&child, "").unwrap();
+        grant(&child);
+        assert!(refused(Scope::Full));
+        let child_refused = refused(Scope::SignIn);
+        fs::remove_file(&child).unwrap();
+
+        let link = app.join("link");
+        mark(&link, "..");
+        assert!(refused(Scope::Full));
+        let link_refused = refused(Scope::SignIn);
+        remove(&link).unwrap();
+
+        let setting = data.join("setting");
+        fs::write(&setting, "").unwrap();
+        grant(&setting);
+        assert!(refused(Scope::SignIn));
+        fs::remove_file(&setting).unwrap();
+        assert!(!refused(Scope::SignIn));
+        grant(&app);
+        assert!(refused(Scope::SignIn));
+        fs::remove_dir_all(&all).unwrap();
+        assert_eq!((child_refused, link_refused), (false, false));
+    }
+
+    #[test]
     fn a_link_that_leads_out_of_our_folders_is_found_with_who_may_change_what_is_there() {
         let temp = fs::canonicalize(std::env::temp_dir()).unwrap();
         let temp = PathBuf::from(temp.to_string_lossy().trim_start_matches(r"\\?\"));

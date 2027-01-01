@@ -27,6 +27,7 @@
 //!     left as Windows has it. The count ends when everything is where it belongs, and so
 //!     each thing that comes from outside has one of its own.
 
+use crate::MonitorId;
 use crate::desk::{Desk, Place};
 use crate::geom::Rect;
 use crate::input::{Finding, Focus, Foreground, Layer, Millis, Property, Seen, Sight, WinId};
@@ -92,8 +93,10 @@ impl Step {
 
 /// What was asked of a window in one respect, and how it went.
 #[derive(Debug)]
-struct Try<T> {
+struct Try<T, At> {
     want: Option<T>,
+    /// What was seen when the first call went out.
+    from: At,
     at: Millis,
     /// When it was last asked for this. The above also moves while it does not answer.
     sent: Millis,
@@ -129,10 +132,11 @@ struct Open {
     came: Option<Millis>,
 }
 
-impl<T> Default for Try<T> {
+impl<T, At: Default> Default for Try<T, At> {
     fn default() -> Self {
         Self {
             want: None,
+            from: At::default(),
             at: 0,
             sent: 0,
             since: 0,
@@ -153,6 +157,10 @@ impl<T> Default for Try<T> {
 /// What can be told of a window that is not as wanted.
 struct Signs {
     answering: bool,
+    /// A maximised tile needs a new call even when it had its two chances.
+    maximised: bool,
+    /// A window can refuse a size or a position, but has no say in the stacking order.
+    can_refuse: bool,
     /// Something it has to be over is not in its own place yet.
     blocked: bool,
     /// One of those is being moved now, which puts it over this one.
@@ -185,8 +193,20 @@ enum Verdict {
     GivenUp,
 }
 
-impl<T: PartialEq> Try<T> {
-    fn judge(&mut self, now: Millis, want: T, right: bool, signs: &Signs) -> Verdict {
+impl<T: PartialEq, At: Default + PartialEq> Try<T, At> {
+    fn judge(&mut self, now: Millis, want: T, is: At, right: bool, signs: &Signs) -> Verdict {
+        // Even a late answer to an older call shows that the program is moving again.
+        if (self.slow || signs.maximised) && is != self.from {
+            (self.slow, self.given_up, self.tries) = (false, false, 0);
+        }
+        let verdict = self.decide(now, want, right, signs);
+        if verdict == Verdict::Send && self.tries == 1 {
+            self.from = is;
+        }
+        verdict
+    }
+
+    fn decide(&mut self, now: Millis, want: T, right: bool, signs: &Signs) -> Verdict {
         if right {
             (self.want, self.right) = (Some(want), true);
             (self.tries, self.given_up, self.slow) = (0, false, false);
@@ -246,7 +266,12 @@ impl<T: PartialEq> Try<T> {
             }
             2 if now >= due => {
                 self.given_up = true;
-                Verdict::Refuses
+                self.slow = !signs.can_refuse;
+                if self.slow {
+                    Verdict::Slow
+                } else {
+                    Verdict::Refuses
+                }
             }
             _ => Verdict::Wait(due),
         }
@@ -398,15 +423,15 @@ impl<T: PartialEq> Try<T> {
     }
 }
 
+type Order = (Zone, Vec<WinId>);
+
 #[derive(Debug, Default)]
 struct Track {
-    place: Try<Rect>,
-    /// Where it was when it was first asked for that, and whether minimised.
-    from: (Rect, bool),
+    place: Try<Rect, (Rect, bool)>,
     /// The size it took back when it was in its place.
     back: Option<(i32, i32)>,
     /// What it goes right under, and the windows it has to be over.
-    order: Try<(Surface, Vec<WinId>)>,
+    order: Try<Order, (Option<Level>, bool)>,
     /// It had the keyboard the last time it was looked at.
     foreground: bool,
     round: u64,
@@ -420,6 +445,9 @@ struct Heights<'a> {
     /// The last of our anchors.
     anchor: usize,
     dimmers: BTreeMap<crate::MonitorId, usize>,
+    special_rings: Option<(usize, usize)>,
+    floating_rings: Option<(usize, usize)>,
+    tile_rings: Option<(usize, usize)>,
     /// First and last of each.
     backdrops: Option<(usize, usize)>,
     sheets: Option<(usize, usize)>,
@@ -443,6 +471,9 @@ impl<'a> Heights<'a> {
             frozen: BTreeSet::new(),
             anchor: 0,
             dimmers: BTreeMap::new(),
+            special_rings: None,
+            floating_rings: None,
+            tile_rings: None,
             backdrops: None,
             sheets: None,
             wallpaper: None,
@@ -465,6 +496,13 @@ impl<'a> Heights<'a> {
                 }
                 Layer::Ours(surface) if left(surface.monitor()) => {}
                 Layer::Ours(Surface::Anchor(_)) => all.anchor = at,
+                Layer::Ours(Surface::SpecialRings(_)) => {
+                    all.special_rings = span(all.special_rings, at)
+                }
+                Layer::Ours(Surface::FloatingRings(_)) => {
+                    all.floating_rings = span(all.floating_rings, at)
+                }
+                Layer::Ours(Surface::TileRings(_)) => all.tile_rings = span(all.tile_rings, at),
                 Layer::Ours(Surface::Dimmer(monitor)) => {
                     all.dimmers.insert(*monitor, at);
                 }
@@ -480,6 +518,46 @@ impl<'a> Heights<'a> {
 }
 
 impl Heights<'_> {
+    /// Until admission we know the surface order but not which windows float.
+    /// When those already sit above the tiles, finish placing our own rows
+    /// between the two groups instead of sending each tile under the divider.
+    fn divide(&self, zones: &[(Zone, Vec<WinId>)], desk: &mut dyn Desk) -> bool {
+        let Some((_, last)) = self.floating_rings else {
+            return false;
+        };
+        let height = |win: &WinId| self.windows.get(win).map(|&(at, _)| (at, *win));
+        let mut floats = None;
+        let mut tiles = None;
+        // Core::order emits each surface kind as one row across all monitors.
+        // Only the last surface in a row can have windows after it, so there
+        // is at most one Regular group and one Tiles group on the whole desk.
+        for (zone, windows) in zones {
+            match zone {
+                Zone::Regular(_) => floats = windows.iter().filter_map(height).max(),
+                Zone::Tiles(_) => tiles = windows.iter().filter_map(height).min(),
+                Zone::Special(_) => return false,
+                _ => {}
+            }
+        }
+        let (Some((bottom, win)), Some((top, _))) = (floats, tiles) else {
+            return false;
+        };
+        if bottom >= top || last < top {
+            return false;
+        }
+        // Keep all fixed rows in their original order. The tile strokes,
+        // backdrop and sheet stay below the tiles.
+        let end = self.ours.iter().position(|s| {
+            matches!(
+                s,
+                Surface::TileRings(_) | Surface::Backdrop(_) | Surface::Sheet(_)
+            )
+        });
+        let Some(end) = end else { return false };
+        desk.divide(win, &self.ours[..end]);
+        true
+    }
+
     /// Some of ours lie under the shell's wallpaper, and so does all that is hidden.
     fn sunk(&self) -> bool {
         let sheets = self.sheets.zip(self.wallpaper);
@@ -491,17 +569,54 @@ impl Heights<'_> {
     }
 
     /// The lowest of its kind that is there.
-    fn lowest(&self, kind: Surface) -> Option<Surface> {
+    fn lowest(&self, kind: Zone) -> Option<Zone> {
         let mut ours = self.ours.iter();
-        ours.rfind(|other| same_kind(other, &kind)).copied()
+        ours.rfind(|other| same_kind(other, &kind.surface()))
+            .copied()
+            .and_then(Zone::under)
     }
 
     /// What a visible window goes right under.
-    fn surface(&self, after: Surface) -> Option<usize> {
+    fn surface(&self, after: Zone) -> Option<usize> {
         match after {
-            Surface::Dimmer(_) => self.dimmers.values().copied().max(),
-            Surface::Anchor(_) => Some(self.anchor),
+            Zone::Regular(_) => self.dimmers.values().copied().max(),
+            Zone::Special(_) => Some(self.anchor),
+            Zone::Tiles(_) => self.floating_rings.map(|s| s.1),
             _ => None,
+        }
+    }
+}
+
+/// Only five surfaces can start a group of windows. The other two sit
+/// immediately above another fixed surface and can never be placement targets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Zone {
+    Special(MonitorId),
+    Regular(MonitorId),
+    Tiles(MonitorId),
+    Painting(MonitorId),
+    Resting(MonitorId),
+}
+
+impl Zone {
+    fn under(surface: Surface) -> Option<Self> {
+        Some(match surface {
+            Surface::Anchor(m) => Self::Special(m),
+            Surface::Dimmer(m) => Self::Regular(m),
+            Surface::FloatingRings(m) => Self::Tiles(m),
+            Surface::Backdrop(m) => Self::Painting(m),
+            Surface::Sheet(m) => Self::Resting(m),
+            Surface::SpecialRings(_) | Surface::TileRings(_) => return None,
+        })
+    }
+
+    fn surface(self) -> Surface {
+        match self {
+            Self::Special(m) => Surface::Anchor(m),
+            Self::Regular(m) => Surface::Dimmer(m),
+            Self::Tiles(m) => Surface::FloatingRings(m),
+            Self::Painting(m) => Surface::Backdrop(m),
+            Self::Resting(m) => Surface::Sheet(m),
         }
     }
 }
@@ -509,10 +624,12 @@ impl Heights<'_> {
 /// Where a window is and where it belongs.
 struct Spot {
     at: usize,
-    after: Surface,
+    after: Zone,
     rect: Rect,
     /// It is over a window that belongs over it.
     buries: bool,
+    /// An occupied band above this one may have strokes right underneath it.
+    below_rings: bool,
     foreground: bool,
 }
 
@@ -545,11 +662,11 @@ enum Level {
 }
 
 impl Level {
-    fn of(after: Surface) -> Self {
+    fn of(after: Zone) -> Self {
         match after {
-            Surface::Sheet(_) => Self::UnderSheet,
-            Surface::Backdrop(_) => Self::UnderBackdrop,
-            Surface::Anchor(_) | Surface::Dimmer(_) => Self::Shown,
+            Zone::Resting(_) => Self::UnderSheet,
+            Zone::Painting(_) => Self::UnderBackdrop,
+            _ => Self::Shown,
         }
     }
 }
@@ -562,6 +679,8 @@ pub struct Reconciler {
     /// meanwhile. So this is kept when everything else about a window is forgotten.
     asked: BTreeMap<WinId, Asked>,
     stages: Vec<Stage>,
+    /// Admission of the windows that were already on the desk happens as a batch.
+    adopted: bool,
     /// Windows on their way up from under the sheet, and whether they are there.
     rising: BTreeMap<WinId, bool>,
     /// Hidden windows that showed themselves, and since when.
@@ -616,6 +735,7 @@ impl Reconciler {
                     after,
                     rect: seen.rect,
                     buries: false,
+                    below_rings: false,
                     foreground: sight.foreground == Foreground::Known(Focus::Win(win)),
                 };
                 let stages = &wanted.stages;
@@ -635,7 +755,7 @@ impl Reconciler {
                     moves.push(Place {
                         win,
                         rect: None,
-                        after: Some(after),
+                        after: Some(after.surface()),
                     });
                 }
             }
@@ -723,7 +843,9 @@ impl Reconciler {
         }
         if self.stages != wanted.stages {
             let ground = |stages: &[Stage]| {
-                let ground = stages.iter().map(|s| (s.monitor, s.rect, s.let_out));
+                let ground = stages
+                    .iter()
+                    .map(|s| (s.monitor, s.rect, s.let_out, s.frames));
                 ground.collect::<Vec<_>>()
             };
             let moved = ground(&self.stages) != ground(&wanted.stages);
@@ -776,14 +898,31 @@ impl Reconciler {
         let mut above = BTreeSet::new();
         let mut lifted = BTreeSet::new();
         let zones = zones(&wanted.order);
+        if !self.adopted && !zones.is_empty() {
+            self.adopted = true;
+            if wanted
+                .stages
+                .iter()
+                .all(|s| s.frames && !s.let_out && !s.dim)
+                && heights.divide(&zones, desk)
+            {
+                // Read back the new order. If Windows refused, the ordinary
+                // placement rules apply on that sight, with no second attempt.
+                (step.settled, step.again) = (false, Some(now));
+                return step;
+            }
+        }
         let special = zones
             .iter()
-            .find(|(after, _)| matches!(after, Surface::Anchor(_)));
+            .find(|(after, _)| matches!(after, Zone::Special(_)));
         let special = special.map_or(&[][..], |(_, windows)| windows);
+        let floating = zones
+            .iter()
+            .any(|(after, wins)| matches!(after, Zone::Regular(_)) && !wins.is_empty());
         for (after, windows) in zones.iter().rev() {
             let after = *after;
             // A special window can reach over the windows of another monitor.
-            let over = if matches!(after, Surface::Dimmer(_)) {
+            let over = if matches!(after, Zone::Regular(_)) {
                 special
             } else {
                 &[]
@@ -795,7 +934,7 @@ impl Reconciler {
                     continue;
                 };
                 judged.insert(win);
-                if !matches!(after, Surface::Sheet(_)) {
+                if !matches!(after, Zone::Resting(_)) {
                     above.insert(win);
                 }
                 if seen.minimized && is_hidden(after) {
@@ -823,6 +962,9 @@ impl Reconciler {
                     after,
                     rect,
                     buries,
+                    // A hidden surface must not force a restack at every activation or restart.
+                    below_rings: !special.is_empty()
+                        || (matches!(after, Zone::Tiles(_)) && floating),
                     foreground: sight.foreground == Foreground::Known(Focus::Win(win)),
                 };
                 let stages = &wanted.stages;
@@ -842,7 +984,7 @@ impl Reconciler {
                     moves.push(Place {
                         win,
                         rect: place,
-                        after: sent.then_some(after),
+                        after: sent.then_some(after.surface()),
                     });
                 }
                 // Windows moves a dialog along with its owner.
@@ -900,18 +1042,8 @@ impl Reconciler {
         let places = &mut self.asked.entry(seen.win).or_default().places;
         let there = |old: &Rect| *old == seen.rect;
         let ours = !seen.minimized && sent_there(places, there) && seen.rect != rect;
-        let signs = Signs {
-            answering: seen.answering,
-            blocked: false,
-            overtaken: false,
-            landed: false,
-            blame: !ours,
-            over: false,
-        };
         let track = self.tracks.entry(seen.win).or_default();
-        let Track {
-            place, from, back, ..
-        } = track;
+        let Track { place, back, .. } = track;
         let (asked, got) = (rect.size(), seen.rect.size());
         let limit = Finding::Limit {
             win: seen.win,
@@ -931,26 +1063,36 @@ impl Reconciler {
         }
         // One that Windows minimised comes back by being placed, and a tile that it calls maximised is
         // that no more. Its program may have done it when our place was on its way.
-        let stuck = seen.maximized && wanted.tiles.contains(&seen.win);
+        let tile = wanted.tiles.get(&seen.win);
+        let stuck = seen.maximized && tile.is_some();
         let right = seen.rect == rect && !seen.minimized && !stuck;
         let is = (seen.rect, seen.minimized);
-        if place.slow && is != *from {
-            // It has come round, if only to what it was asked before.
-            (place.slow, place.given_up, place.tries) = (false, false, 0);
+        // One split can move several windows. Keep the last request until this tile
+        // moves, even if the mouse has gone back to the starting line. On release
+        // judge the final place as usual.
+        if tile.is_some()
+            && tile == wanted.sizing.as_ref()
+            && place.tries != 0
+            && !place.given_up
+            && is == place.from
+            && place.want != Some(seen.rect)
+        {
+            step.settled = false;
+            return None;
         }
-        let mut verdict = place.judge(now, rect, right, &signs);
-        if verdict == Verdict::Send {
-            if place.tries == 1 {
-                *from = is;
-            }
-            if places.last() != Some(&rect) {
-                places.push(rect);
-            }
-        }
-        // In its corner with another size it is as if it kept that size, late or not. Nobody
-        // else's room changes for it, and if it takes the size after all it has it.
-        if verdict == Verdict::Refuses && !stays && (ours || is == *from) {
-            (verdict, place.slow) = (Verdict::Slow, true);
+        let signs = Signs {
+            answering: seen.answering,
+            maximised: stuck,
+            can_refuse: stays || !ours && is != place.from,
+            blocked: false,
+            overtaken: false,
+            landed: false,
+            blame: !ours,
+            over: false,
+        };
+        let verdict = place.judge(now, rect, is, right, &signs);
+        if verdict == Verdict::Send && places.last() != Some(&rect) {
+            places.push(rect);
         }
         // A size of its own is nothing odd.
         if verdict == Verdict::Refuses && got != asked {
@@ -996,26 +1138,39 @@ impl Reconciler {
         let last_dimmer = heights.dimmers.values().copied().max().unwrap_or(0);
         let too_high = |surface: usize| spot.buries && at < surface;
         let hidden = is_hidden(spot.after);
+        let frames = stages.iter().any(|s| s.frames);
         let in_zone = match spot.after {
             // Were it under the shell's wallpaper it would stay out of sight when we end.
-            Surface::Sheet(_) => {
+            Zone::Resting(_) => {
                 let floor = heights.wallpaper.filter(|floor| *floor > sheets.1);
                 at > sheets.1 && floor.is_none_or(|floor| at < floor)
             }
-            Surface::Backdrop(_) => at > backdrops.1 && at < sheets.0,
-            Surface::Dimmer(_) => {
+            Zone::Painting(_) => at > backdrops.1 && at < sheets.0,
+            Zone::Regular(_) => {
                 let mut over = dimmed().filter(|stage| stage.rect.overlaps(&spot.rect));
                 at < backdrops.0
+                    && (!frames
+                        || heights.floating_rings.is_some_and(|s| at < s.0)
+                            && (!spot.below_rings || at > last_dimmer))
                     && !too_high(last_dimmer)
                     && over.all(|stage| height(stage).is_none_or(|dim| at > dim))
             }
-            Surface::Anchor(_) => {
+            Zone::Special(_) => {
                 // Also with nothing dimmed, as a pinned window is over whatever is under that.
                 let on = |stage: &&Stage| stage.dim || stage.rect.overlaps(&spot.rect);
                 let mut over = stages.iter().filter(on);
                 at < backdrops.0
+                    && (!frames || heights.special_rings.is_some_and(|s| at < s.0))
                     && !too_high(heights.anchor)
                     && over.all(|stage| height(stage).is_none_or(|dim| at < dim))
+            }
+            Zone::Tiles(_) => {
+                (!spot.below_rings || heights.floating_rings.is_some_and(|s| at > s.1))
+                    && !too_high(heights.floating_rings.map_or(last_dimmer, |s| s.1))
+                    && dimmed()
+                        .filter(|s| s.rect.overlaps(&spot.rect))
+                        .all(|stage| height(stage).is_none_or(|dim| at > dim))
+                    && heights.tile_rings.is_some_and(|s| at < s.0)
             }
         };
         // Two that do not touch can be in any order.
@@ -1027,13 +1182,21 @@ impl Reconciler {
         let had = std::mem::replace(&mut track.foreground, spot.foreground);
         let levels = &mut self.asked.entry(win).or_default().levels;
         let level = Level::of(spot.after);
-        let ours = sent_there(levels, |old| match old {
-            Level::Shown => at < backdrops.0,
-            Level::UnderBackdrop => at > backdrops.1 && at < sheets.0,
-            Level::UnderSheet => at > sheets.1,
-        });
+        // A change in absolute height may just be another window opening above this one.
+        let here = if at < backdrops.0 {
+            Some(Level::Shown)
+        } else if at > sheets.1 {
+            Some(Level::UnderSheet)
+        } else if at > backdrops.1 && at < sheets.0 {
+            Some(Level::UnderBackdrop)
+        } else {
+            None
+        };
+        let ours = sent_there(levels, |old| Some(*old) == here);
         let signs = Signs {
             answering: seen.answering,
+            maximised: false,
+            can_refuse: false,
             blocked: under.iter().any(|other| other.sent || other.unsettled),
             overtaken: under.iter().any(|other| other.sent),
             landed: in_zone,
@@ -1042,10 +1205,10 @@ impl Reconciler {
             // keeps the keyboard is not activated again and again.
             blame: !in_zone && !ours && (!spot.foreground || hidden && had),
             over: match spot.after {
-                Surface::Sheet(_) => at <= sheets.1,
-                Surface::Backdrop(_) => at <= backdrops.1,
-                Surface::Dimmer(_) => !in_zone && at < backdrops.0,
-                Surface::Anchor(_) => too_high(heights.anchor),
+                Zone::Resting(_) => at <= sheets.1,
+                Zone::Painting(_) => at <= backdrops.1,
+                Zone::Regular(_) | Zone::Tiles(_) => !in_zone && at < backdrops.0,
+                Zone::Special(_) => too_high(heights.anchor),
             },
         };
         let key = (spot.after, under.iter().map(|other| other.win).collect());
@@ -1065,11 +1228,7 @@ impl Reconciler {
                 above_ms: now.saturating_sub(since),
             });
         }
-        let mut verdict = track.judge(now, key, right, &signs);
-        if verdict == Verdict::Refuses {
-            // No window has a say in this, so it has only not come to it.
-            (verdict, track.slow) = (Verdict::Slow, true);
-        }
+        let verdict = track.judge(now, key, (here, in_zone), right, &signs);
         if verdict == Verdict::Send && levels.last() != Some(&level) {
             levels.push(level);
         }
@@ -1131,8 +1290,8 @@ fn sent_there<T>(asked: &mut Vec<T>, there: impl Fn(&T) -> bool) -> bool {
 }
 
 /// What goes right after this surface is not to be seen.
-fn is_hidden(after: Surface) -> bool {
-    matches!(after, Surface::Backdrop(_) | Surface::Sheet(_))
+fn is_hidden(after: Zone) -> bool {
+    matches!(after, Zone::Painting(_) | Zone::Resting(_))
 }
 
 /// Makes the calls of one step, if there are any.
@@ -1200,12 +1359,12 @@ fn note(
 }
 
 /// The windows of the order, top first, by the surface they come after.
-fn zones(order: &[Slot]) -> Vec<(Surface, Vec<WinId>)> {
-    let mut zones: Vec<(Surface, Vec<WinId>)> = Vec::new();
+fn zones(order: &[Slot]) -> Vec<(Zone, Vec<WinId>)> {
+    let mut zones: Vec<(Zone, Vec<WinId>)> = Vec::new();
     let mut after = None;
     for slot in order {
         match slot {
-            Slot::Ours(surface) => after = Some(*surface),
+            Slot::Ours(surface) => after = Zone::under(*surface),
             Slot::Win(win) => {
                 let Some(after) = after else { continue };
                 match zones.last_mut().filter(|(surface, _)| *surface == after) {

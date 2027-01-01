@@ -255,6 +255,8 @@ pub struct Window {
     /// By Windows. Omarchy minimizes by moving to `MINIMIZED`.
     pub minimized: bool,
     pub class: String,
+    /// An additional name for window rules. Never replaces the user's class.
+    pub rule_alias: Option<&'static str>,
     pub title: String,
     pub pid: u32,
     pub modal: bool,
@@ -374,6 +376,16 @@ pub fn class_for(process: &str) -> String {
         _ => name,
     }
     .to_owned()
+}
+
+/// Windows lists a classic console under the program running inside it. Explorer
+/// owns more than folder windows, so its process name alone is not enough.
+pub fn rule_alias(process: &str, native: &str) -> Option<&'static str> {
+    match native {
+        "ConsoleWindowClass" => Some("conhost"),
+        "CabinetWClass" if process.eq_ignore_ascii_case("explorer") => Some("org.gnome.Nautilus"),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

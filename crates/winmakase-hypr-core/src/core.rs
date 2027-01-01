@@ -156,6 +156,8 @@ pub struct Front {
     pub unsure: bool,
     /// Where the mouse was, when it was a button of the mouse.
     pub at: Option<(i32, i32)>,
+    /// Which press the mouse hook is following.
+    pub button: Option<u64>,
 }
 
 pub struct Core {
@@ -177,6 +179,8 @@ pub struct Core {
     switched_off: Vec<(String, bool)>,
     /// That changed after the window manager was told.
     relook: bool,
+    /// The window toggle and Hyprland's blur option, resolved together with the look.
+    glassy: bool,
     /// Monitors have come, and Omarchy brings back what was on them.
     arriving: bool,
     pub asked_by: Asker,
@@ -331,15 +335,14 @@ pub fn sides(value: &Value) -> Option<[i64; 4]> {
     }
 }
 
-/// The first colour of a border setting, as #rrggbb.
-fn colour(value: &Value) -> Option<String> {
-    let first = match value {
-        Value::Object(map) => return map.get("colors").and_then(colour),
-        Value::Array(list) => return list.first().and_then(colour),
-        Value::String(text) => json!(text.split_whitespace().next()?),
-        one => one.clone(),
-    };
-    options::argb(&first).map(|argb| format!("#{:06x}", argb & 0xff_ffff))
+fn colour(value: &Value) -> Option<noren_core::Gradient> {
+    let (stops, degrees) = options::stops(value)?;
+    let from = *stops.first()?;
+    Some(noren_core::Gradient {
+        from,
+        to: stops.get(1).copied().unwrap_or(from),
+        millidegrees: (degrees * 1000.0).round() as i32,
+    })
 }
 
 fn text_of(value: &Value) -> Option<String> {
@@ -388,6 +391,7 @@ impl Core {
             called: HashMap::new(),
             switched_off: Vec::new(),
             relook: false,
+            glassy: false,
             arriving: false,
             asked_by: Asker::default(),
             pressed_in: None,
@@ -908,6 +912,13 @@ impl Core {
             let (origin, scale) = monitor.map_or((Rect::default(), 1.0), |m| (m.rect, m.scale));
             let logical = |pixels: i32| (f64::from(pixels) / scale).round() as i64;
             let rect = window.rect;
+            let class = class_for(&window.process);
+            let rule_alias = before
+                .filter(|w| w.backend_id == window.id && w.pid == window.pid)
+                .map(|w| w.rule_alias)
+                .unwrap_or_else(|| {
+                    crate::model::rule_alias(&class, &self.machine.window_class(window.handle))
+                });
             next.windows.push(Window {
                 address: window.handle,
                 backend_id: window.id.clone(),
@@ -922,7 +933,8 @@ impl Core {
                 floating: window.floats || window.state == WindowState::Floating,
                 fullscreen,
                 minimized,
-                class: class_for(&window.process),
+                class,
+                rule_alias,
                 title: window.title.clone(),
                 pid: window.pid,
                 modal: window.modal,
@@ -1192,7 +1204,7 @@ impl Core {
         let launches: Vec<Launch> = self.expected.iter().map(|e| e.launch).collect();
         let draws = |pid| {
             let mut windows = self.now.windows.iter();
-            windows.any(|w| w.pid == pid && !self.machine.is_console(w.address))
+            windows.any(|w| w.pid == pid && w.rule_alias != Some("conhost"))
         };
         let about = About {
             us: std::process::id(),
@@ -1382,6 +1394,7 @@ impl Core {
         let untold = self.untold.contains_key(&window.address);
         Subject {
             class: window.class.clone(),
+            class_alias: window.rule_alias,
             title: window.title.clone(),
             initial_class,
             initial_title,
@@ -1440,6 +1453,7 @@ impl Core {
         if !std::mem::take(&mut self.refade) {
             return;
         }
+        let blur = self.glassy;
         let mut faded = HashMap::new();
         let mut painting = BTreeSet::new();
         for window in &self.now.windows {
@@ -1453,7 +1467,8 @@ impl Core {
             } else {
                 usize::from(self.now.focused_window != Some(window.address))
             };
-            let alpha = if opaque { 1.0 } else { opacities[at] };
+            let solid = blur && (window.floating || window.pinned || is_special(&window.workspace));
+            let alpha = if opaque || solid { 1.0 } else { opacities[at] };
             faded.insert(
                 window.address,
                 (alpha.clamp(0.0, 1.0) * 255.0).round() as u8,
@@ -1632,6 +1647,16 @@ impl Core {
         self.regap();
         self.sync();
         let before = &self.told.monitors;
+        // After a restart with no monitors, the surviving windows are listed
+        // before the desk admits them together and knows which has the keyboard.
+        // Omarchy restores that window on monitor.added, or focuses the first
+        // monitor if we announce it too soon. Admission sends the next change.
+        if before.is_empty()
+            && !self.now.monitors.is_empty()
+            && self.now.windows.iter().any(|w| w.kept && w.unplaced)
+        {
+            return std::mem::take(&mut self.outbox);
+        }
         let known: Vec<String> = before.iter().map(|m| m.key.clone()).collect();
         let new = |m: &Monitor| !known.is_empty() && !known.contains(&m.key);
         self.arriving = self.now.monitors.iter().any(new);
@@ -2370,9 +2395,10 @@ impl Core {
             ));
             drop(winmakase_profile::odd("slow-look"));
         }
-        let now = looked.unwrap_or_else(|| self.backend.typing());
-        let as_before = now.count == front.typing.count;
-        if now.window == front.window || as_before {
+        if let Some((window, now)) = looked
+            && window == front.window
+            && now.window != 0
+        {
             front.typing = now;
         } else {
             (front.typing.window, front.unsure) = (0, true);
@@ -2529,18 +2555,31 @@ impl Core {
 
     /// The user has pressed a button of the mouse to take a window along, or that is over. Which
     /// window it is Noren finds out where that was.
-    fn drag(&mut self) -> Done {
+    fn drag(&mut self, resize: bool) -> Done {
         let at = self.pressed_in.and_then(|front| front.at);
+        let button = self.pressed_in.and_then(|front| front.button);
         match at {
-            at if self.came_up => self.act(Action::PutDown { at }),
-            Some(at) => self.act(Action::PickUp { at }),
-            None => self.cannot("window.drag", "by a key or a function"),
+            at if self.came_up => self.act(Action::PutDown { at, button }),
+            Some(at) => {
+                // Picking up a window gives it the keyboard. A press over a
+                // panel picks up nothing and must not dismiss the panel.
+                self.leave = None;
+                self.act(Action::PickUp { at, resize, button })
+            }
+            None => self.cannot(
+                if resize {
+                    "window.resize"
+                } else {
+                    "window.drag"
+                },
+                "by a key or a function",
+            ),
         }
     }
 
     fn run_window(&mut self, name: &str, argument: &Value) -> Done {
-        if name == "drag" {
-            return self.drag();
+        if name == "drag" || (name == "resize" && argument.is_null()) {
+            return self.drag(name == "resize");
         }
         let selector = argument.get("window").cloned().unwrap_or_else(|| {
             // close() and the like also take the window itself.
@@ -2552,20 +2591,20 @@ impl Core {
         });
         let nameless = text_of(&selector).is_none_or(|window| window == "activewindow");
         let closes = nameless && matches!(name, "close" | "kill");
-        if closes && let Some(front) = self.pressed_in {
-            let (then, now) = (front.typing.count, self.backend.typing().count);
-            let why = if front.instead {
-                "the window that the key was pressed for never came to the front".into()
-            } else if then != now {
-                format!("somebody else has the keyboard since the key was pressed: {then}, {now}")
-            } else {
-                String::new()
-            };
-            if !why.is_empty() {
-                log::warn(&format!("nothing was closed, as {why}"));
-                drop(winmakase_profile::odd("not-closed"));
-                return Ok(());
-            }
+        if closes
+            && let Some(front) = self.pressed_in
+            && (front.instead
+                || front.unsure
+                || front.window == 0
+                || front.typing.window == 0
+                || self
+                    .backend
+                    .looked()
+                    .is_none_or(|(_, now)| now != front.typing))
+        {
+            log::warn("nothing was closed, as the key could not be matched to the window in front");
+            drop(winmakase_profile::odd("not-closed"));
+            return Ok(());
         }
         // Beside a menu that has the keyboard, what is in front is there by a click or by its own
         // wish, and not for long.
@@ -2665,7 +2704,7 @@ impl Core {
             "resize" => {
                 let (x, y) = (argument["x"].as_f64(), argument["y"].as_f64());
                 let (Some(x), Some(y)) = (x, y) else {
-                    return self.cannot("window.resize", "by mouse");
+                    return self.cannot("window.resize", "missing dimensions");
                 };
                 let scale = self.now.monitor(&window.monitor).map_or(1.0, |m| m.scale);
                 let (w, h) = ((x * scale).round() as i32, (y * scale).round() as i32);
@@ -3115,6 +3154,7 @@ impl Core {
             "general.border_size",
             "general.layout",
             "decoration.rounding",
+            "decoration.blur.enabled",
             "input.follow_mouse",
             "layout.single_window_aspect_ratio",
             "layout.single_window_aspect_ratio_tolerance",
@@ -3149,16 +3189,29 @@ impl Core {
 
     pub fn apply_look(&mut self) {
         self.relook = false;
+        self.refade = true;
         // One of the options goes with the binds.
         self.rebound = true;
-        let border = |name: &str| self.option(name).as_ref().and_then(colour);
         let fallback = Look::default();
+        // The default dock loads glass.lua too. Only the window toggle
+        // asks for glass under tiles. Missing config candidates have no stamp.
+        self.glassy = self
+            .option("decoration.blur.enabled")
+            .is_some_and(|v| v == true)
+            && self.loaded.iter().any(|(path, stamp)| {
+                stamp.is_some() && path.ends_with("toggles/hypr/window-glassy.lua")
+            });
+        let border = |name: &str| self.option(name).as_ref().and_then(colour);
         let look = Look {
             gaps: self.general_gaps(),
             lone: self.lone_shape(),
-            border: self
+            frame: self.settings.frame,
+            blur: self.glassy,
+            caption: self.settings.caption,
+            border_size: self
                 .option("general.border_size")
-                .is_some_and(|size| size != 0),
+                .and_then(|size| size.as_f64())
+                .map_or(0, |n| n.round() as u16),
             active_border: border("general.col.active_border").unwrap_or(fallback.active_border),
             inactive_border: border("general.col.inactive_border")
                 .unwrap_or(fallback.inactive_border),

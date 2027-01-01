@@ -14,8 +14,11 @@ function Layout {
 function Say { "saved: $(Layout); $(@(Clients | ForEach-Object { "$($_.class) $(if ($_.floating) { 'floats' } else { 'is a tile' })" }) -join ', ')" }
 Plain-Wallpaper; Start-Hypr | Out-Host
 $does = @{}; & C:\t\cmds\omarchy-menu-keybindings.exe --print | ForEach-Object { if ($_ -match '^(.{35}) \S+ (.*)$') { $does[$Matches[1].Trim()] = $Matches[2] } }; Must 'set-up: there is a list of keys' ($does.Count -gt 150) "$($does.Count) of them"
-$offers = @('SUPER + L', 'XF86Display', 'XF86MonBrightnessUp', 'SUPER ALT + 1', 'SUPER ALT + UP', 'SUPER CTRL + LEFT', 'SUPER + RIGHT MOUSE BUTTON' | Where-Object { $does[$_] } | ForEach-Object { "$($_): $($does[$_])" })
+$offers = @('SUPER + L', 'XF86Display', 'XF86MonBrightnessUp', 'SUPER ALT + 1', 'SUPER ALT + UP', 'SUPER CTRL + LEFT' | Where-Object { $does[$_] } | ForEach-Object { "$($_): $($does[$_])" })
 Check 'the list of keys leaves out what Windows keeps and what does nothing here' ($offers.Count -eq 0) "$($offers -join '; ')"
+# noren-hypr-resize exercises the binding in both focus modes.
+$resize = $does['SUPER + RIGHT MOUSE BUTTON']
+Check 'Super and the right mouse button are listed for resizing' ($resize -ceq 'Resize window') "listed as '$resize'"
 $here = @{ 'SUPER CTRL + R' = 'Clock'; 'SUPER CTRL ALT + R' = 'Clock'; 'SUPER SHIFT CTRL + R' = 'Clock'; 'SUPER CTRL + Z' = 'Magnifier'; 'SUPER CTRL ALT + Z' = 'Magnifier'; 'SUPER CTRL + H' = 'Settings'; 'SUPER CTRL + Delete' = 'Settings'; 'SUPER + SLASH' = 'Settings'; 'SUPER ALT + SLASH' = 'Settings'; 'SUPER CTRL + RETURN' = 'Narrator'; 'SUPER ALT + RETURN' = 'a new tab'; 'SUPER CTRL + S' = 'not on Windows'; 'SUPER CTRL + F' = 'not on Windows'; 'SUPER CTRL + PERIOD' = 'not on Windows' }
 $wrong = @($here.Keys | Where-Object { "$($does[$_])" -notlike "*$($here[$_])*" } | ForEach-Object { "$($_): '$($does[$_])', not $($here[$_])" })
 Check 'and says what each of the others does on Windows' ($wrong.Count -eq 0) "$($wrong -join '; ')"

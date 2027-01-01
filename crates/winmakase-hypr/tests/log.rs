@@ -41,15 +41,20 @@ const REQUESTS: [&str; 11] = [
 ];
 
 /// Everything above that is a title, an argument or a text of the config's.
-const OUTSIDE: [&str; 22] = [
+const OUTSIDE: [&str; 23] = [
     "zebra", "lemur", "badger", "ocelot", "kiwi", "giraffe", "quokka", "pangolin", "tapir",
     "heron", "marmot", "osprey", "lynx", "wombat", "puffin", "gannet", "bison", "dingo", "ferret",
-    "stoat", "jackal", "magpie",
+    "stoat", "jackal", "magpie", "mongoose",
 ];
 
 /// Loads the config, presses its chords, asks the requests, and gives back the log.
 fn session(trace: bool) -> String {
-    let folder = std::env::temp_dir().join(format!("winmakase-log-{}", std::process::id()));
+    // Longer than Lua's source description even with a short temporary path.
+    // The last part of the folder must still appear only in the trace.
+    let folder = std::env::temp_dir().join(format!(
+        "winmakase-log-in-a-long-configuration-directory-{}-mongoose",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&folder).unwrap();
     let (config, file) = (folder.join("hyprland.lua"), folder.join("hyprland.log"));
     std::fs::write(&config, CONFIG).unwrap();

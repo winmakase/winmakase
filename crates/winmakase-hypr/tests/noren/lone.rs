@@ -9,8 +9,6 @@ use std::collections::BTreeMap;
 
 /// As Omarchy has them in the recording.
 const LOOK: &str = "hl.config({ general = { gaps_in = 5, gaps_out = 10, border_size = 2 } })";
-/// Hyprland says where the window begins inside its border. Ours has none of its own size.
-const BORDER: f64 = 2.0;
 
 fn number(text: &str, before: &str) -> f64 {
     let text = text.split_once(before).expect(before).1;
@@ -31,14 +29,16 @@ fn set(line: &str) -> (MonitorSeen, f64) {
     (seen, scale)
 }
 
-/// "chrome 445,38 1030x1030" as what it takes with its border, in pixels.
+/// Hyprland reports the window inside its frame. The native edge occupies one
+/// logical pixel of that frame on Windows, rounded after scaling.
 fn theirs(window: &str, scale: f64) -> (&str, [f64; 4]) {
     let (name, place) = window.split_once(' ').unwrap();
     let parts = place.split([',', ' ', 'x']).map(|n| n.parse().unwrap());
     let parts: Vec<f64> = parts.collect();
-    let (x, y) = (parts[0] - BORDER, parts[1] - BORDER);
-    let (w, h) = (parts[2] + 2.0 * BORDER, parts[3] + 2.0 * BORDER);
-    (name, [x, y, w, h].map(|part| part * scale))
+    (
+        name,
+        [parts[0], parts[1], parts[2], parts[3]].map(|part| part * scale),
+    )
 }
 
 /// Whoever comes back to a square takes it for the tile it is.
@@ -51,7 +51,7 @@ fn a_square_stays_where_it_is_when_we_start_again() {
     start.settle();
     let at = |start: &Start| start.desk.borrow().desk().rect(WinId(1));
     let square = at(&start);
-    assert_eq!(square, Rect::new(450, 50, 1020, 1020));
+    assert_eq!(square, Rect::new(451, 51, 1018, 1018));
     let mut again = start.again("square-again");
     again.settle();
     assert_eq!((at(&again), again.calls(1)), (square, vec![0]));
@@ -105,10 +105,12 @@ fn a_tile_alone_has_the_shape_that_real_hyprland_gives_it() {
                 let (name, mut place) = theirs(window, scale);
                 if title == "# The shape is 0 1." {
                     // Hyprland leaves nothing of the window. That can only be a slip of the pen.
-                    place = [10.0, 36.0, 1900.0, 1034.0];
+                    place = [12.0, 38.0, 1896.0, 1030.0];
                 }
                 let at = start.desk.borrow().desk().rect(there[name]);
-                let ours = [at.x, at.y, at.w, at.h].map(f64::from);
+                let line = scale.round() as i32;
+                let ours =
+                    [at.x + line, at.y + line, at.w - 2 * line, at.h - 2 * line].map(f64::from);
                 let off = if scale == 1.0 { 0.0 } else { 1.0 };
                 let same = ours
                     .iter()

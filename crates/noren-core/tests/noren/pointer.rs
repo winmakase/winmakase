@@ -2,7 +2,7 @@
 //! Hyprland, which the stand-in's tests play. Here is what only Windows does: it refuses, or it
 //! takes its time.
 
-use crate::rig::{Rig, monitor};
+use crate::rig::{A, B, Rig, monitor};
 use noren_core::{Ask, Rect, Style, WinId};
 
 const THERE: (i32, i32) = (100, 500);
@@ -86,6 +86,48 @@ fn it_takes_the_keyboard_nowhere_when_windows_has_moved_it() {
         rig.mouse(x, y);
         rig.settle();
         assert_eq!(rig.focused(), Some(win));
+    }
+}
+
+/// After that Windows tells of the mouse once more when a new window goes from under it, and it has
+/// not moved. On lane1, on 31 December, Super+Shift+9 then sent a window to the main monitor, while
+/// the shell still showed the one on the right, with the keyboard, as the active one.
+#[test]
+fn it_makes_no_other_monitor_the_active_one_when_windows_has_moved_it() {
+    // A chord takes the mouse along, and then no hand has moved it since.
+    for by_chord in [false, true] {
+        let mut rig = Rig::new();
+        rig.ask(Ask::Style(Style {
+            jumps: true,
+            ..Style::default()
+        }));
+        if by_chord {
+            rig.mouse(100, 400);
+            rig.ask(Ask::FocusMonitor(B));
+            assert_eq!(rig.fake().pointer, (2880, 540));
+        } else {
+            rig.mouse(2400, 400);
+        }
+        let kept = rig.open("kept");
+        rig.noren.changing(rig.now);
+        rig.pass(100);
+        rig.desk_mut().pointer = (960, 540);
+        rig.start(vec![monitor("1", 0), monitor("2", 1920)]);
+        rig.mouse(960, 540);
+        rig.settle();
+        assert_eq!(rig.focused(), Some(kept), "{by_chord}");
+        assert_eq!(rig.view().focused_monitor, Some(B), "{by_chord}");
+        // It opens under the mouse, and its place is on the active monitor.
+        let new = rig.open("new");
+        assert!(rig.rect(new).x >= 1920, "{by_chord}");
+        rig.mouse(960, 540);
+        rig.settle();
+        assert_eq!(rig.view().focused_monitor, Some(B), "{by_chord}");
+        let next = rig.open("next");
+        assert!(rig.rect(next).x >= 1920, "{by_chord}");
+        // One pixel further it is a hand.
+        rig.mouse(961, 540);
+        assert_eq!(rig.view().focused_monitor, Some(A), "{by_chord}");
     }
 }
 

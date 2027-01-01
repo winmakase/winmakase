@@ -34,7 +34,7 @@ pub fn ways_out(now: &Record) -> String {
     } else {
         format!(", or {}", watch::KEY)
     };
-    format!("Stop Winmakase in the Start menu, or winmakase stop in a terminal{key}")
+    format!("Stop Winmakase in the Start menu (Ctrl+Esc){key}, or winmakase stop in a terminal")
 }
 
 /// Why the taskbar is there although it was to be hidden, and what can't be used.
@@ -44,7 +44,7 @@ pub fn without_the_key(settings: Theirs) -> String {
         Theirs::Leave => "",
     };
     format!(
-        "Another program has {}, which ends Winmakase even when nothing else does.{taskbar}",
+        "Another program has {}. That shortcut cannot stop Winmakase.{taskbar}",
         watch::KEY
     )
 }
@@ -65,9 +65,9 @@ pub fn know(place: &Place, now: &Record) -> String {
         "After a restart of Windows it does not come back by itself. winmakase autostart on changes that.\n\n"
     };
     format!(
-        "Winmakase is running. Its main key is the Windows key. By itself that opens your apps, and with Space the menu. Ctrl+Esc opens Start.\n\n\
+        "To stop, use {}.\n\n\
+         Once the bar appears and the logo clears, press Win+Space once to open the menu. The Windows key alone opens your apps.\n\n\
          {taskbar}\
-         To stop it: {}.\n\n\
          {again}\
          Windows that run as administrator are not tiled, and Winmakase's keys do not work while one is in front.\n\n\
          {}\n\n\
@@ -156,7 +156,7 @@ pub fn look() -> Result<bool, String> {
         println!("{note}");
     }
     let mut findings = check::look(&place, &settings);
-    findings.extend(check::rights(&place, true));
+    findings.extend(check::rights(&place, check::Scope::Full));
     findings.extend(check::above(&place));
     findings.extend(check::files(&place));
     findings.extend(check::terminals(&place));
@@ -186,7 +186,7 @@ pub fn start(without_plugins: bool) -> Result<bool, String> {
     }
     println!("Looking first:");
     let mut findings = check::look(&place, &Settings::read(&place.data)?);
-    findings.extend(check::rights(&place, true));
+    findings.extend(check::rights(&place, check::Scope::Full));
     if !print(&findings) {
         println!("So Winmakase was not started, and nothing has changed.");
         return Ok(false);
@@ -276,8 +276,14 @@ pub fn keys(chords: &[&str]) -> Result<i32, String> {
     let mut words = vec!["--check"];
     words.extend(chords.iter().flat_map(|chord| ["--press", chord]));
     let ran = place.run(&settings, STAND_IN, &words, 30);
-    println!("{}", ran.said);
-    ran.code.ok_or_else(|| ran.why())
+    let code = ran.code.ok_or_else(|| ran.why())?;
+    let said = if code == 0 {
+        ran.into_answer(STAND_IN)?
+    } else {
+        ran.said
+    };
+    println!("{said}");
+    Ok(code)
 }
 
 pub enum Stopped {
@@ -309,7 +315,7 @@ pub fn stop(by: &str, aloud: bool) -> Result<Stopped, String> {
     let place = Place::here()?;
     let log = Log::new(place.log(), aloud);
     let settings = Settings::read(&place.data).unwrap_or_default();
-    let mut written = record(&place, &log);
+    let mut written = Record::read(&Session::file(&place))?;
     let session = |record: &Option<Record>| {
         from_record(&place, settings.clone(), log.clone(), record.clone())
     };
@@ -317,7 +323,14 @@ pub fn stop(by: &str, aloud: bool) -> Result<Stopped, String> {
         // A start that has not got as far as writing itself down has the lock.
         if lock(&Session::lock_file(&place), Duration::ZERO).is_none() {
             std::thread::sleep(Duration::from_secs(2));
-            written = record(&place, &log);
+            written = Record::read(&Session::file(&place))?;
+            if written.as_ref().is_none_or(Record::is_over)
+                && lock(&Session::lock_file(&place), Duration::ZERO).is_none()
+            {
+                return Err(
+                    "A start or stop is still in progress. Try again when it finishes.".into(),
+                );
+            }
         }
         if !session(&written).leftovers() {
             if let Some(keeper) = written.and_then(|record| record.keeper) {
@@ -326,12 +339,7 @@ pub fn stop(by: &str, aloud: bool) -> Result<Stopped, String> {
             return Ok(Stopped::WasNotRunning);
         }
     }
-    let parts = written.iter().flat_map(|r| [&r.keeper, &r.hypr, &r.shell]);
-    let elsewhere = parts
-        .flatten()
-        .any(|part| part.alive() && !process::is_here(part.id));
-    // Also when the record is lost: the keeper has it all in mind and writes it anew.
-    let keeper = session(&written).keepers().into_iter().find(Process::alive);
+    let keeper = session(&written).keeper();
     Log::new(place.log(), false).say(format!("{by} asks it to stop"));
     // One whose session is over only shows what it could not put back, and would say that again.
     let over = written.as_ref().is_some_and(Record::is_over);
@@ -342,14 +350,20 @@ pub fn stop(by: &str, aloud: bool) -> Result<Stopped, String> {
         && keeper
             .as_ref()
             .is_some_and(|it| key || watch::ask_keeper(it));
-    let keeper_before = written.and_then(|record| record.keeper);
-    if elsewhere && !asked {
+    if !asked
+        && written
+            .iter()
+            .flat_map(|r| [&r.keeper, &r.hypr, &r.shell])
+            .flatten()
+            .any(|part| part.watch().is_some() && !process::is_here(part.id))
+    {
         // From here nobody can see its windows and the taskbar, or put them back.
         return Err(format!(
             "it runs on another desktop of this PC and does not listen. Stop it there, with {}",
             watch::KEY
         ));
     }
+    let keeper_before = written.and_then(|record| record.keeper);
     if let Some(keeper) = &keeper
         && asked
     {
@@ -437,7 +451,7 @@ pub fn restart_bar() -> Result<bool, String> {
         return Err("Winmakase was stopped meanwhile".into());
     };
     if now.gave_up {
-        return Err("the bar and menu kept ending, so they stay away. winmakase report collects what is needed for a bug report".into());
+        return Err("the bar and menu could not be restarted. Your windows and shortcuts still work. See the session log for the reason.".into());
     }
     Ok(true)
 }
@@ -522,6 +536,14 @@ fn take_down(place: &Place, log: &Log, why: &str) -> Result<Stopped, String> {
     Ok(Stopped::from(&session.record))
 }
 
+fn status_version(version: &str, commit: &str) -> String {
+    if version.contains('-') {
+        format!("{version} ({})", crate::short(commit))
+    } else {
+        version.to_owned()
+    }
+}
+
 pub fn status() -> Result<(), String> {
     let place = Place::here()?;
     let log = Log::new(place.log(), true);
@@ -538,7 +560,7 @@ pub fn status() -> Result<(), String> {
     }
     println!(
         "Winmakase {}: {}",
-        env!("CARGO_PKG_VERSION"),
+        status_version(crate::build().version, crate::build().commit),
         if running && !busy {
             format!("running since {}", record.began)
         } else if busy && record.phase == Phase::Starting {
@@ -572,7 +594,9 @@ pub fn status() -> Result<(), String> {
             println!("  {process}{state}");
         }
         if record.gave_up {
-            println!("  the bar and menu kept ending, so they are no longer restarted");
+            println!(
+                "  the bar and menu are no longer restarted. See the session log for the reason."
+            );
         } else if !record.restarts.is_empty() {
             println!(
                 "  the bar and menu were started again {} times in the 10 minutes before the last time",
@@ -645,6 +669,15 @@ fn about_hidden((all, seen): (usize, usize)) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_prereleases_need_a_commit_in_status() {
+        assert_eq!(status_version("1.0.3", "e0ed65832374"), "1.0.3");
+        assert_eq!(
+            status_version("1.1.0-dogfood", "abcdef123456"),
+            "1.1.0-dogfood (abcdef1)"
+        );
+    }
 
     #[test]
     fn a_taskbar_that_came_back_is_not_called_hidden() {

@@ -16,8 +16,6 @@ use crate::command;
 use crate::desk;
 use crate::explorer;
 use crate::files::{self, Changes};
-use crate::git;
-use crate::look;
 use crate::message;
 use crate::place::{COMPILING, Place};
 use crate::process::{self, Held, Process};
@@ -143,7 +141,7 @@ pub fn keep(from: From, without_plugins: bool) -> i32 {
         }
     }
     await_explorer(from, &log);
-    match begin(&place, &log, without_plugins, asked) {
+    match begin(&place, &log, without_plugins, asked, from) {
         Ok(Some((session, watch, away))) => {
             if let Some(said) = autostart::worked(&place) {
                 log.say(said);
@@ -225,7 +223,7 @@ fn await_explorer(from: From, log: &Log) {
 type Begun = Option<(Session, Watch, Option<Away>)>;
 
 /// The first reason not to start.
-fn refuse(place: &Place, settings: &Settings) -> Result<(), String> {
+fn refuse(place: &Place, settings: &Settings, scope: check::Scope) -> Result<(), String> {
     let mut found = check::look(place, settings).into_iter();
     let no = |finding| match finding {
         Finding::No(why) => Some(why),
@@ -233,7 +231,7 @@ fn refuse(place: &Place, settings: &Settings) -> Result<(), String> {
     };
     let why = found
         .find_map(no)
-        .or_else(|| check::rights(place, true).into_iter().find_map(no));
+        .or_else(|| check::rights(place, scope).into_iter().find_map(no));
     why.map_or(Ok(()), Err)
 }
 
@@ -244,7 +242,7 @@ fn refuse(place: &Place, settings: &Settings) -> Result<(), String> {
 /// those too.
 fn make_ready(place: &Place, log: &Log) -> Result<(), String> {
     let settings = Settings::read(&place.data)?;
-    refuse(place, &settings)?;
+    refuse(place, &settings, check::Scope::Full)?;
     place.run(&settings, STAND_IN, &["--check"], 30);
     let ran = place.compile(&settings);
     if ran.code.is_none() {
@@ -265,6 +263,7 @@ fn begin(
     log: &Log,
     without_plugins: bool,
     asked: Option<Instant>,
+    from: From,
 ) -> Result<Begun, String> {
     let settings = Settings::read(&place.data)?;
     let file = Session::file(place);
@@ -282,7 +281,13 @@ fn begin(
     let mut old = from_record(place, settings.clone(), log.clone(), last);
     if old.leftovers() {
         log.say("the last session was cut off, so what is left of it goes first");
-        old.take_down("it was cut off");
+        old.recover();
+        if !old.remains().is_empty() {
+            return Err(
+                "The previous bar or window manager is still running. Restart the PC before starting Winmakase again."
+                    .into(),
+            );
+        }
         if old.record.taskbar.is_some() {
             return Err("the last session could not restore the Windows taskbar settings. Run winmakase stop before starting again".into());
         }
@@ -295,13 +300,18 @@ fn begin(
     let (watch, key) = Watch::begin(&keeper)?;
 
     let mut session = Session::new(place.clone(), settings, log.clone());
+    session.record.bars = old.record.bars;
     session.without_plugins = without_plugins;
     if !key {
         log.say(command::without_the_key(session.settings.taskbar));
         session.go_without_the_key();
     }
     if asked.is_none() {
-        refuse(&session.place, &session.settings)?;
+        let scope = match from {
+            From::SignIn => check::Scope::SignIn,
+            From::Terminal | From::StartMenu => check::Scope::Full,
+        };
+        refuse(&session.place, &session.settings, scope)?;
     }
     let up = catch_unwind(AssertUnwindSafe(|| session.bring_up(keeper, &watch)))
         .unwrap_or_else(|_| Err("the keeper made a mistake".into()))
@@ -326,9 +336,6 @@ fn begin(
             return Err(gone.map_or(why.clone(), |gone| format!("{why}. {gone}")));
         }
     };
-    if let Some(version) = git::version(&session.place.app) {
-        log.say(format!("bash is from Git for Windows {version}"));
-    }
     log.say("Running");
     drop(held);
     Ok(Some((session, watch, away)))
@@ -340,23 +347,32 @@ fn stay(mut session: Session, watch: &Watch, away: Option<Away>) {
     let end = ended.unwrap_or_else(|_| End::Because("the keeper made a mistake".into()));
     let asked = matches!(end, End::Asked(_));
     let died = matches!(end, End::Died(_));
+    // Only the keeper that saw the bar come up can take the last measurement.
+    // A recovery may read Running long after Explorer has taken the edge back.
+    session.remember_bars(&desk::screens());
     let why = match end {
         End::Asked(Why::SignOut) => {
-            // Windows ends everything else itself, and only we know about these two.
-            let look = look::give_back(&look::file(&session.place));
+            // Windows may refuse to start the usual helper during sign-out.
+            let state = session.colour_state();
+            if winmakase_colours::pending(&state)
+                && let Err(why) = winmakase_colours::give_back(&state, &mut Default::default())
+            {
+                session
+                    .log
+                    .say(format!("  could not restore Windows colours: {why}"));
+            }
             let file = Session::file(&session.place);
             let _ = taskbar::put_back(&mut session.record, &file, &session.log);
-            let banners = banners::give_back(&banners::file(&session.place));
+            let banners = banners::give_back(
+                &banners::file(&session.place),
+                &session.log,
+                banners::When::Stopping,
+            );
             session.record.phase = Phase::Stopped;
             session.record.why = "the user signed out".into();
             session.record.ended = say::now();
             let _ = session.save();
             session.log.say("the user signs out");
-            if let Err(why) = look {
-                session
-                    .log
-                    .say(format!("  programs stay as our theme was: {why}"));
-            }
             if let Err(why) = banners {
                 session.log.say(format!(
                     "  Do Not Disturb stays on until the next sign-in: {why}"
@@ -445,8 +461,28 @@ fn fate(code: u32, watch: &Watch) -> Fate {
     }
 }
 
+fn without_bar(session: &mut Session, away: &mut Option<Away>, why: Option<&str>) {
+    session.record.gave_up = true;
+    drop(away.take());
+    if session.record.taskbar.is_some() {
+        taskbar::show(true);
+        // Explorer's replies can go through the old bar while it is stuck.
+        if why.is_none() {
+            let file = Session::file(&session.place);
+            let _ = taskbar::put_back(&mut session.record, &file, &session.log);
+        }
+    }
+    let _ = session.save();
+    if let Some(why) = why {
+        session.log.say(why);
+        message::show(
+            &format!("{why} Your windows and shortcuts still work."),
+            None,
+        );
+    }
+}
+
 fn look_after(session: &mut Session, watch: &Watch, mut away: Option<Away>) -> End {
-    let file = Session::file(&session.place);
     let log = session.log.clone();
     let hold = |process: &Option<Process>| process.as_ref().and_then(Process::hold);
     let Some(hypr) = hold(&session.record.hypr) else {
@@ -579,7 +615,11 @@ fn look_after(session: &mut Session, watch: &Watch, mut away: Option<Away>) -> E
                 );
                 return End::Because("the window manager no longer answered".into());
             }
-            let there = session.record.shell.as_ref().filter(|shell| shell.alive());
+            let there = session
+                .record
+                .shell
+                .as_ref()
+                .filter(|bar| shell.is_some() && bar.alive());
             let hangs = there.is_some_and(|shell| match desk::answers(shell.id, 250) {
                 Some(answers) => !answers,
                 // With no monitor there is nothing to show.
@@ -634,14 +674,21 @@ fn look_after(session: &mut Session, watch: &Watch, mut away: Option<Away>) -> E
         if watch.wants_new_bar() && awaited.is_none() {
             log.say("somebody asked for a new bar and menu");
             banners.show("the bar and menu are started anew");
-            session.quit_shell(session.shell_hangs());
+            if let Err(why) = session.quit_shell(watch) {
+                if let Some(request) = watch.asked(Duration::ZERO) {
+                    return End::Asked(request);
+                }
+                shell = None;
+                without_bar(session, &mut away, Some(&why));
+                watch.bar_has_settled();
+                continue;
+            }
             if std::mem::take(&mut session.record.gave_up) {
                 session.record.restarts.clear();
             }
             let new = start_again(session);
             if new.is_none() && shell.is_none() {
-                session.record.gave_up = true;
-                let _ = session.save();
+                without_bar(session, &mut away, None);
                 watch.bar_has_settled();
                 continue;
             }
@@ -699,16 +746,19 @@ fn look_after(session: &mut Session, watch: &Watch, mut away: Option<Away>) -> E
             format!("the bar and menu ended, process {was}, exit code {code:#010X}{crash}")
         });
         banners.show("the bar and menu have ended");
-        if !by_windows && !may_restart(&mut session.record.restarts, say::seconds()) {
-            session.record.gave_up = true;
-            shell = None;
-            // Without our bar somebody needs the ordinary one.
-            drop(away.take());
-            if session.record.taskbar.is_some() {
-                taskbar::show(true);
-                let _ = taskbar::put_back(&mut session.record, &file, &session.log);
+        if let Err(why) = session.quit_shell(watch) {
+            if let Some(request) = watch.asked(Duration::ZERO) {
+                return End::Asked(request);
             }
-            let _ = session.save();
+            shell = None;
+            (awaited, wished) = (None, false);
+            without_bar(session, &mut away, Some(&why));
+            watch.bar_has_settled();
+            continue;
+        }
+        if !by_windows && !may_restart(&mut session.record.restarts, say::seconds()) {
+            shell = None;
+            without_bar(session, &mut away, None);
             log.say(format!(
                 "that was {} times in 10 minutes, so they stay away",
                 RESTARTS + 1

@@ -12,6 +12,7 @@
 mod absent;
 mod account;
 mod agents;
+mod app_themes;
 mod apps;
 mod apps_look;
 mod audio;
@@ -72,6 +73,7 @@ type Command = fn(&[String]) -> Outcome;
 
 /// Every name this program answers to.
 const COMMANDS: &[(&str, Command)] = &[
+    ("winmakase-tell-mode", apps_look::tell_mode),
     ("omarchy", dispatch::run),
     ("omarchy-shell", shell_commands::shell),
     ("omarchy-menu", shell_commands::menu),
@@ -255,7 +257,8 @@ const OWN: &[(&str, Command)] = &[
     ("clipboard-history", history::command),
     ("dropbox-status", dropbox::status),
     ("edit-config", launch_commands::edit_config),
-    ("give-back", apps_look::give_back),
+    ("give-back", app_themes::give_back),
+    ("give-back-mode", app_themes::give_back_mode),
     ("has-git", git::known),
     ("input-language", layouts::follow),
     ("install", install),
@@ -270,6 +273,7 @@ const OWN: &[(&str, Command)] = &[
     ("small-pictures", theme::make_small_pictures),
     ("stay-awake", awake::keep),
     ("terminal-tab", launch_commands::terminal_tab),
+    ("theme-muxel", app_themes::muxel_step),
     ("theme-trust", trusted::command),
     ("weather", desk::weather),
 ];
@@ -306,7 +310,7 @@ fn prepare(args: &[String]) -> Outcome {
         zones::lay_out(),
         unix::lay_out(),
         theme::settle_background(),
-        apps_look::settle(),
+        app_themes::settle(),
     ] {
         if let Err(error) = laid_out {
             eprintln!("{error}");

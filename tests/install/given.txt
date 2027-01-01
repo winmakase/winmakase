@@ -1,13 +1,19 @@
 # As tests/port/given.txt says, for the installer's scenarios, from LAB/artifacts/install/guest. A path in place of a sum is a file of this very commit.
 inno/innosetup-6.7.4.exe a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
-zip-before/winmakase-0.1.18-b6bccb3.zip 7aeec2f5135eb3be073901a063da68ce8b52f8ac7660bf6f6fb1c4d750a969d4
+# The version that everybody has: both files as github.com/winmakase/winmakase gives them out.
+zip-before/winmakase-1.0.3.zip dee528c950140ba4310e7174cb2b34c812e093e98aa32020580ef64b09537644
+zip-before/winmakase-1.0.3-setup.exe 48784bc8efea33c85cb9f7ee2ea95f55e15a74cb622d62f3b6a396b1e53269f1
 screens/vcruntime140.dll 31a2d232cec68d4c634b82ba1e9fbd51560a9c2d5d860717458588266a3d6233
 screens/wtsapi32.dll 2ad9e4317bcc7a4764cda19f07334246a8cb94c76868aedbf957e0f40a9baf14
 # When Winmakase or Inno changes version, run make-setup on an unsigned build before exporting the release.
 # Verify and sign our new uninstaller once. Pin its signed filename and SHA-256 here before the final setup build.
-inno/signed/uninst-6.7.4-86e7be0911.e32 770ac895a3b40a4fa9c87e34ab40a916484b51e8a703bf13df1dac533c4f6c56
+inno/signed/uninst-6.7.4-9d6760b041.e32 3713bd174bf271cf159748bf8017af93e543a601f722943297c3874717d98204
 inno/inno.ps1 installer/v2/inno.ps1
 inno/winmakase.iss installer/v2/winmakase.iss
+inno/assets/finish-100.png installer/v2/assets/finish-100.png
+inno/assets/finish-150.png installer/v2/assets/finish-150.png
+inno/assets/small-100.png installer/v2/assets/small-100.png
+inno/assets/small-150.png installer/v2/assets/small-150.png
 install.ps1 installer/v2/install.ps1
 # Of the oldest Git for Windows that setup takes (OLDEST in winmakase-session's git.rs), what setup copies.
 git-2.42.0.2.zip f5ba03f2f468a4d17defe70b069601405e9bc5957c0fbda0ef1dc4726792aa59

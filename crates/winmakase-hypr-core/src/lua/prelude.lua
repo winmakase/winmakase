@@ -404,9 +404,9 @@ function api.bind(keys, action, options)
   end
   options = plain(type(options) == "table" and options or {})
   local does = type(action) == "table" and action.__dsp
-  -- Told of the press and of the release. What a button of the mouse can do so is to take a
-  -- window along, and nothing else.
-  local both = does == "window.drag" or (does == "global" and not options.mouse)
+  -- A move or resize by mouse ends on release. A resize with dimensions is a single request.
+  local both = does == "window.drag" or (does == "window.resize" and action.args.n == 0)
+    or (does == "global" and not options.mouse)
   -- Only the built-in dispatcher's name can go in a timing line.
   local id = wm.bind(tostring(keys), options, both, dispatchers[does] and does or "function")
   actions[id] = action
@@ -628,6 +628,11 @@ local DEFAULTS = "default.hypr.omarchy"
 local real_require, ours = require, nil
 function require(name)
   local first = name == DEFAULTS and package.loaded[name] == nil
+  -- Omarchy uses this tag while evaluating its own transparency rule. The
+  -- Windows bindings below must still follow the defaults they replace.
+  if first then
+    api.window_rule({ match = { class = "(WindowsTerminal|mintty|conhost)" }, tag = "+terminal" })
+  end
   local module, from = real_require(name)
   if first then
     local chunk, message = load(wm.windows, "=windows.lua", "t")

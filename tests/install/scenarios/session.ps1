@@ -40,9 +40,14 @@ try {
   # The way the rig's -Person starts a program switches it off as well, before anything of ours has begun. Then there is nothing here to judge.
   Remove-Item C:\probe\pressed.txt, C:\probe\ignored.txt -ErrorAction SilentlyContinue; if ($isPerson) { As-Typed C:\probe\press.exe | Out-Null }
   if (Test-Path C:\probe\ignored.txt) { Note 'Ctrl+C is not judged' "it is off already in what the rig starts as this person; in what the session starts: $said" } else { Check 'Ctrl+C works in what the session starts' ($ms -ge 0 -and $end -ge 0 -and -not $ignored) $said }
+  $done = [Threading.EventWaitHandle]::new($false, 'ManualReset', 'Local\WinmakaseMenuProbeDone')
   Opens 'the menu' { Chord $super, 0x20 }; Opens 'the list of apps' { Keys '{ENTER}' } # its first entry
   Keys 'environment probe'; Pause 500 'a person reads the line that is left'; Shot 'menu-app'; Keys '{ENTER}'; Until 10 { Probed 'menuapp' } | Out-Null
   $p = Probed 'menuapp'; Check 'an app from the menu sees only what a sign-in gives' ($p -and $p.theirs.Count -eq 0 -and $p.path) "$($p.said)"
+  $menuPid = (Get-Process menuapp -ErrorAction SilentlyContinue).Id
+  function Still-Open([string]$When) {
+    Check "the app opened from the menu survives $When" ($menuPid -and (Get-Process menuapp -ErrorAction SilentlyContinue).Id -eq $menuPid) "process $menuPid"
+  }
   Check-Icons
 
   # The shell dies in a crash, and the keeper brings it back.
@@ -51,6 +56,7 @@ try {
   Check 'the shell crashes and returns with its strip' ($ms -ge 0 -and (Shell-Id) -and (Shell-Id) -ne $id -and (Strip) -gt 0) "back after $ms ms as $(Shell-Id), it was $id, strip $(Strip)"
   $line = @(Logged "ended, process $id") -join ' '; $dump = if ($line -match 'crash dump (.+?\.dmp)') { Get-Item $Matches[1] -ErrorAction SilentlyContinue }; Check 'the log has its exit code, and the dump that it names is there' ($line -match '0xC0000005' -and $dump.Length -gt 0) "$line, $($dump.Length) bytes"
 
+  Still-Open 'a crash of the bar'
   # Omarchy's own way to restart it, which ends in good order.
   $id = Shell-Id; $ms = Till-Back { [Desk]::Request($hyprPipe, 'dispatch exec omarchy-restart-shell') }
   Check 'Omarchy''s command has the keeper do it, and there is one shell' ($ms -ge 0 -and (Logged 'somebody asked for a new bar') -and (Shell-Id) -ne $id -and @(Ours | Where-Object { $_.ProcessName -eq 'quickshell' }).Count -eq 1 -and @((Rec).restarts).Count -eq 1) "$ms ms, $(Ids (Ours)), restarts counted: $(@((Rec).restarts).Count)"
@@ -58,7 +64,10 @@ try {
   Check-Untold 'with the shell that the keeper started again, and the one that Omarchy did'; Give-Title 'under the shell that Omarchy started'; Check-Untold 'under that one'
   $card = 'Zx odd card 4712'; [Desk]::Request($hyprPipe, "dispatch exec omarchy-notification-send '$card' 'and its text'") | Out-Null; Until 10 { [Holds]::In($data, $card) } | Out-Null; Note 'the text of a notification is in' ((@([Holds]::In($data, $card)) | Select-Object -First 8) -join ' | ')
 
+  Still-Open 'a restart of the bar'
   $r = Say-To 'stop'; Check 'stop' ($r.code -eq 0) "exit $($r.code) after $($r.seconds) s"; Check-Back 'after stop'; Shot 'stopped'
+  Still-Open 'a stop'
+  $done.Set() | Out-Null
   $r = Say-To 'stop'; Check 'stop again finds nothing to do' ($r.code -eq 0 -and $r.said -match "isn't running") "exit $($r.code) after $($r.seconds) s"
 
   # The full log, which only somebody's own hand turns on. It also shows that the search above can see: there the title is in a file.
@@ -87,4 +96,7 @@ try {
   Check "omarchy's files are unchanged" ($omarchyFiles.Count -gt 1000 -and $bad.Count -eq 0) "$($omarchyFiles.Count) files, $($bad.Count) differ $(($bad | Select-Object -First 5) -join ', ')"
   $new = @(Own-Places | Where-Object { $_ -notin $ownBefore -and $_ -notlike "$app*" -and $_ -notlike "$data*" }); [IO.File]::WriteAllLines("$Out\own-places.txt", $new); Note "new in the user's own folders and registry" "$($new.Count): $(($new | Select-Object -First 15) -join ' ')"
   $said = @(Get-Content $log | Where-Object { $_ -match 'Character Map|charmap|environment probe|C:/probe' }); Check 'no window title, key or argument is in the log' ($said.Count -eq 0) ($said -join ' | ')
-} finally { Clean-Up }
+} finally {
+  if ($done) { $done.Set() | Out-Null; $done.Dispose() }
+  Clean-Up
+}

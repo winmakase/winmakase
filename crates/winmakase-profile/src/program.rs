@@ -29,7 +29,8 @@ pub const CONTROLS: &str = r#"
 /// the one it has in the kit. `needs` is one of the pieces above, or nothing.
 pub fn describe(bin: &str, file: &str, what: &str, needs: &str) {
     let version = variable("CARGO_PKG_VERSION");
-    let mut numbers = version.split('.').map(|part| part.parse().unwrap_or(0));
+    let numeric = version.split_once('-').map_or(version.as_str(), |(v, _)| v);
+    let mut numbers = numeric.split('.').map(|part| part.parse().unwrap_or(0));
     let numbers: [u16; 4] = std::array::from_fn(|_| numbers.next().unwrap_or(0));
     let four = numbers.map(|number| number.to_string()).join(".");
     // Else every commit would build every program anew while somebody works on it.

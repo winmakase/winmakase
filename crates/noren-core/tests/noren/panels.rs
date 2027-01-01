@@ -259,6 +259,27 @@ fn the_mouse_goes_between_a_surface_on_demand_and_the_windows() {
 }
 
 #[test]
+fn a_popup_gets_the_keyboard_back_even_if_the_report_precedes_the_cursor() {
+    let mut rig = Rig::new();
+    let program = rig.open("program");
+    rig.mouse(100, 1000);
+    opens(&mut rig, "popup", Wish::OnDemand);
+    assert_eq!(front(&rig), Some("popup"));
+    rig.desk_mut().activate(program);
+    rig.settle();
+    assert_eq!(
+        rig.fake().foreground(),
+        Foreground::Known(Focus::Win(program))
+    );
+    assert!(rig.fake().has_panel("popup"));
+
+    // Raw input can be the only report, with the cursor still at the old pixel.
+    rig.mouse(100, 1000);
+    rig.settle();
+    assert_eq!(front(&rig), Some("popup"));
+}
+
+#[test]
 fn a_popup_can_take_the_keyboard_on_hover_even_when_a_window_cannot() {
     let (mut rig, [_, _, three, ..]) = Rig::desk();
     rig.style(Default::default(), false);

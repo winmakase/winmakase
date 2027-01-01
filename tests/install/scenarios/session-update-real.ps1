@@ -39,19 +39,22 @@ try {
   $next = $new.BaseName -replace '^winmakase-(signed-)?try-', 'winmakase-'
 
   Be $old.BaseName; New-Item -ItemType Directory $app | Out-Null; C:\Windows\System32\tar.exe -xf $old.FullName -C $app; $r = Say-To 'setup'; Check 'setup of the kit before' ($r.code -eq 0) "exit $($r.code)"
-  $beforeVersion = (Say-To 'version').said.Trim()
+  $beforeVersion = (Say-To 'version').said.Trim(); $fromVersion = ([IO.File]::ReadAllText("$app\version.txt").Trim() -split ' ')[0]
   $r = Say-To 'autostart on'; $r = Say-To 'taskbar leave'
   # A line from when the main key was a choice, as a home may still have it. A kit that knows no such choice has to start with it, and its keys to work.
   $own = [IO.File]::ReadAllText("$data\session.toml") -replace '(?m)^super = .*\n'; [IO.File]::WriteAllText("$data\session.toml", "super = ""caps,win""`n$own"); Start-It 'the kit before'; Check-Up 'on the kit before'
   foreach ($line in 'omarchy theme set nord', 'omarchy theme bg next') { $said = In-Terminal $line; Check "$line, on the kit before" ($LASTEXITCODE -eq 0) "exit $LASTEXITCODE $($said -replace '\s+', ' ')" }
   if (-not (Test-Path "$data\config.toml")) { New-Item -ItemType File "$data\config.toml" | Out-Null }; Add-Content "$data\config.toml" '# mine'
+  # Turn on the guest's timing log before taking the settings snapshot the update must preserve.
+  $own = [IO.File]::ReadAllText("$data\session.toml") -replace '(?m)^profile\s*=.*$', ''
+  [IO.File]::WriteAllText("$data\session.toml", "profile = true`n$own")
   $settings = [IO.File]::ReadAllText("$data\session.toml"); $path = [Environment]::GetEnvironmentVariable('PATH', 'User'); $chosen = Background; Note 'the background that was chosen' "$chosen, at $(Leads-To)"; Give-Title 'on the kit before'; $in = @([Holds]::In($data, $odd)); Note 'the title of a window, on the kit before, is in' "$($in.Count) files: $(($in | Select-Object -First 8) -join ' | ')"
   $at = Spread; $knows = (Marks) -gt 0; Shot 'before'
 
   $w = [Diagnostics.Stopwatch]::StartNew(); $said = In-Terminal "winmakase update ""$($new.FullName)"""; $code = $LASTEXITCODE; $s = [math]::Round($w.Elapsed.TotalSeconds, 1); Add-Content "$Out\said.txt" "=== update, exit $code after $s s", $said; $was = $app; Be $next
   Check 'winmakase update has the new kit running' ($code -eq 0 -and (Named (Ours) 'winmakase-session') -and (Named (Ours) 'winmakase-hypr') -and (Named (Ours) 'quickshell')) "exit $code after $s s, from the new folder $(Ids (Ours))"; Check 'in under a minute' ($s -lt 60) "$s s"; Check 'nothing of the kit before runs' (@(Running-From $was).Count -eq 0) (Ids (Running-From $was))
   $afterVersion = (Say-To 'version').said.Trim()
-  Check "the installed command updates from 0.1.18 to $kitVersion" ($beforeVersion -like 'winmakase 0.1.18 (*' -and $afterVersion -like "winmakase $kitVersion (*" -and (Get-Content "$app\version.txt" -Raw) -like "$kitVersion *") "$beforeVersion to $afterVersion"
+  Check "the installed command updates from $fromVersion to $kitVersion" ($beforeVersion -like "winmakase $fromVersion (*" -and $afterVersion -like "winmakase $kitVersion (*" -and (Get-Content "$app\version.txt" -Raw) -like "$kitVersion *") "$beforeVersion to $afterVersion"
   # Red here: whoever had it start at the sign-in waits behind what stands in Run for good, or gets two of ours.
   $ms = Until 20 { (Its-Task) -and -not (In-Run) }; Check 'what starts it at the sign-in is a task now, and no value in Run' ($ms -ge 0 -and (At-SignIn) -like "*$app*") "$ms ms; $(At-SignIn); in Run: $(In-Run)"
   $script:shellSaid = $false; Check-Up 'on the new kit'; Check-Keys 'on the new kit'; Check-Untold 'right after the update'; Check-Chosen 'after the update'; Check 'the background is the new kit''s own' ((Leads-To) -like "$app\*") (Leads-To); Shot 'after'
@@ -59,6 +62,23 @@ try {
   if ($knows) { Check-Kept $at 'after the update' } else { Note 'the kit before leaves no word on the windows, so after the update they are' "$(Where-Mine); before: $at" }
   Check 'a home from before gets the python3 link and the keyboard''s settings' ((Test-Path "$app\git\usr\bin\python3.exe") -and (Test-Path "$data\home\.config\fcitx5\profile")) ''
   $said = In-Terminal 'omarchy theme bg next'; Check 'the next background, on the new kit' ($LASTEXITCODE -eq 0 -and (Background) -ne $chosen -and (Test-Path (Leads-To))) "exit $LASTEXITCODE, $(Background)"; $chosen = Background
+  # The bar can be up before the plugins compile. Count through settled for this shell only.
+  # The splash logo lies outside the folder compiled ahead. Time the whole stall, not one step.
+  $newShellPid = (Named (Ours) 'quickshell').Id
+  $logs = "$data\home\.local\state\winmakase\logs"
+  $trace = @{ settled = ''; worst = 0 }
+  $wait = Until 45 {
+    Start-Sleep -Milliseconds 500
+    $mine = $false
+    foreach ($line in (Get-ChildItem $logs -Filter 'shell-*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Get-Content)) {
+      if ($line -match ' shell start ') { $mine = $line -match " pid=$newShellPid " }
+      if (-not $mine) { continue }
+      if ($line -match ' shell stall ms=(\d+) ') { $trace.worst = [Math]::Max($trace.worst, [int]$Matches[1]) }
+      if ($line -match ' shell load step=settled ') { $trace.settled = $line; return $true }
+    }
+  }
+  $warm = $wait -ge 0 -and $trace.settled -match ' cached=(\d+) compiled=[01]\b' -and [int]$Matches[1] -gt 50
+  Check 'the updated shell starts warm through settled' $warm "longest stall $($trace.worst) ms, $($trace.settled)"
   End-It 'the new kit'
 
   $said = In-Terminal 'winmakase back'; Check 'winmakase back' ($LASTEXITCODE -eq 0) "exit $LASTEXITCODE"; Be $old.BaseName

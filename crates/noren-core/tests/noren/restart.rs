@@ -5,8 +5,8 @@ use crate::rig::{A, B, Rig, app, monitor};
 use crate::walk::Dice;
 use noren_core::fake::{App, FakeDesk};
 use noren_core::{
-    Ask, Berth, Direction, Gaps, MonitorSeen, Nonsense, Odd, Rect, Spoiled, Spot, Style, Surface,
-    WinId, WindowState,
+    Ask, Berth, Direction, Gaps, Heard, MonitorSeen, Nonsense, Odd, Rect, Settling, Spoiled, Spot,
+    Style, Surface, WinId, WindowState,
 };
 
 const AGENT: &str = "special:agent";
@@ -654,6 +654,35 @@ fn windows_that_were_no_tiles_come_in_the_same_order_every_time() {
     assert_eq!(at[0], at[1]);
 }
 
+fn starting(raw: Vec<MonitorSeen>, room: &[MonitorSeen]) -> (Settling, Vec<MonitorSeen>) {
+    let mut settling = Settling::new(raw);
+    let first = settling.starting(|m| {
+        let bar = room.iter().find(|bar| bar.device == m.device)?;
+        Some((m.rect, bar.work))
+    });
+    (settling, first)
+}
+
+fn report(rig: &mut Rig, settling: &mut Settling, raw: Vec<MonitorSeen>) {
+    settling.look(rig.now, raw, Heard::Devices);
+    if let Some(next) = settling.settled(rig.now) {
+        rig.start(next.set);
+    }
+}
+
+#[test]
+fn the_first_window_at_sign_in_is_placed_once_below_the_bar() {
+    let mut desk = FakeDesk::new();
+    let win = desk.open(app("editor"));
+    let bar = with_bars([26, 0, 0, 0]);
+    let (mut settling, first) = starting(with_bars([0, 0, 48, 0]), &bar);
+    let mut rig = start(desk, first);
+    report(&mut rig, &mut settling, with_bars([0; 4]));
+    report(&mut rig, &mut settling, bar);
+    assert_eq!(rig.rect(win), Rect::new(10, 36, 1900, 1034));
+    assert_eq!(rig.position_calls_for(win), 1);
+}
+
 /// The shell goes when we do and comes back later than we do. The lines between tiles are
 /// where they were all the same.
 #[test]
@@ -666,15 +695,16 @@ fn without_a_bar_yet_the_tiles_are_as_they_were_with_it() {
             for (window, w, h) in [(one, 130, 0), (three, 0, 90)] {
                 old.ask(Ask::ResizeBy { window, w, h });
             }
+            let (mut settling, first) = starting(bars(0, 0), &bars(top, bottom));
             let mut new = if forgets {
-                start(wiped(&old, 4), bars(0, 0))
+                start(wiped(&old, 4), first)
             } else {
-                old.again(bars(0, 0), look())
+                old.again(first, look())
             };
             let all = [one, two, three];
             let calls = |rig: &Rig| all.map(|win| rig.position_calls_for(win));
             assert_eq!(calls(&new), [0; 3], "there is no bar yet");
-            new.start(bars(top, bottom));
+            report(&mut new, &mut settling, bars(top, bottom));
             for win in all {
                 assert_eq!(new.rect(win), old.rect(win), "{top} {bottom} {forgets}");
             }
@@ -683,10 +713,29 @@ fn without_a_bar_yet_the_tiles_are_as_they_were_with_it() {
     }
 }
 
-/// At a stop Windows' taskbar is brought back while Noren still runs, which makes room for it.
-/// At the next start it goes again: before Noren is there, before the bar is, or after that.
 #[test]
-fn a_taskbar_that_goes_and_a_bar_that_comes_at_a_start_move_each_tile_once() {
+fn a_taskbar_that_stays_at_startup_keeps_its_room() {
+    for top in [26, 0] {
+        let mut desk = FakeDesk::new();
+        let win = desk.open(app("editor"));
+        let taskbar = with_bars([0, 0, 48, 0]);
+        let expected = with_bars([top, 0, 0, 0]);
+        let actual = with_bars([top, 0, 48, 0]);
+        let (mut settling, first) = starting(taskbar, &expected);
+        let mut rig = start(desk, first);
+        settling.shell(rig.now, true);
+        report(&mut rig, &mut settling, actual.clone());
+        // The keeper has finished starting the shell. Windows kept its taskbar.
+        settling.rooms_ready();
+        report(&mut rig, &mut settling, actual);
+        assert_eq!(rig.rect(win), Rect::new(10, top + 10, 1900, 1012 - top));
+        assert_eq!(rig.position_calls_for(win), 2);
+    }
+}
+
+/// No layout for the taskbar at stop. At the next start Windows can report either bar first.
+#[test]
+fn an_update_moves_no_tile_whichever_bar_is_reported_first() {
     let room = |top, bottom| with_bars([top, 0, bottom, 0]);
     let (nothing, taskbar, both, bar) = (room(0, 0), room(0, 48), room(26, 48), room(26, 0));
     let orders = [
@@ -703,20 +752,20 @@ fn a_taskbar_that_goes_and_a_bar_that_comes_at_a_start_move_each_tile_once() {
                 old.ask(Ask::ResizeBy { window, w, h });
             }
             let was = all.map(|win| old.rect(win));
-            old.start(both.clone());
-            assert_ne!(all.map(|win| old.rect(win)), was, "it has made room");
-
+            let (mut settling, first) = starting(order[0].clone(), &bar);
             let mut new = if forgets {
-                start(wiped(&old, 4), order[0].clone())
+                start(wiped(&old, 4), first)
             } else {
-                old.again(order[0].clone(), look())
+                old.again(first, look())
             };
             for seen in &order[1..] {
-                new.start((*seen).clone());
+                report(&mut new, &mut settling, (*seen).clone());
             }
+            settling.rooms_ready();
+            report(&mut new, &mut settling, bar.clone());
             assert_eq!(all.map(|win| new.rect(win)), was, "order {n}, {forgets}");
             let calls = all.map(|win| new.position_calls_for(win));
-            assert_eq!(calls, [1; 3], "order {n}, {forgets}");
+            assert_eq!(calls, [0; 3], "order {n}, {forgets}");
         }
     }
 }
@@ -732,8 +781,31 @@ fn with_bars(bars: [i32; 4]) -> Vec<MonitorSeen> {
     all
 }
 
-/// Whatever was reserved before and whatever is now, and wherever the windows are by now: a
-/// strip that is kept free never has more tiles move than there would be without that.
+/// At its end one of us lays the tiles in the room that is left once Windows has its taskbar
+/// back. Five updates in a row change nothing by that, not by a pixel.
+#[test]
+fn an_uneven_split_is_the_same_after_five_stops_and_starts() {
+    for taskbar in [34, 48, 72] {
+        let bar = with_bars([26, 0, 0, 0]);
+        let mut rig = start(FakeDesk::new(), bar.clone());
+        let all = ["one", "two", "three"].map(|name| rig.open(name));
+        for (window, w, h) in [(all[0], 131, 0), (all[2], 0, 137)] {
+            rig.ask(Ask::ResizeBy { window, w, h });
+        }
+        let was = all.map(|win| rig.rect(win));
+        for turn in 0..5 {
+            rig.start(with_bars([26, 0, taskbar, 0]));
+            let hangs = all
+                .iter()
+                .any(|win| rig.rect(*win).bottom() > 1080 - taskbar);
+            assert!(!hangs, "{taskbar} {turn}");
+            rig = rig.again(bar.clone(), look());
+            assert_eq!(all.map(|win| rig.rect(win)), was, "{taskbar} {turn}");
+        }
+    }
+}
+
+/// Even with some windows moved by hand, keeping the known strip saves placements.
 #[test]
 fn a_strip_that_is_kept_free_moves_nothing_by_itself() {
     let mut spared = 0;
@@ -746,7 +818,8 @@ fn a_strip_that_is_kept_free_moves_nothing_by_itself() {
         let bars = |roll: &mut dyn FnMut(usize) -> usize| {
             [(); 4].map(|()| [0, 0, 0, 10, 26, 40, 119, 130][roll(8)])
         };
-        let mut old = start(FakeDesk::new(), with_bars(bars(&mut roll)));
+        let known = with_bars(bars(&mut roll));
+        let mut old = start(FakeDesk::new(), known.clone());
         for name in ["1", "2", "3"] {
             old.ask(Ask::FocusWorkspace(name.into()));
             for _ in 0..2 + roll(3) {
@@ -769,7 +842,8 @@ fn a_strip_that_is_kept_free_moves_nothing_by_itself() {
         let there: Vec<Rect> = all.iter().map(|win| desk.rect(*win)).collect();
         // Most of the time there is none yet.
         let now = with_bars(if roll(3) > 0 { [0; 4] } else { bars(&mut roll) });
-        let mut new = start(desk, now.clone());
+        let (mut settling, first) = starting(now.clone(), &known);
+        let mut new = start(desk, first);
         let moved = |rig: &Rig| {
             let is = all.iter().map(|win| rig.rect(*win));
             is.zip(&there).filter(|(is, was)| is != *was).count()
@@ -777,13 +851,12 @@ fn a_strip_that_is_kept_free_moves_nothing_by_itself() {
         let with = moved(&new);
         for win in &all {
             let rect = new.rect(*win);
-            let inside = now.iter().any(|m| rect.within(&m.work) == rect);
-            assert!(inside, "{seed}: {rect:?} is out of {now:?}");
+            let inside = known.iter().any(|m| rect.within(&m.work) == rect);
+            assert!(inside, "{seed}: {rect:?} is out of {known:?}");
         }
-        // Turned and turned back they are laid anew, and in all there is.
-        for win in &all {
-            new.ask(Ask::ToggleSplit(*win));
-            new.ask(Ask::ToggleSplit(*win));
+        // The shell failed, so the room is given back.
+        if let Some(real) = settling.shell(new.now, false) {
+            new.start(real.set);
         }
         let without = moved(&new);
         assert!(with <= without, "{seed}: {with} moved, and not {without}");
@@ -794,11 +867,12 @@ fn a_strip_that_is_kept_free_moves_nothing_by_itself() {
 
 /// The user has switched it off, or the shell does not start. Its strip is no hole for ever.
 #[test]
-fn the_strip_of_a_bar_that_never_comes_is_filled_with_the_next_tile() {
+fn the_strip_of_a_bar_that_never_comes_is_filled_when_the_shell_ends() {
     let mut old = start(FakeDesk::new(), with_bars([26, 0, 0, 0]));
     let windows = ["one", "two"].map(|name| old.open(name));
     let tops = |rig: &Rig| windows.map(|win| rig.rect(win).y);
-    let mut new = old.again(with_bars([0; 4]), look());
+    let (mut settling, first) = starting(with_bars([0; 4]), &with_bars([26, 0, 0, 0]));
+    let mut new = old.again(first.clone(), look());
     assert_eq!(tops(&new), [36, 36]);
     // Something about the other monitor is no news here.
     new.ask(Ask::FocusMonitor(B));
@@ -806,11 +880,14 @@ fn the_strip_of_a_bar_that_never_comes_is_filled_with_the_next_tile() {
     assert_eq!(tops(&new), [36, 36]);
     new.ask(Ask::FocusMonitor(A));
     new.open("three");
+    assert_eq!(tops(&new), [36, 36]);
+    new.start(settling.shell(new.now, false).unwrap().set);
     assert_eq!(tops(&new), [10, 10]);
 
     // Or there is another bar now.
-    let mut new = old.again(with_bars([0; 4]), look());
-    new.start(with_bars([40, 0, 0, 0]));
+    let (mut settling, first) = starting(with_bars([0; 4]), &first);
+    let mut new = old.again(first, look());
+    report(&mut new, &mut settling, with_bars([40, 0, 0, 0]));
     assert_eq!(tops(&new), [50, 50]);
 }
 

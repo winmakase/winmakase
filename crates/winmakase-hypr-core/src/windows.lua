@@ -22,9 +22,6 @@ if #winmakase.agents > 0 then
   })
 end
 
--- Windows' terminals copy and paste with Ctrl+Shift too.
-o.window("(WindowsTerminal|mintty|conhost)", { tag = "+terminal" })
-
 -- A VPN's window with its state. Omarchy has rules like this for the apps it knows, and nothing
 -- about this one tells that it is no tile.
 o.window("^(Viscosity)$", { float = true, center = true })

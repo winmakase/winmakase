@@ -3,15 +3,15 @@
 //! Windows gives ids out again, so an id alone may be somebody else's by now.
 //! Nothing here finds a process by its name.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ffi::OsString;
 use std::io::{self, Read};
 use std::mem::{size_of, zeroed};
 use std::os::windows::ffi::OsStringExt as _;
+use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::ptr::null;
-use std::sync::mpsc;
+use std::ptr::{null, null_mut};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -24,6 +24,7 @@ use windows_sys::Win32::Foundation::{
 };
 use windows_sys::Win32::Security::{TOKEN_DUPLICATE, TOKEN_QUERY};
 use windows_sys::Win32::System::Environment::{CreateEnvironmentBlock, DestroyEnvironmentBlock};
+use windows_sys::Win32::System::Pipes::PeekNamedPipe;
 use windows_sys::Win32::System::ProcessStatus::{
     EnumProcesses, GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS,
 };
@@ -63,8 +64,28 @@ impl Drop for Held {
     }
 }
 
+impl AsRawHandle for Held {
+    fn as_raw_handle(&self) -> HANDLE {
+        self.0
+    }
+}
+
 impl Held {
-    fn open(id: u32, access: u32) -> Option<Self> {
+    pub fn end(&self) {
+        // SAFETY: only used with a retained launch or verified recovery handle.
+        unsafe { TerminateProcess(self.0, 1) };
+    }
+
+    pub fn wait(&self, seconds: u32) -> bool {
+        self.wait_for(Duration::from_secs(seconds.into()))
+    }
+
+    pub fn wait_for(&self, limit: Duration) -> bool {
+        // SAFETY: we own the process handle for the whole wait.
+        unsafe { WaitForSingleObject(self.0, limit.as_millis() as u32) == WAIT_OBJECT_0 }
+    }
+
+    pub(crate) fn open(id: u32, access: u32) -> Option<Self> {
         // SAFETY: no pointers; a null handle is a failure.
         let handle = unsafe { OpenProcess(access | PROCESS_QUERY_LIMITED_INFORMATION, 0, id) };
         (!handle.is_null()).then_some(Self(handle))
@@ -163,6 +184,12 @@ impl Process {
             .then_some(held)
     }
 
+    /// Only after matching the recorded launch to our installed program.
+    pub(crate) fn reclaim(&self) -> Option<Held> {
+        self.watch()?;
+        self.same(PROCESS_SYNCHRONIZE | PROCESS_TERMINATE)
+    }
+
     /// One of ours, to be waited for.
     pub fn hold(&self) -> Option<Held> {
         self.same(PROCESS_SYNCHRONIZE)
@@ -239,6 +266,73 @@ pub fn all() -> Vec<Process> {
         .collect()
 }
 
+/// The names that a program of ours can have, as the list of processes gives
+/// them: what was packed, the commands' other names, and what setup copied
+/// from Git, bash among it, which no package lists.
+pub(crate) fn script_names(app: &Path) -> Option<HashSet<String>> {
+    let mut names = HashSet::new();
+    for path in crate::files::packed(app)
+        .into_iter()
+        .chain(crate::files::commands(app)?)
+        .chain(crate::git::files(app))
+    {
+        let name = Path::new(&path).file_name()?.to_str()?.to_ascii_lowercase();
+        if let Some(stem) = name.strip_suffix(".exe") {
+            names.insert(stem.to_owned());
+        }
+    }
+    Some(names)
+}
+
+/// One look, after the bar, its helpers and the window manager have ended.
+/// Only a program with one of our names can be ours. Keep every other parent
+/// in the snapshot without opening it: it can be the user's terminal, even
+/// when its child runs our copy of bash.
+pub(crate) fn scripts(
+    names: &HashSet<String>,
+    app: &Path,
+    keeper: &Process,
+    exclude: &[u32],
+) -> Option<Vec<(Process, Held)>> {
+    let mut tree = BTreeMap::new();
+    let ok = each(&mut |item| {
+        if !item.here {
+            return;
+        }
+        let part = if names.contains(item.name) {
+            Process::look(item.id, item.name)
+                .filter(|p| p.started == item.started && is_below(&p.path, app))
+        } else {
+            None
+        };
+        tree.insert(item.id, (item.parent, item.started, part));
+    });
+    if !ok || tree.get(&keeper.id)?.1 != keeper.started {
+        return None;
+    }
+    let mut scripts = Vec::new();
+    'part: for (&id, &(mut parent, mut birth, ref candidate)) in &tree {
+        let Some(process) = candidate else { continue };
+        if birth < keeper.started || exclude.contains(&id) || process.path.parent() == Some(app) {
+            continue;
+        }
+        while let Some(&(above, started, ref owner)) = tree.get(&parent) {
+            // A later birth means the parent is gone and its number reused.
+            if started > birth || parent == keeper.id {
+                break;
+            }
+            if started == birth || owner.is_none() {
+                continue 'part;
+            }
+            (parent, birth) = (above, started);
+        }
+        if let Some(held) = process.reclaim() {
+            scripts.push((process.clone(), held));
+        }
+    }
+    Some(scripts)
+}
+
 /// Those with one of these file names, without looking at every other process.
 /// The keeper asks this once a second.
 pub fn named(names: &[&str]) -> Vec<Process> {
@@ -297,6 +391,7 @@ struct Listed<'a> {
     id: u32,
     /// Which one started it, whether or not that still runs.
     parent: u32,
+    started: u64,
     /// Its file's name in small letters and without `.exe`.
     name: &'a str,
     /// Whether it is on our desktop.
@@ -342,6 +437,9 @@ fn each(tell: &mut dyn FnMut(Listed)) -> bool {
             id: entry.UniqueProcessId as usize as u32,
             // Windows' own header calls it `InheritedFromUniqueProcessId`.
             parent: entry.Reserved2 as usize as u32,
+            // CreateTime, 32 bytes into SYSTEM_PROCESS_INFORMATION. Check
+            // against the keeper's own GetProcessTimes before using this list.
+            started: u64::from_le_bytes(entry.Reserved1[24..32].try_into().unwrap()),
             name: name.trim_end_matches(".exe"),
             here: !known || entry.SessionId == ours,
         });
@@ -442,6 +540,16 @@ pub fn start(
     folder: &Path,
     environment: &Environment,
 ) -> Result<Process, String> {
+    start_held(role, program, arguments, folder, environment).map(|(process, _)| process)
+}
+
+pub(crate) fn start_held(
+    role: &str,
+    program: &Path,
+    arguments: &[&str],
+    folder: &Path,
+    environment: &Environment,
+) -> Result<(Process, Held), String> {
     let words = std::iter::once(program.to_string_lossy().into_owned())
         .chain(arguments.iter().map(|a| (*a).to_owned()));
     let line: Vec<String> = words.map(|word| quote(&word)).collect();
@@ -479,9 +587,16 @@ pub fn start(
             ) != 0
             {
                 CloseHandle(made.hThread);
-                let _open = Held(made.hProcess);
-                return Process::look(made.dwProcessId, role)
-                    .ok_or_else(|| format!("{} ended at once", program.display()));
+                let held = Held(made.hProcess);
+                if let Some(process) = Process::look(made.dwProcessId, role)
+                    && !process.path.as_os_str().is_empty()
+                {
+                    return Ok((process, held));
+                }
+                if !held.ended() {
+                    held.end();
+                }
+                return Err(format!("{} ended at once", program.display()));
             }
         }
     }
@@ -502,6 +617,17 @@ pub struct Ran {
 impl Ran {
     pub fn well(&self) -> bool {
         self.code == Some(0)
+    }
+
+    /// A command that answers a question owes us more than a successful exit.
+    pub fn into_answer(self, what: impl std::fmt::Display) -> Result<String, String> {
+        if !self.well() {
+            Err(format!("{what}: {}", self.why()))
+        } else if self.said.is_empty() {
+            Err(format!("{what} gave no answer"))
+        } else {
+            Ok(self.said)
+        }
     }
 
     pub fn why(&self) -> String {
@@ -526,6 +652,35 @@ pub fn tar(arguments: &[&str], input: Stdio, folder: &Path, limit: Duration) -> 
     let windows = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
     let tar = Path::new(&windows).join(r"System32\tar.exe");
     run(&tar, arguments, input, folder, &Place::plain(), limit)
+}
+
+/// Read only what is already in the pipe. A descendant can keep the write end open
+/// indefinitely, even after the program we asked has given its whole answer.
+fn drain(pipe: &mut (impl Read + AsRawHandle), bytes: &mut Vec<u8>) -> io::Result<bool> {
+    let mut count = 0;
+    // SAFETY: the pipe stays open for the call. Only the byte count is requested.
+    let ok = unsafe {
+        PeekNamedPipe(
+            pipe.as_raw_handle(),
+            null_mut(),
+            0,
+            null_mut(),
+            &mut count,
+            null_mut(),
+        )
+    };
+    if ok == 0 {
+        let error = io::Error::last_os_error();
+        return match error.kind() {
+            io::ErrorKind::BrokenPipe => Ok(false),
+            _ => Err(error),
+        };
+    }
+    // We are the only reader. A writer can add bytes but cannot take these back.
+    let start = bytes.len();
+    bytes.resize(start + count as usize, 0);
+    pipe.read_exact(&mut bytes[start..])?;
+    Ok(count != 0)
 }
 
 /// Run a program to its end, out of sight.
@@ -554,48 +709,113 @@ pub fn run(
         Ok(child) => child,
         Err(error) => return failed(error),
     };
-    // Read on threads of their own: a program that says much waits for its reader,
-    // and one it started may keep the pipe open after it.
-    let (send, said) = mpsc::channel();
-    let pipes: [Option<Box<dyn Read + Send>>; 2] = [
-        child.stdout.take().map(|pipe| Box::new(pipe) as _),
-        child.stderr.take().map(|pipe| Box::new(pipe) as _),
-    ];
-    for (at, pipe) in pipes.into_iter().enumerate() {
-        let (send, mut pipe) = (send.clone(), pipe.expect("both were asked for"));
-        std::thread::spawn(move || {
-            let mut bytes = Vec::new();
-            let _ = pipe.read_to_end(&mut bytes);
-            let _ = send.send((at, String::from_utf8_lossy(&bytes).trim().to_owned()));
-        });
-    }
+    let mut stdout = child.stdout.take().expect("stdout was piped");
+    let mut stderr = child.stderr.take().expect("stderr was piped");
+    let mut out = Vec::new();
+    let mut err = Vec::new();
     let end = Instant::now() + limit;
     let code = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break status.code().or(Some(-1)),
-            Ok(None) if Instant::now() < end => std::thread::sleep(Duration::from_millis(10)),
-            Ok(None) => {
-                let _ = child.kill();
-                break None;
-            }
+        // Check for exit first so the last read includes everything the child wrote.
+        let status = match child.try_wait() {
+            Ok(status) => status,
             Err(error) => return failed(error),
+        };
+        let read = match (drain(&mut stdout, &mut out), drain(&mut stderr, &mut err)) {
+            (Ok(a), Ok(b)) => a || b,
+            (Err(error), _) | (_, Err(error)) => {
+                let _ = child.kill();
+                return failed(error);
+            }
+        };
+        if let Some(status) = status {
+            break status.code().or(Some(-1));
+        }
+        if Instant::now() >= end {
+            let _ = child.kill();
+            break None;
+        }
+        if !read {
+            std::thread::sleep(Duration::from_millis(10));
         }
     };
-    let mut texts = [String::new(), String::new()];
-    for _ in 0..2 {
-        if let Ok((at, text)) = said.recv_timeout(Duration::from_secs(2)) {
-            texts[at] = text;
-        }
-    }
-    Ran {
-        code,
-        said: texts.join(" ").trim().to_owned(),
-    }
+    let out = String::from_utf8_lossy(&out);
+    let err = String::from_utf8_lossy(&err);
+    let said = match (out.trim(), err.trim()) {
+        ("", text) | (text, "") => text.to_owned(),
+        (out, err) => format!("{out} {err}"),
+    };
+    Ran { code, said }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_child_answers_before_its_descendant_closes_the_pipe() {
+        use std::io::Write as _;
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        const ROLE: &str = "WINMAKASE_PIPE_TEST";
+        let now = || {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_millis()
+        };
+        let this = std::env::current_exe().unwrap();
+        let only = [
+            "--exact",
+            "process::tests::a_child_answers_before_its_descendant_closes_the_pipe",
+        ];
+        match std::env::var(ROLE).as_deref() {
+            Ok("holder") => {
+                // Keep stdout open until the test lets go of stdin.
+                let _ = io::stdin().read(&mut [0]);
+                std::process::exit(0);
+            }
+            Ok("child") => {
+                writeln!(io::stdout(), "\noff").unwrap();
+                let holder = winmakase_start::quiet(&this)
+                    .args(only)
+                    .env(ROLE, "holder")
+                    .stderr(Stdio::null())
+                    .spawn()
+                    .unwrap();
+                drop(holder);
+                // Measure the wait for the pipes, not how long the two programs took to start.
+                writeln!(io::stderr(), "{}", now()).unwrap();
+                std::process::exit(0);
+            }
+            _ => {}
+        }
+        let (input, release) = io::pipe().unwrap();
+        let mut environment = Place::plain();
+        environment.insert(ROLE.into(), "child".into());
+        let answer = run(
+            &this,
+            &only,
+            input.into(),
+            &std::env::temp_dir(),
+            &environment,
+            Duration::from_secs(10),
+        );
+        drop(release);
+        assert!(answer.well(), "{}", answer.why());
+        assert!(
+            answer.said.split_whitespace().any(|word| word == "off"),
+            "{:?}",
+            answer.said
+        );
+        let ended: u128 = answer
+            .said
+            .split_whitespace()
+            .next_back()
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!(now().saturating_sub(ended) < 2000);
+    }
 
     #[test]
     fn another_process_with_the_same_id_is_not_the_one_written_down() {
@@ -678,6 +898,16 @@ mod tests {
         // Windows' own services are on the one that nobody sees, and don't let us ask them.
         let (_, services) = names.values().find(|(name, _)| name == "services").unwrap();
         assert!(!services && here("services") == none);
+    }
+
+    #[test]
+    fn a_snapshot_distinguishes_the_keeper_from_a_reused_number() {
+        let keeper = Process::this("keeper").unwrap();
+        let mut found = None;
+        assert!(each(&mut |p| if p.id == keeper.id {
+            found = Some(p.started)
+        }));
+        assert_eq!(found, Some(keeper.started));
     }
 
     #[test]

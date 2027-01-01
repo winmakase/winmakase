@@ -73,7 +73,8 @@ struct Asking {
     at: Millis,
     until: Millis,
     on: Focus,
-    /// No call has been made for it yet.
+    /// The next step makes a call for it: none has been made yet, or a key of ours arrived
+    /// with somebody in front whom no look had seen.
     due: bool,
     /// With when it is dropped at the latest.
     held: Option<(Held, Millis)>,
@@ -137,6 +138,8 @@ struct Thinking {
     told: u64,
     /// [`Desk::class_of`]
     class_of: Option<fn(u64) -> String>,
+    /// Probed once, only if a style ever asks for composition.
+    draws_frames: Option<bool>,
 }
 
 /// What the log says of a window that the user takes along with the mouse. In microseconds.
@@ -321,7 +324,6 @@ impl Mind {
         mind.ended = true;
         mind.asking = None;
         mind.board.write(Typing::default());
-        mind.board.put_on_window(false);
         mind.board.put_playing(false);
     }
 
@@ -336,9 +338,14 @@ impl Mind {
         now: Millis,
         press: Option<Press>,
         held: Option<Held>,
-        ask: Ask,
+        mut ask: Ask,
     ) -> Result<(), Nonsense> {
         let mut mind = lock(&self.0);
+        if mind.draws_frames == Some(false)
+            && let Ask::Style(style) = &mut ask
+        {
+            style.frame = None;
+        }
         mind.heard += 1;
         let before = mind.profile.on().then(|| mind.core.wanted().clone());
         let what = ask.name();
@@ -438,7 +445,6 @@ impl Thinking {
         }
         if !self.ended {
             self.board.write(self.core.typing());
-            self.board.put_on_window(self.core.lies_on_window());
             self.board.put_playing(self.core.playing().is_some());
         }
         Ok(())
@@ -619,7 +625,10 @@ pub struct Noren<D: Desk> {
 impl<D: Desk> Noren<D> {
     pub fn new(desk: D) -> Self {
         let mind = Mind::default();
-        lock(&mind.0).class_of = Some(D::class_of);
+        {
+            let mut thinking = lock(&mind.0);
+            thinking.class_of = Some(D::class_of);
+        }
         Self {
             mind,
             hands: Reconciler::new(),
@@ -722,11 +731,26 @@ impl<D: Desk> Noren<D> {
 
     /// When it moved, in microseconds on the profile clock, if known.
     pub fn pointer_at(&mut self, now: Millis, moved_at: Option<u64>) -> bool {
+        self.pointer_from(now, moved_at, None)
+    }
+
+    /// A hook reports the destination before Windows moves the cursor. The ordinary
+    /// pointer can still be at the previous place, even on its last report.
+    pub fn pointer_from(
+        &mut self,
+        now: Millis,
+        moved_at: Option<u64>,
+        motion: Option<(u64, (i32, i32))>,
+    ) -> bool {
         let pressed = lock(&self.mind.0).core.reaches();
-        let Some(under) = self.desk.under(pressed) else {
+        let Some(under) = self.desk.under(pressed.or(motion.map(|(_, at)| at))) else {
             return false;
         };
         let mut mind = lock(&self.mind.0);
+        // A release and another press can get here while the desk looks.
+        if mind.core.button() != motion.map(|(button, _)| button) {
+            return false;
+        }
         let (before, here) = (mind.core.request(), mind.core.here());
         let had = mind.core.in_hand();
         let was = had.map(|win| (win, mind.core.wanted().clone()));
@@ -829,21 +853,35 @@ impl<D: Desk> Noren<D> {
     /// Has Windows draw the edges of windows as they are to be now. Returns those it refuses
     /// us for the first time, and why.
     fn trim(&mut self, now: Millis) -> Vec<(WinId, i32)> {
-        let trims = {
+        let high_contrast = self.desk.high_contrast();
+        let (trims, mut rings, blur) = {
             let mind = lock(&self.mind.0);
             if mind.core.shaken() {
+                drop(mind);
+                self.desk.rings(&[], false);
                 return Vec::new();
             }
-            self.edges.changes(now, &mind.core)
+            let blur = mind.core.style.frame.is_some() && mind.core.style.blur;
+            let (trims, rings) = self.edges.changes(now, &mind.core, high_contrast);
+            (trims, rings, blur)
         };
         let mut refused = Vec::new();
         for (win, trim) in trims {
             if let Err(error) = self.desk.trim(win, trim)
+                && !matches!(trim, crate::Trim::Caption(_))
                 && self.edges.deny(win)
             {
                 refused.push((win, error));
             }
         }
+        if !refused.is_empty() {
+            rings.retain(|ring| self.edges.allowed(ring));
+        }
+        rings.retain_mut(|r| {
+            r.blur = r.blur && self.desk.faded(r.win);
+            r.width > 0 || r.blur
+        });
+        self.desk.rings(&rings, blur);
         refused
     }
 
@@ -863,6 +901,7 @@ impl<D: Desk> Noren<D> {
 
     /// Gives the windows back the edges they had from Windows. For the end.
     pub fn untrim(&mut self) {
+        self.desk.rings(&[], false);
         for (win, trim) in self.edges.back() {
             // There is nobody left to do anything about one that refuses.
             let _ = self.desk.trim(win, trim);
@@ -875,10 +914,22 @@ impl<D: Desk> Noren<D> {
         if lock(&self.mind.0).core.reaches().is_some() {
             self.pointer(now);
         }
-        let (heard, start) = {
+        let (heard, start, probe) = {
             let mind = lock(&self.mind.0);
-            (mind.heard, mind.profile.micros())
+            let probe = mind.draws_frames.is_none() && mind.core.style.frame.is_some();
+            (mind.heard, mind.profile.micros(), probe)
         };
+        if probe {
+            // The hand may have to start a compositor. Never hold the mind while it does.
+            let draws = self.desk.draws_frames();
+            let mut mind = lock(&self.mind.0);
+            mind.draws_frames = Some(draws);
+            if !draws {
+                let mut style = mind.core.style.clone();
+                style.frame = None;
+                mind.apply_quietly(now, Input::Ask(Ask::Style(style)));
+            }
+        }
         self.let_go();
         let sight = self.desk.seen();
         self.let_go();
@@ -1201,14 +1252,21 @@ impl<D: Desk> Noren<D> {
     /// A key of ours has arrived. It is Windows' leave to move the focus, and that goes to
     /// what is asked for at this moment, whatever it was pressed for.
     pub fn key(&mut self, now: Millis) {
+        let newer = self.desk.front_changed();
         let (number, on) = {
-            let mind = lock(&self.mind.0);
-            let asking = mind.asking.as_ref();
+            let mut mind = lock(&self.mind.0);
+            let asking = mind.asking.as_mut();
             // One no call has been made for yet has its turn first.
             let refused = asking.filter(|a| !a.due && a.asked.key != Key::No && now < a.until);
             let Some(asking) = refused else {
                 return;
             };
+            // It may be the user who has gone elsewhere, or Windows that had nobody to put in front.
+            // The next look tells, and if this still stands the key lets that step make the call.
+            asking.due = newer;
+            if newer {
+                return;
+            }
             (asking.number, asking.on)
         };
         let insisted = self.desk.again(on);

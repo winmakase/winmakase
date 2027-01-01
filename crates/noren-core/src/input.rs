@@ -1,7 +1,7 @@
 //! Everything that goes into the core.
 
 use crate::berth::Berth;
-use crate::edge::Outline;
+use crate::edge::{Frame, Outline};
 use crate::geom::{Direction, Gaps, Rect, Shape};
 use std::fmt;
 use std::sync::Arc;
@@ -104,7 +104,7 @@ pub struct Seen {
     /// It takes no input itself until this window of its own is answered. Windows says
     /// which one that is.
     pub waits_for: Option<WinId>,
-    /// It has no border to resize it by.
+    /// It has no resize border or no maximise box.
     pub fixed: bool,
     /// It has a title bar, or draws one itself. A program takes it off to fill the screen.
     pub framed: bool,
@@ -114,6 +114,8 @@ pub struct Seen {
     pub elevated: bool,
     /// It asks not to be activated: it comes up without taking the keyboard from anybody.
     pub no_activate: bool,
+    /// The mouse goes through it to what lies under it.
+    pub through: bool,
     /// Always on top.
     pub on_top: bool,
     /// The user is dragging or resizing it.
@@ -145,6 +147,7 @@ impl Seen {
             maximized: false,
             elevated: false,
             no_activate: false,
+            through: false,
             on_top: false,
             moving: false,
             answering: true,
@@ -296,6 +299,11 @@ pub struct Style {
     /// The line around the window in front, and around the others.
     pub active: Outline,
     pub inactive: Outline,
+    /// None uses just the native one-pixel line.
+    pub frame: Option<Frame>,
+    /// The configured backdrop under translucent tiles.
+    pub blur: bool,
+    pub caption: Option<crate::Caption>,
     /// Tiles have square corners.
     pub square: bool,
 }
@@ -348,11 +356,19 @@ pub enum Ask {
     /// was full is small first and has its middle there.
     PickUp {
         at: (i32, i32),
+        /// A press followed by the mouse hook, if there is one.
+        button: Option<u64>,
+    },
+    /// Size the window under the pointer until PutDown, leaving a tile in its tree.
+    StartResize {
+        at: (i32, i32),
+        button: Option<u64>,
     },
     /// Has let go of it there, or wherever the mouse was last. One that was a tile is one again,
     /// in half of the tile there.
     PutDown {
         at: Option<(i32, i32)>,
+        button: Option<u64>,
     },
     /// A Super chord was pressed in this window. The user is leaving it.
     Leave(u64),
@@ -422,6 +438,7 @@ impl Ask {
             Self::Close(..) => "Close",
             Self::Float { .. } => "Float",
             Self::PickUp { .. } => "PickUp",
+            Self::StartResize { .. } => "StartResize",
             Self::PutDown { .. } => "PutDown",
             Self::Leave(_) => "Leave",
             Self::Pin { .. } => "Pin",

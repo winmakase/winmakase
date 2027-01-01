@@ -507,9 +507,25 @@ pub fn current(data: &Path) -> Result<PathBuf, String> {
     }
 }
 
+/// Only when replacing the file or one of its links. A stop or handover
+/// leaves the notice alone. Watch the exact process with query rights only.
+pub fn wait_for_colours(app: &Path) {
+    let file = app.join(r"cmds\winmakase-tell-mode.exe");
+    for notice in process::named(&["winmakase-tell-mode"]) {
+        if process::is_same(&file, &notice.path)
+            && let Some(held) = notice.watch()
+        {
+            while !held.ended() {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        }
+    }
+}
+
 /// One program answers to all of Omarchy's commands, and gets a link for each name. A package
 /// lists the names it wants: the program may know some that are not ready.
 fn lay_out_commands(place: &Place, settings: &Settings) -> Result<(), String> {
+    wait_for_colours(&place.app);
     let folder = place.app.join("cmds");
     let program = folder.join("winmakase-omarchy.exe");
     let Some(names) = files::commands(&place.app) else {
@@ -549,6 +565,7 @@ pub fn will_unpack(place: &Place, folder: &Path) -> Result<(), String> {
         list.things.push(thing);
         save(&list, &file)?;
     }
+    wait_for_colours(folder);
     delete(folder)
 }
 
@@ -637,6 +654,16 @@ pub fn back() -> Result<bool, String> {
         .map_err(|error| format!("{}: {error}", program.display()))?;
     if done.success() {
         autostart::hand_to(&old.app)?;
+        let selected = Place {
+            app: old.app,
+            ..place
+        };
+        println!(
+            "Winmakase {} is selected for the next start. A running session keeps its current version. To switch now, run {} then {}.",
+            old.version,
+            typed(&selected, "stop"),
+            typed(&selected, "start")
+        );
     }
     Ok(done.success())
 }
@@ -809,6 +836,24 @@ pub fn remove(everything: bool) -> Result<bool, String> {
     }
     let list: Option<List> = read(&file)?;
     println!("Removing Winmakase");
+    // A plain stop leaves application colours in place. Return them before
+    // removing either the commands or the private state that holds the originals.
+    if place
+        .home()
+        .join(r".local\state\winmakase\theme-apps")
+        .is_dir()
+    {
+        let ran = place.run(
+            &Settings::default(),
+            r"cmds\winmakase-omarchy.exe",
+            &["give-back"],
+            10,
+        );
+        if ran.code != Some(0) {
+            println!("  Some programs may keep their last colours.");
+        }
+    }
+    wait_for_colours(&place.app);
     forget_windows(&place);
     let mut trouble = false;
     let mut note = |done: Result<(), String>| {

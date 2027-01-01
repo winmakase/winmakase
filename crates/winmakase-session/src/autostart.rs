@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::Path;
 
+use crate::check;
 use crate::place::Place;
 use crate::registry::{self, RUN};
 use crate::task;
@@ -39,6 +40,11 @@ fn in_run() -> bool {
 pub fn turn(place: &Place, on: bool) -> Result<Option<String>, String> {
     if !on {
         return forget().map(|()| None);
+    }
+    for finding in check::rights(place, check::Scope::Full) {
+        if let check::Finding::No(why) = finding {
+            return Err(why);
+        }
     }
     let _ = fs::remove_file(tries(place));
     let refused = task::put(&program(&place.app), true).err();

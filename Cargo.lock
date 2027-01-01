@@ -133,6 +133,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
 
 [[package]]
+name = "jsonc-parser"
+version = "0.34.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37d02357f104f0cb7ef2b2d8c18b814af0350311618e8741ffb201d834fcc3f7"
+
+[[package]]
 name = "libc"
 version = "0.2.189"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -219,14 +225,17 @@ dependencies = [
 
 [[package]]
 name = "noren-core"
-version = "1.0.3"
+version = "2.0.0"
 
 [[package]]
 name = "noren-win"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "noren-core",
+ "windows",
+ "windows-numerics",
  "windows-sys",
+ "winmakase-paths",
 ]
 
 [[package]]
@@ -608,8 +617,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "winmakase-colours"
+version = "2.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "windows-sys",
+]
+
+[[package]]
 name = "winmakase-hypr"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "noren-core",
  "noren-win",
@@ -624,7 +642,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-hypr-core"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "mlua",
  "noren-core",
@@ -637,9 +655,10 @@ dependencies = [
 
 [[package]]
 name = "winmakase-omarchy"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "jiff-tzdb",
+ "jsonc-parser",
  "rqrr",
  "serde",
  "serde_json",
@@ -648,6 +667,7 @@ dependencies = [
  "windows-collections",
  "windows-core",
  "windows-sys",
+ "winmakase-colours",
  "winmakase-paths",
  "winmakase-profile",
  "winmakase-start",
@@ -656,11 +676,11 @@ dependencies = [
 
 [[package]]
 name = "winmakase-paths"
-version = "1.0.3"
+version = "2.0.0"
 
 [[package]]
 name = "winmakase-profile"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "windows-sys",
  "winmakase-start",
@@ -668,7 +688,7 @@ dependencies = [
 
 [[package]]
 name = "winmakase-session"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -676,6 +696,7 @@ dependencies = [
  "windows",
  "windows-core",
  "windows-sys",
+ "winmakase-colours",
  "winmakase-paths",
  "winmakase-profile",
  "winmakase-start",
@@ -683,11 +704,11 @@ dependencies = [
 
 [[package]]
 name = "winmakase-start"
-version = "1.0.3"
+version = "2.0.0"
 
 [[package]]
 name = "winmakase-stats"
-version = "1.0.3"
+version = "2.0.0"
 dependencies = [
  "serde_json",
  "windows",

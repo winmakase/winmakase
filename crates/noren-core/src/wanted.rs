@@ -2,18 +2,22 @@
 
 use crate::geom::Rect;
 use crate::input::{Focus, Millis, MonitorId, Reason, Title, WinId, Wished, WorkspaceId};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 /// A window of our own. The desk makes them, in the order `Wanted` lists them,
-/// and they keep that order: only other programs' windows are ever moved.
+/// and they keep that relative order, including when first set among existing windows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Surface {
     /// Never shown. Special windows go right after the last of them.
     Anchor(MonitorId),
+    /// Pinned windows and the special workspace share a stroke surface.
+    SpecialRings(MonitorId),
     /// Darkens what is under a special workspace. The other visible windows go
     /// right after the last of them, whether or not any is showing.
     Dimmer(MonitorId),
+    FloatingRings(MonitorId),
+    TileRings(MonitorId),
     Backdrop(MonitorId),
     /// What lies under it does not paint.
     Sheet(MonitorId),
@@ -32,6 +36,7 @@ pub struct Stage {
     pub rect: Rect,
     /// The dimmer shows.
     pub dim: bool,
+    pub frames: bool,
     /// A program has this monitor to itself. What is ours there stays as it is, and what is not
     /// there is not made.
     pub let_out: bool,
@@ -46,7 +51,9 @@ pub struct Wanted {
     pub rects: BTreeMap<WinId, Rect>,
     /// None of these is to be maximised for Windows. One that floats may be, and one that fills its
     /// monitor.
-    pub tiles: BTreeSet<WinId>,
+    pub tiles: BTreeMap<WinId, WorkspaceId>,
+    /// The workspace whose splits the user is moving by hand.
+    pub sizing: Option<WorkspaceId>,
     pub stages: Vec<Stage>,
     /// Another number for a window each time somebody acts on it or the layout has another
     /// place for it. If it was given up on it is asked again then.

@@ -17,28 +17,43 @@ use windows_sys::core::{PCWSTR, w};
 const SOLID: u8 = u8::MAX;
 /// The keeper looks for it, too, to see that none is left behind.
 const PROPERTY: PCWSTR = w!("noren-glass");
+// Both marks mean that we changed the alpha. Only the second lets us remove
+// the layered style: consoles, for example, can have it before we arrive.
+const HAD_LAYER: usize = 1;
+const ADDED_LAYER: usize = 2;
 /// We end, and every window is to be solid from now on.
 static OVER: Mutex<bool> = Mutex::new(false);
 
-type Refused = fn(Hwnd, io::Error);
+type Finished = fn(Hwnd, io::Result<()>);
+
+/// A program can have a layered window of its own or have removed our layer.
+pub(crate) fn faded(hwnd: Hwnd) -> bool {
+    let w = raw(hwnd);
+    let (mut alpha, mut flags) = (SOLID, 0);
+    // SAFETY: the handle can have gone, and the two outputs are local.
+    unsafe {
+        !GetPropW(w, PROPERTY).is_null()
+            && GetLayeredWindowAttributes(w, std::ptr::null_mut(), &mut alpha, &mut flags) != 0
+            && flags & LWA_ALPHA != 0
+            && alpha != SOLID
+    }
+}
 
 /// Makes a window as solid as asked, 255 being solid. Returns before it is done: Windows waits for
 /// the window's own program to take note the first time, and one that is starting up or stuck can
 /// be long about it.
-pub fn fade(hwnd: Hwnd, alpha: u8, refused: Refused) {
-    static QUEUE: OnceLock<Sender<(Hwnd, u8, Refused)>> = OnceLock::new();
+pub fn fade(hwnd: Hwnd, alpha: u8, finished: Finished) {
+    static QUEUE: OnceLock<Sender<(Hwnd, u8, Finished)>> = OnceLock::new();
     let queue = QUEUE.get_or_init(|| {
-        let (send, inbox) = channel::<(_, _, Refused)>();
+        let (send, inbox) = channel::<(_, _, Finished)>();
         std::thread::spawn(move || {
-            for (hwnd, alpha, refused) in inbox {
-                if let Err(error) = set(hwnd, alpha, &OVER) {
-                    refused(hwnd, error);
-                }
+            for (hwnd, alpha, finished) in inbox {
+                finished(hwnd, set(hwnd, alpha, &OVER));
             }
         });
         send
     });
-    let _ = queue.send((hwnd, alpha, refused));
+    let _ = queue.send((hwnd, alpha, finished));
 }
 
 fn set(hwnd: Hwnd, alpha: u8, over: &Mutex<bool>) -> io::Result<()> {
@@ -48,10 +63,16 @@ fn set(hwnd: Hwnd, alpha: u8, over: &Mutex<bool>) -> io::Result<()> {
     unsafe {
         let style = GetWindowLongPtrW(window, GWL_EXSTYLE);
         let layered = style & WS_EX_LAYERED as isize != 0;
-        if !layered && alpha == SOLID {
+        let mark = GetPropW(window, PROPERTY) as usize;
+        if alpha == SOLID && mark == 0 {
             return Ok(());
         }
-        if layered && GetPropW(window, PROPERTY).is_null() {
+        if !layered && alpha == SOLID {
+            // The program has already removed the style.
+            RemovePropW(window, PROPERTY);
+            return Ok(());
+        }
+        if layered && mark == 0 {
             // Some programs do their own transparency this way, and ours would break it. One that
             // only says it is solid has none to lose.
             let (mut key, mut now, mut flags) = (0, 0, 0);
@@ -71,7 +92,12 @@ fn set(hwnd: Hwnd, alpha: u8, over: &Mutex<bool>) -> io::Result<()> {
         }
         // First, as we may be killed right after. Until it has been told how solid it is, a
         // window with this style is not drawn at all.
-        if SetPropW(window, PROPERTY, 1 as _) == 0 {
+        let ownership = if !layered || mark == ADDED_LAYER {
+            ADDED_LAYER
+        } else {
+            HAD_LAYER
+        };
+        if SetPropW(window, PROPERTY, ownership as _) == 0 {
             return Err(io::Error::last_os_error());
         }
         if !layered {
@@ -83,11 +109,17 @@ fn set(hwnd: Hwnd, alpha: u8, over: &Mutex<bool>) -> io::Result<()> {
             0 => Err(io::Error::last_os_error()),
             _ => Ok(()),
         };
-        if done.is_err() && !layered {
-            SetWindowLongPtrW(window, GWL_EXSTYLE, style);
-        }
         if done.is_err() || alpha == SOLID {
             RemovePropW(window, PROPERTY);
+        }
+        // Changing styles may wait for the window. Never hold up the way
+        // out behind it. Preserve any other style changes since the fade.
+        drop(over);
+        if ownership == ADDED_LAYER && (alpha == SOLID || done.is_err()) {
+            let current = GetWindowLongPtrW(window, GWL_EXSTYLE);
+            if current & WS_EX_LAYERED as isize != 0 {
+                SetWindowLongPtrW(window, GWL_EXSTYLE, current & !(WS_EX_LAYERED as isize));
+            }
         }
         done
     }
@@ -170,6 +202,27 @@ mod tests {
         }
         let all = || vec![ours, its_own, plain];
         let (goes_on, over) = (Mutex::new(false), Mutex::new(true));
+        // An opaque rule gives an ordinary window back its original drawing
+        // style. A console that was already layered must keep its own.
+        let layered =
+            |hwnd| unsafe { GetWindowLongPtrW(raw(hwnd), GWL_EXSTYLE) as u32 & WS_EX_LAYERED != 0 };
+        unsafe {
+            SetWindowLongPtrW(raw(plain), GWL_EXSTYLE, WS_EX_LAYERED as isize);
+            SetLayeredWindowAttributes(raw(plain), 0, SOLID, LWA_ALPHA);
+        }
+        for hwnd in [ours, plain] {
+            for alpha in [251, 245, SOLID] {
+                set(hwnd, alpha, &goes_on).unwrap();
+            }
+        }
+        assert!(!layered(ours));
+        assert!(layered(plain));
+        assert_eq!(alpha(plain), Some(SOLID));
+        set(plain, 245, &goes_on).unwrap();
+        // The program removes its layer before the next rule takes effect.
+        unsafe { SetWindowLongPtrW(raw(plain), GWL_EXSTYLE, 0) };
+        set(plain, SOLID, &goes_on).unwrap();
+        assert_eq!(solid(all()), 0);
         for _ in 0..2 {
             set(ours, 153, &goes_on).unwrap();
             assert!(set(its_own, 153, &goes_on).is_err());
@@ -192,7 +245,8 @@ mod tests {
         assert_eq!([solid(all()), solid(all())], [1, 0]);
         // Its turn comes when we have ended.
         set(plain, 153, &over).unwrap();
-        assert_eq!((alpha(plain), solid(all())), (Some(SOLID), 0));
+        assert!(!layered(plain));
+        assert_eq!(solid(all()), 0);
         for hwnd in all() {
             // SAFETY: the window is ours.
             unsafe { DestroyWindow(raw(hwnd)) };

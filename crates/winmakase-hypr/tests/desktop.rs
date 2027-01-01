@@ -108,6 +108,7 @@ impl Desktop {
             instead,
             unsure: false,
             at: None,
+            button: None,
         };
         self.press_with(keys, Some(front))
     }
@@ -205,13 +206,44 @@ hl.bind("SUPER + CTRL + RETURN", hl.dsp.window.close(), { description = "Herdr" 
 
 /// Where a config finds them, as Omarchy's does.
 fn omarchy(name: &str) -> String {
+    omarchy_with(name, DEFAULTS)
+}
+
+fn omarchy_with(name: &str, module: &str) -> String {
     let config = format!("winmakase-hypr-{}-{name}", std::process::id());
     let defaults = std::env::temp_dir().join(config).join("default/hypr");
     std::fs::create_dir_all(&defaults).unwrap();
-    std::fs::write(defaults.join("omarchy.lua"), DEFAULTS).unwrap();
+    std::fs::write(defaults.join("omarchy.lua"), module).unwrap();
     let keyboard = "return { key = function(keysym) return keysym end }";
     std::fs::write(defaults.join("keyboard.lua"), keyboard).unwrap();
     "require('default.hypr.omarchy')\n".to_owned()
+}
+
+#[test]
+fn windows_terminals_are_tagged_before_the_default_opacity_rule() {
+    let rules = r#"
+hl.window_rule({ match = { tag = "terminal" }, opacity = "0.985 0.96", tag = "+transparent-window" })
+"#;
+    let start = omarchy_with("terminal-opacity", &(DEFAULTS.to_owned() + rules));
+    let mut mock = Mock::new(1);
+    for (n, class) in ["WindowsTerminal", "mintty", "conhost"]
+        .into_iter()
+        .enumerate()
+    {
+        mock.open(0x2001 + n as u64, class, "test", "1");
+    }
+    let desktop = desktop_on(mock, "terminal-opacity", &start);
+    for address in ["0x2001", "0x2002", "0x2003"] {
+        for (prop, want) in [("opacity", "0.985"), ("opacity_inactive", "0.96")] {
+            assert_eq!(
+                desktop
+                    .server
+                    .answer(&format!("getprop address:{address} {prop}")),
+                want,
+                "{address}"
+            );
+        }
+    }
 }
 
 /// The binds of Tab, which windows.lua leaves to Omarchy or takes away.
@@ -441,12 +473,24 @@ fn the_list_of_keys_says_what_each_does_here() {
     let gone = [
         words("SUPER + L", "Cycle workspace layout"),
         words("XF86Display", "Cycle workspace layout"),
-        does("SUPER + ALT + code:10", "Switch to group window 1", "hl.dsp.group.active({ index = 1 })"),
-        does("SUPER + CTRL + LEFT", "Move grouped window focus left", "hl.dsp.group.prev()"),
-        does("SUPER + ALT + UP", "Move window to group on top", "hl.dsp.window.move({ into_group = 'u' })"),
-        "hl.bind('SUPER + mouse:273', hl.dsp.window.resize(), { description = 'Resize window', mouse = true })\n".to_owned(),
+        does(
+            "SUPER + ALT + code:10",
+            "Switch to group window 1",
+            "hl.dsp.group.active({ index = 1 })",
+        ),
+        does(
+            "SUPER + CTRL + LEFT",
+            "Move grouped window focus left",
+            "hl.dsp.group.prev()",
+        ),
+        does(
+            "SUPER + ALT + UP",
+            "Move window to group on top",
+            "hl.dsp.window.move({ into_group = 'u' })",
+        ),
     ];
     let stay = [
+        "hl.bind('SUPER + mouse:273', hl.dsp.window.resize(), { description = 'Resize window', mouse = true })\n".to_owned(),
         does("SUPER + mouse:272", "Move window", "hl.dsp.window.drag()"),
         does(
             "SUPER + SHIFT + UP",
@@ -480,6 +524,7 @@ fn the_list_of_keys_says_what_each_does_here() {
     let count = |name: &str| listed.iter().filter(|listed| **listed == name).count();
     for name in [
         "Move window",
+        "Resize window",
         "Swap window up",
         "Lock system",
         "Cycle workspace layout",
@@ -503,12 +548,7 @@ fn the_list_of_keys_says_what_each_does_here() {
     ] {
         assert_eq!(count(name), 1, "{name} in {listed:?}");
     }
-    let untrue = [
-        "Set reminder",
-        "Show reminders",
-        "Monitor scaling up",
-        "Resize window",
-    ];
+    let untrue = ["Set reminder", "Show reminders", "Monitor scaling up"];
     let untrue = |name: &&str| untrue.contains(name) || name.contains("group");
     assert_eq!(listed.iter().find(|name| untrue(name)), None);
 }
@@ -727,6 +767,7 @@ end)"#;
 fn a_button_of_the_mouse_takes_a_window_along_or_does_nothing() {
     let config = r#"
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("SUPER + X", hl.dsp.window.close(), { mouse = true })
 hl.bind("SUPER + Y", hl.dsp.global("shell:it"), { mouse = true })
 hl.bind("SUPER + Z", hl.dsp.global("shell:it"))
@@ -741,6 +782,7 @@ hl.bind("SUPER + W", function() hl.dispatch(hl.dsp.window.drag()) end)
         on.map(|entry| entry.both).collect::<Vec<_>>()
     };
     assert_eq!(hears("SUPER + mouse:272"), [true]);
+    assert_eq!(hears("SUPER + mouse:273"), [true]);
     for never in ["SUPER + X", "SUPER + Y"] {
         assert!(hears(never).is_empty(), "{never}");
     }
@@ -754,10 +796,32 @@ hl.bind("SUPER + W", function() hl.dispatch(hl.dsp.window.drag()) end)
         instead: false,
         unsure: false,
         at,
+        button: Some(42),
     };
-    let up = Action::PickUp { at: (300, 200) };
+    let up = Action::PickUp {
+        at: (300, 200),
+        button: Some(42),
+        resize: false,
+    };
     assert_eq!(one.press_with("SUPER + mouse:272", Some(front)), [up]);
     assert_eq!(one.press_with("SUPER + W", Some(front)), []);
+    // A press over Start belongs to the bind too. The panel stays up when
+    // there is nothing to move. Only a live dispatch would ask it to leave.
+    one.server.core.borrow_mut().dry_run = false;
+    let panel = Front {
+        window: 0x2000,
+        ..front
+    };
+    for (keys, resize) in [("SUPER + mouse:272", false), ("SUPER + mouse:273", true)] {
+        assert_eq!(
+            one.press_with(keys, Some(panel)),
+            [Action::PickUp {
+                at: (300, 200),
+                button: Some(42),
+                resize,
+            }]
+        );
+    }
 }
 
 /// The chord before it asked for another window, and that one never came. What can be undone is
@@ -987,6 +1051,30 @@ hl.window_rule({ match = { tag = "transparent" }, opacity = "0.6 0.4" })
     );
     assert_eq!(faded(&mut desktop, &chrome), [(0x1002, 255)]);
     assert_eq!(faded(&mut desktop, &chrome), [(0x1002, 102)]);
+    // A tile lifted under blur is solid. Disabling blur while it is still
+    // floating restores the theme's alpha, without waiting for a focus change.
+    let blur = |desktop: &Desktop, on: bool| {
+        desktop.server.answer(&format!(
+            "eval hl.config({{ decoration = {{ blur = {{ enabled = {on} }} }} }})"
+        ));
+    };
+    let float = |desktop: &Desktop| {
+        desktop.server.answer("dispatch hl.dsp.window.float()");
+    };
+    blur(&desktop, true);
+    desktop.server.settle();
+    // The default dock requests blur too. That alone must leave the
+    // terminal on its ordinary opacity, even while it floats.
+    assert_eq!(faded(&mut desktop, &float), []);
+    desktop.server.core.borrow_mut().loaded.push((
+        desktop.directory.join("toggles/hypr/window-glassy.lua"),
+        Some(std::time::SystemTime::UNIX_EPOCH),
+    ));
+    assert_eq!(faded(&mut desktop, &|d| blur(d, false)), []);
+    assert_eq!(faded(&mut desktop, &|d| blur(d, true)), [(0x1001, 255)]);
+    assert_eq!(faded(&mut desktop, &|d| blur(d, false)), [(0x1001, 250)]);
+    assert_eq!(faded(&mut desktop, &|d| blur(d, true)), [(0x1001, 255)]);
+    assert_eq!(faded(&mut desktop, &float), [(0x1001, 250)]);
     // A film is watched solid.
     let fullscreen = |desktop: &Desktop| {
         desktop
@@ -995,6 +1083,11 @@ hl.window_rule({ match = { tag = "transparent" }, opacity = "0.6 0.4" })
     };
     assert_eq!(faded(&mut desktop, &fullscreen), [(0x1001, 255)]);
     assert_eq!(faded(&mut desktop, &|_| ()), []);
+    assert_eq!(faded(&mut desktop, &fullscreen), [(0x1001, 250)]);
+    let scratch = |d: &Desktop| {
+        assert_eq!(d.server.answer("dispatch hl.dsp.window.move({ workspace = 'special:scratchpad', follow = false, window = 'address:0x1002' })"), "ok");
+    };
+    assert_eq!(faded(&mut desktop, &scratch), [(0x1002, 255)]);
 }
 
 #[test]

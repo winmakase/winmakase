@@ -6,10 +6,14 @@ $vmPipe = $env:WINMAKASE_VM_LANE ?? "winmakase-$Place-lane"; $tar = "$env:WINDIR
 $seen = @{ at = [datetime]::MinValue }
 
 function Machine([string]$Word, [hashtable]$With = @{}) {
+  # The broker allows ten seconds for the whole line. Prepare the manifest before
+  # connecting and send it in one write, even when this PC is busy.
+  $json = ConvertTo-Json @{ who = $As; word = $Word; with = $With } -Depth 6 -Compress
+  $request = [Text.Encoding]::UTF8.GetBytes($json + [Environment]::NewLine)
   $c = [IO.Pipes.NamedPipeClientStream]::new('.', $vmPipe, 'InOut', 'Asynchronous, CurrentUserOnly')
   try {
     try { $c.Connect(5000) } catch { throw "the $Place lane is closed" }
-    $w = [IO.StreamWriter]::new($c); $w.WriteLine((ConvertTo-Json @{ who = $As; word = $Word; with = $With } -Depth 6 -Compress)); $w.Flush()
+    $c.Write($request, 0, $request.Length)
     $line = [IO.StreamReader]::new($c).ReadLineAsync(); if (-not $line.Wait(660000)) { throw "the $Place lane did not answer '$Word' in 11 minutes" }
     if (-not $line.Result) { throw "the $Place lane was closed in the middle of it" }
     $r = $line.Result | ConvertFrom-Json; if ($r.wrong) { throw $r.wrong }; $r.gave
@@ -22,7 +26,26 @@ function Place-Closed {
 }
 # Why the other PC can't be worked with just now although the lane is open, or nothing: it restarts, somebody is at it, or its Hyper-V is not up yet. It tells nobody when that is over, so it is asked.
 function Wait-Place { Start-Sleep 20 }
-function Place-Away { try { $s = Machine 'state'; if ($s.state -eq 'none') { $s.why ? $s.why : 'the other PC does not show its machine' } } catch { "the other PC does not answer: $_" } }
+# Sample the workstation before a VM ticket and again at boot, after staging.
+# The laptop Sandbox runs independently.
+$script:nextLoadCheck = [datetime]::MinValue
+function Get-GatePressure {
+  if ($Place -notlike 'vm*' -or (-not $Gate -and 'theme-editors-live' -notin $names)) { return }
+  $readings = @(Get-Counter -Counter '\Memory\Committed Bytes','\System\Processor Queue Length' -SampleInterval 2 -MaxSamples 2 -ErrorAction Stop)
+  if ($readings.Count -ne 2) { throw 'No host load reading' }
+  foreach ($sample in $readings) {
+    $values = $sample.CounterSamples
+    if ($values.Count -ne 2 -or $values[0].CookedValue -le 0 -or @($values | Where-Object Status -gt 1).Count) { throw 'Invalid host load reading' }
+    if ($values[0].CookedValue -ge 120GB) {
+      return ('host commit {0:N2} GiB, processor queue {1}' -f ($values[0].CookedValue / 1GB), $values[1].CookedValue)
+    }
+  }
+}
+function Place-Away {
+  if ($Gate -and $script:nextLoadCheck -gt (Get-Date)) { return 'waiting for the workstation' }
+  if ($pressure = Get-GatePressure) { $script:nextLoadCheck = (Get-Date).AddMinutes(2); return $pressure }
+  try { $s = Machine 'state'; if ($s.state -eq 'none') { $s.why ? $s.why : 'the other PC does not show its machine' } } catch { "the other PC does not answer: $_" }
+}
 # Something to do inside the machine. What it gives comes back as JSON.
 function In-Box([scriptblock]$Do, [object[]]$With = @()) { $said = Machine 'inside' @{ do = "$Do"; with = $With }; if ($said) { ConvertFrom-Json $said -NoEnumerate } }
 function Place-Name { $s = Machine 'state'; if ($s.made.name) { return $s.made.name }; "a Hyper-V machine, $($s.made.edition) $($s.made.build), $($s.made.processors) processors, $($s.made.memoryGB) GB, back at its checkpoint of $($s.made.made)" }
@@ -35,8 +58,13 @@ function End-Box($Id) { $null = Machine 'off' }
 function Reset-Box {
   $made = (Machine 'state').made; if (-not $made) { throw 'the machine is not built yet. Close it first' }
   $ends = if ($made.ends -is [datetime]) { $made.ends }; if ($ends -and $ends.Year -gt 2000 -and $ends -lt (Get-Date).AddDays(7)) { Say "this machine's Windows runs out on $($ends.ToString('d MMMM')): build it again with host/build-vm.ps1" | Out-Host } # often it names no day
+  $forKit = if ($Gate -and $endsItself) { Kit-Key }
+  while ($pressure = Get-GatePressure) {
+    Say "waiting before starting a guest: $pressure" | Out-Host
+    Start-Sleep -Seconds 120
+  }
   $id = "$([guid]::NewGuid())"; Write-Whole $record $id; Used $id $open # first, so that one that comes up and does not answer is known to be ours
-  $t = try { Machine 'back' @{ for = $(if ($Gate -and $endsItself) { Kit-Key }) } } catch { try { Stop-Box $id } catch { }; throw }
+  $t = try { Machine 'back' @{ for = $forKit } } catch { try { Stop-Box $id } catch { }; throw }
   $script:fromKept = [bool]$t.kept; Say "the machine runs $($t.runs) s after going back to its checkpoint$($t.kept ? ' with this kit' : '') and answers after $($t.answers) s. Its PC is $($t.busy) % busy" | Out-Host
   $id
 }

@@ -41,6 +41,8 @@ pub struct Settings {
     pub taskbar: Theirs,
     /// Windows' own notification banners, which come beside Omarchy's cards.
     pub banners: Theirs,
+    /// Whether the session's theme also colours applications.
+    pub theme_apps: bool,
     /// Whether every piece writes down how long it takes. See PRIVACY.md.
     pub profile: bool,
     /// The shell's own log with everything in it: window titles, notifications, typed
@@ -57,6 +59,7 @@ impl Default for Settings {
         Self {
             taskbar: TASKBAR,
             banners: BANNERS,
+            theme_apps: true,
             profile: false,
             full_logs: false,
             unknown: Vec::new(),
@@ -80,11 +83,15 @@ fn first() -> String {
 # Windows' Do Not Disturb on while Winmakase runs, or \"leave\" them.
 # banners = \"{}\"
 
+# Follow the desk theme in apps. Set to false to leave app colours alone.
+# theme_apps = {}
+
 # Set this to true to log timings, key bindings and program names. See PRIVACY.md.
 # profile = {}
 ",
         defaults.taskbar.word(),
         defaults.banners.word(),
+        defaults.theme_apps,
         defaults.profile
     )
 }
@@ -124,6 +131,7 @@ fn parse(text: &str) -> Result<Settings, toml::de::Error> {
             // key now, and whoever had Caps Lock is told.
             "super" => value.as_str() == Some("win"),
             "banners" => take(&mut settings.banners, value),
+            "theme_apps" => take(&mut settings.theme_apps, value),
             "profile" => take(&mut settings.profile, value),
             "full_logs" => take(&mut settings.full_logs, value),
             _ => false,
@@ -207,11 +215,22 @@ mod tests {
         for example in [
             "# taskbar = \"hide\"",
             "# banners = \"hide\"",
+            "# theme_apps = true",
             "# profile = false",
         ] {
             assert!(file.lines().any(|line| line == example), "{example}");
         }
         assert_eq!(parse(&file), Ok(Settings::default()));
+    }
+
+    #[test]
+    fn opting_out_of_app_colours_survives_other_session_choices() {
+        let old = "banners = \"leave\"\n";
+        let off = parse(&format!("{old}theme_apps = false")).unwrap();
+        assert!(off.unknown.is_empty());
+        assert_eq!(off.banners, Theirs::Leave);
+        assert!(parse(old).unwrap().theme_apps);
+        assert!(!off.theme_apps);
     }
 
     #[test]

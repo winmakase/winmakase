@@ -1,5 +1,5 @@
 ; The one-button installer. It carries the files and runs our own "winmakase setup" and "winmakase remove", which do the rest and undo it.
-; inno.ps1 compiles it, with: Version, From (the folder pack.ps1 made), To, and Signed (where the signed uninstaller goes).
+; inno.ps1 supplies Version, NumericVersion, From (the folder pack.ps1 made), To, and Signed (where the signed uninstaller goes).
 #define Id "{6C0F6B0E-3E0B-4F0D-9B5E-6A1D0A4E7C52}"
 
 [Setup]
@@ -9,7 +9,7 @@ AppVersion={#Version}
 AppVerName=Winmakase {#Version}
 AppPublisher=Winmakase
 AppPublisherURL=https://github.com/winmakase/winmakase
-VersionInfoVersion={#Version}
+VersionInfoVersion={#NumericVersion}
 ; For one user, and never asks for an administrator. The folder is not a choice, because it has to lie beside the settings.
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\Winmakase
@@ -28,6 +28,8 @@ UninstallDisplayName=Winmakase
 UninstallDisplayIcon={app}\{#Version}\winmakase.exe
 UninstallFilesDir={app}\uninstall
 WizardStyle=modern
+WizardImageFile={#Assets}\finish-100.png,{#Assets}\finish-150.png
+WizardSmallImageFile={#Assets}\small-100.png,{#Assets}\small-150.png
 Compression=lzma2
 SolidCompression=yes
 LZMANumBlockThreads=4
@@ -45,20 +47,22 @@ Source: "{#From}\winmakase.exe"; Flags: dontcopy
 Source: "{#From}\*"; DestDir: "{app}\{#Version}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Tasks]
-Name: path; Description: "Have winmakase in every terminal"
-Name: signin; Description: "Start Winmakase when I sign in to Windows"; Flags: unchecked; Check: First
-Name: banners; Description: "Show notifications only as Omarchy's cards, without a sound. While Winmakase runs, this turns on Windows' Do Not Disturb"; Check: Fresh
+Name: path; Description: "Add winmakase to PATH"
+Name: signin; Description: "Start Winmakase when I sign in"; Flags: unchecked; Check: First
+Name: banners; Description: "Use Do Not Disturb while Winmakase runs"; Check: Fresh
 ; Both are Omarchy's own way. For a quiet install without them: /MERGETASKS="!clipboard,!weather"
-Name: clipboard; GroupDescription: "Both are on in Omarchy. Untick what you don't want. You can change them later."; Description: "Clipboard history: brings back your last 500 copies. They stay in files on this PC, and copies that a password manager marks as secret are skipped."; Check: Fresh
-Name: weather; GroupDescription: "Both are on in Omarchy. Untick what you don't want. You can change them later."; Description: "Weather in the bar: every 15 minutes it asks geo.omarchy.org, wttr.in and open-meteo.com for your rough location and the forecast. They see your internet address."; Check: Fresh
+Name: clipboard; GroupDescription: "On by default in Omarchy. Uncheck to turn off."; Description: "Save up to 500 clipboard items on disk, including unmarked passwords"; Check: Fresh
+Name: weather; GroupDescription: "On by default in Omarchy. Uncheck to turn off."; Description: "Weather in the bar (shares your IP address with three services)"; Check: Fresh
 
 [Run]
-Filename: "{app}\{#Version}\winmakase-session.exe"; Parameters: "open"; Description: "Start Winmakase now. Ctrl+Alt+Shift+Backspace brings Windows' own desktop back"; Flags: postinstall nowait skipifsilent; Check: Worked
+Filename: "{app}\{#Version}\winmakase-session.exe"; Parameters: "open"; Description: "Start Winmakase now"; Flags: postinstall nowait skipifsilent; Check: Worked
 
 [Messages]
-SelectTasksLabel2=Choose what you want, then click Install.
-FinishedLabelNoIcons=Winmakase is installed. Start and stop it from the Start menu.%n%nWhile it runs, the Windows key by itself opens your apps, and Ctrl+Esc opens Start. The Windows taskbar is hidden. To keep it: winmakase taskbar leave
-FinishedLabel=Winmakase is installed. Start and stop it from the Start menu.%n%nWhile it runs, the Windows key by itself opens your apps, and Ctrl+Esc opens Start. The Windows taskbar is hidden. To keep it: winmakase taskbar leave
+WizardSelectTasks=Options
+SelectTasksDesc=
+SelectTasksLabel2=
+FinishedLabelNoIcons=Winmakase is installed.%n%nWhen it starts, the taskbar normally hides and windows can move.%n%nTo stop, press Ctrl+Alt+Shift+Backspace or open Start with Ctrl+Esc and choose Stop Winmakase.
+FinishedLabel=Winmakase is installed.%n%nWhen it starts, the taskbar normally hides and windows can move.%n%nTo stop, press Ctrl+Alt+Shift+Backspace or open Start with Ctrl+Esc and choose Stop Winmakase.
 
 [Code]
 var
@@ -154,8 +158,11 @@ var
   Said: String;
 begin
   Result := '';
-  if FileExists(ExpandConstant('{app}\{#Version}\winmakase.exe')) then
+  if FileExists(ExpandConstant('{app}\{#Version}\winmakase.exe')) then begin
     if not Ask('stop', Said) then Result := 'Nothing was installed, because Winmakase did not stop cleanly. Your ordinary desktop is back, and you can start Winmakase again from the Start menu. To install, try once more, and if it says the same, restart this PC first.' + #13#10#13#10 + Said;
+    if (Result = '') and not AskIn('{tmp}', 'wait-for-colours "' + ExpandConstant('{app}\{#Version}') + '"', Said) then
+      Result := 'Setup could not check whether the colour change finished.' + #13#10 + Said;
+  end;
 end;
 
 procedure CurStepChanged(Step: TSetupStep);

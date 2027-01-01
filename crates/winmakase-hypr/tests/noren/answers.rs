@@ -7,10 +7,57 @@ use winmakase_hypr::model::{Reason, Rect, WindowState};
 
 fn look() -> Look {
     Look {
-        border: false,
+        border_size: 0,
+        frame: false,
         square: false,
         ..Look::default()
     }
+}
+
+#[test]
+fn the_pinned_look_reaches_both_stops_and_zero_takes_away_the_whole_border() {
+    let config = r#"dofile(omarchy .. "/looknfeel.lua")"#;
+    let mut start = crate::start::Start::new(
+        "frame",
+        config,
+        vec![crate::rig::monitor(1, 96)],
+        &[(0, false), (0, false)],
+    );
+    start.settle();
+    {
+        let desk = start.desk.borrow();
+        let rings = &desk.desk().rings;
+        assert_eq!(rings.len(), 2);
+        let active = rings[&crate::start::in_front(&desk).unwrap()];
+        assert_eq!(active.width, 2);
+        assert_eq!(
+            active.colour,
+            noren_core::Gradient {
+                from: 0xee33ccff,
+                to: 0xee00ff99,
+                millidegrees: 45000
+            }
+        );
+        assert!(
+            rings
+                .values()
+                .any(|r| r.colour == noren_core::Gradient::solid(0xaa595959))
+        );
+    }
+    start
+        .server
+        .answer("eval hl.config({ general = { border_size = 0 } })");
+    start.server.settle();
+    start.settle();
+    let desk = start.desk.borrow();
+    assert!(desk.desk().rings.is_empty());
+    assert!(
+        desk.desk()
+            .edges
+            .values()
+            .all(|(line, _)| *line == Outline::Without)
+    );
+    assert_eq!(desk.desk().rect(noren_core::WinId(1)).x, 10);
 }
 
 fn says(answer: Result<(), Refused>, reason: Reason) {
@@ -138,15 +185,11 @@ fn it_does_what_the_look_says() {
     assert_eq!(rig.window(1).rect, Rect::new(20, 60, 935, 1000));
     assert_eq!(rig.window(2).rect, Rect::new(965, 60, 935, 1000));
 
-    for (border, colour, line) in [
-        (true, "#33ccff", Outline::Of([51, 204, 255])),
-        (true, "no colour", Outline::Own),
-        (false, "#33ccff", Outline::Without),
-    ] {
+    for (border_size, line) in [(2, Outline::Of([51, 204, 255])), (0, Outline::Without)] {
         let look = Look {
-            border,
-            active_border: colour.into(),
-            inactive_border: colour.into(),
+            border_size,
+            active_border: noren_core::Gradient::solid(0xee33ccff),
+            inactive_border: noren_core::Gradient::solid(0xee33ccff),
             square: true,
             ..look()
         };

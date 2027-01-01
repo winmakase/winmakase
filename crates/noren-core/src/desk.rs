@@ -63,6 +63,8 @@ pub trait Desk {
     fn insist(&mut self, on: Focus) -> Option<Insisted>;
     /// Makes the call again, now that a key of ours has arrived.
     fn again(&mut self, on: Focus) -> Insisted;
+    /// Somebody else is in front than at the last look.
+    fn front_changed(&self) -> bool;
     /// Asks a Windows shell panel to close only if it is still in front.
     /// False for every other window, including unlisted windows of applications.
     fn dismiss(&mut self, window: u64) -> bool;
@@ -72,6 +74,19 @@ pub trait Desk {
     /// Has Windows draw the edge of a window in this way, until it is told otherwise. Err
     /// with Windows' number for the reason when it does not let us.
     fn trim(&mut self, win: WinId, trim: Trim) -> Result<(), i32>;
+    fn high_contrast(&self) -> bool {
+        false
+    }
+    /// A desk without a renderer keeps the native outline and the old tile sizes.
+    fn draws_frames(&self) -> bool {
+        false
+    }
+    /// The entire set for this turn, including an empty set when the last one goes.
+    fn rings(&mut self, _rings: &[crate::Ring], _blur: bool) {}
+    /// True only when our own opacity change has taken effect.
+    fn faded(&mut self, _win: WinId) -> bool {
+        false
+    }
     /// Leaves word on a window where it belongs, which stays there when we have gone. Err
     /// with Windows' number for the reason when it does not let us.
     fn keep(&mut self, win: WinId, berth: &Berth) -> Result<(), i32>;
@@ -82,6 +97,9 @@ pub trait Desk {
     /// all the anchors, then all the dimmers, and so on. No window of another program
     /// changes sides meanwhile: see `plan_surfaces`.
     fn surfaces(&mut self, stages: &[Stage]);
+    /// Finish the initial stack once the existing windows have been admitted.
+    /// Put this row of our own surfaces below the window, top first.
+    fn divide(&mut self, after: WinId, row: &[Surface]);
     /// Tells Chromium to look again whether it is covered.
     fn announce(&mut self);
     /// Whether this has the keyboard at this moment. One question, where a look takes a

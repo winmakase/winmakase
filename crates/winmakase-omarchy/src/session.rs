@@ -64,6 +64,10 @@ fn var(name: &str) -> Option<String> {
     env::var(name).ok().filter(|value| !value.is_empty())
 }
 
+pub fn theme_apps() -> bool {
+    var("WINMAKASE_THEME_APPS").as_deref() != Some("0")
+}
+
 pub fn home() -> PathBuf {
     let home = var("HOME").or_else(|| var("USERPROFILE"));
     to_windows(&home.unwrap_or_default())
@@ -183,7 +187,7 @@ pub fn delete(folder: &Path) -> io::Result<()> {
 
 const PATIENCE: Duration = Duration::from_millis(500);
 
-const LINK_MARK: &[u8] = b"!<symlink>\xff\xfe";
+use winmakase_paths::LINK_MARK;
 
 /// Point `path` at `target`, written the shell's way.
 ///
@@ -221,15 +225,7 @@ pub fn read_link(path: &Path) -> Option<PathBuf> {
         return Some(target);
     }
     let bytes = fs::read(path).ok()?;
-    let units: Vec<u16> = bytes
-        .strip_prefix(LINK_MARK)?
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| u16::from_le_bytes(*pair))
-        .take_while(|unit| *unit != 0)
-        .collect();
-    Some(to_windows(&String::from_utf16_lossy(&units)))
+    Some(to_windows(&winmakase_paths::msys_target(&bytes)?))
 }
 
 #[cfg(test)]

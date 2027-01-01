@@ -46,7 +46,9 @@ $null = New-Item -ItemType Directory -Force (Split-Path $own); [IO.File]::WriteA
 # By the launcher's own icon, which stands further to the left when an app stands beside it. The dock lets through what lies beneath, so its picture changes with any window: until 26 December this was green with a dock that showed no app
 # (port-icons-1226-092034).
 Add-Type -ReferencedAssemblies System.Drawing 'using System.Drawing; public static class Dock { public static int Left(int x, int y, int w, int h) { using (var b = new Bitmap(w, h)) { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(x, y, 0, 0, b.Size); int n = 0, left = w; for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) if (b.GetPixel(i, j).ToArgb() == unchecked((int)0xFFA9B1D6)) { n++; if (i < left) left = i; } return n > 300 ? left : -1; } } }'
-function Look-Dock { [Dock]::Left(($x - 120), ((Height) - 130), 240, 100) }
+# With no Windows taskbar the dock sits 48 pixels lower. Include the bottom
+# of the screen for both the launcher and the minimised program.
+function Look-Dock { [Dock]::Left(($x - 120), ((Height) - 130), 240, 130) }
 function Has-App { $l = Look-Dock; $l -ge 0 -and $l -lt $bare }
 function Close-Folders { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() } }
 $apps = @(
@@ -69,11 +71,17 @@ foreach ($g in @('12345', 'Zwone'), @('67890', 'zw two')) { [IO.File]::WriteAllT
 function In-List([string]$Text) { $t = Still "$($kept.FullName)\list"; $t -replace "\x00" -match [regex]::Escape($Text) }
 $ms = Until 60 { (In-List 'steam://rungameid/12345') -and (In-List 'zwtwo.exe') }; Must 'set-up: the shell lists both games' ($ms -ge 0) "after $ms ms"
 function Class-Of($Win) { @([Desk]::Request($hyprPipe, 'j/clients') | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.pid -eq $Win.Process } | ForEach-Object { $_.class })[0] }
-$bare = At-Rest { Look-Dock } 1500 15; Shot 'dock-bare'; $packaged = 0; Must "set-up: the dock is there with the launcher's icon" ($bare -gt 0) "at $bare"
+function New-AppWindow($Previous) {
+  # The frame is above the new window and has the window manager's PID.
+  [Desk]::Visible() | Where-Object {
+    $_.Class -ne 'noren-rings' -and $_.Handle -notin $Previous -and $_.W -gt 200
+  } | Select-Object -First 1
+}
+$bare = [int](At-Rest { Look-Dock } 1500 15); Shot 'dock-bare'; $packaged = 0; Must "set-up: the dock is there with the launcher's icon" ($bare -gt 0) "at $bare"
 foreach ($app in $apps) {
   if ($app.Package -and -not (Get-AppxPackage $app.Package)) { Note $app.Name 'is not on this Windows as a packaged app'; continue }
   $packaged += [int][bool]$app.Package; $before = @([Desk]::Visible().Handle); $null = & $app.Open; $new = @{}
-  $ms = Until 20 { $new.is = [Desk]::Visible() | Where-Object { $_.Handle -notin $before -and $_.W -gt 200 } | Select-Object -First 1; $new.is }; Must "set-up: $($app.Name) opens" ($ms -ge 0) "$ms ms, $(if ($new.is) { Describe $new.is })"
+  $ms = Until 20 { $new.is = New-AppWindow $before; $new.is }; Must "set-up: $($app.Name) opens" ($ms -ge 0) "$ms ms, $(if ($new.is) { Describe $new.is })"
   if ($app.Class) { $null = Until 5 { (Class-Of $new.is) -eq $app.Class }; $is = Class-Of $new.is; Must "set-up: Noren calls $($app.Name) by its number" ($is -eq $app.Class) "$is" }
   $shows = Until 10 { Has-App }; $null = At-Rest { Look-Dock } 1000; Shot "dock-$($app.Name -replace ' ')"; & $app.Close; $gone = Until 15 { (Look-Dock) -eq $bare }
   Check "the dock shows $($app.Name) while it is open" ($shows -ge 0 -and $gone -ge 0) "there after $shows ms, away $gone ms after it was closed"
@@ -86,8 +94,8 @@ $lone = "$games\nowhere.exe"; $b = New-Object Drawing.Bitmap 256, 256; $g = [Dra
 $with = New-Object CodeDom.Compiler.CompilerParameters; $with.GenerateExecutable = $true; $with.OutputAssembly = $lone; $with.CompilerOptions = "/target:winexe /win32icon:$games\pink.ico"; $null = $with.ReferencedAssemblies.AddRange(@('System.Windows.Forms.dll', 'System.Drawing.dll', 'System.dll'))
 # Not with Add-Type: it would load the program into this script too, and then its file stays till the script ends.
 $made = (New-Object Microsoft.CSharp.CSharpCodeProvider).CompileAssemblyFromSource($with, 'using System.Windows.Forms; static class P { static void Main() { Application.Run(new Form { Text = "in no list", Width = 600, Height = 400 }); } }'); Must 'set-up: the program is built' ($made.Errors.Count -eq 0) "$($made.Errors)"
-function Pink { [Lone]::Pink(($x - 120), ((Height) - 130), 240, 100) }
-$before = @([Desk]::Visible().Handle); Start-Process $lone; $new = @{}; $ms = Until 20 { $new.is = [Desk]::Visible() | Where-Object { $_.Handle -notin $before -and $_.W -gt 200 } | Select-Object -First 1; $new.is }; Must 'set-up: a program that is in no list opens' ($ms -ge 0 -and -not (In-List 'nowhere')) "$ms ms, $(if ($new.is) { Describe $new.is })"
+function Pink { [Lone]::Pink(($x - 120), ((Height) - 130), 240, 130) }
+$before = @([Desk]::Visible().Handle); Start-Process $lone; $new = @{}; $ms = Until 20 { $new.is = New-AppWindow $before; $new.is }; Must 'set-up: a program that is in no list opens' ($ms -ge 0 -and -not (In-List 'nowhere')) "$ms ms, $(if ($new.is) { Describe $new.is })"
 $left = At-Rest { Look-Dock } 1000; $none = Pink; Must 'set-up: it has no place in the dock while it is open' ($left -eq $bare -and $none -eq 0) "the launcher's icon at $left, $none pixels of its colour"
 # As Super+M does it. What minimises itself, or is minimised from outside, is up again at once.
 $did = [Desk]::Request($hyprPipe, "dispatch hl.dsp.window.move({ window = 'address:0x$('{0:x}' -f [long]$new.is.Handle)', workspace = 'special:minimized', follow = false })"); Must 'set-up: the window manager puts it into the dock' ($did -match '^ok') "$did"

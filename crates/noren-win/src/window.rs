@@ -28,15 +28,19 @@ pub(crate) fn stayed_behind(cloak: u32) -> bool {
     cloak & (DWM_CLOAKED_SHELL | DWM_CLOAKED_INHERITED) != 0
 }
 
+/// The mouse goes through it to what is under it: it lies over windows and is none.
+pub(crate) fn lets_through(ex: u32) -> bool {
+    let through = WS_EX_LAYERED | WS_EX_TRANSPARENT;
+    ex & through == through
+}
+
 /// What the user would call a window: all that Alt+Tab lists, and dialogs. Menus,
 /// tooltips, input-method windows and drag pictures are not.
 pub(crate) fn counts(facts: &Facts) -> bool {
     let named = facts.style & WS_CAPTION == WS_CAPTION;
     let listed = facts.ex & WS_EX_APPWINDOW != 0;
     let aside = facts.ex & (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE) != 0;
-    // The mouse goes through it to what is under it: it lies over windows and is none.
-    let through = WS_EX_LAYERED | WS_EX_TRANSPARENT;
-    let aside = aside || facts.ex & through == through;
+    let aside = aside || lets_through(facts.ex);
     let (w, h) = facts.size;
     !facts.cloaked && w > 0 && h > 0 && (listed || !aside) && (listed || named || !facts.owned)
 }
@@ -250,6 +254,28 @@ mod tests {
             ex: menu.ex & !WS_EX_TOOLWINDOW,
             ..menu
         }));
+    }
+
+    /// It lies over everything and is as large as the monitor, and is no window for that. One that
+    /// asks for a place in the taskbar is listed all the same, so the mouse is asked about by itself.
+    #[test]
+    fn what_lies_over_a_whole_monitor_is_left_out() {
+        let over = |ex, cloaked| Facts {
+            style: WS_POPUP,
+            ex: ex | WS_EX_TOPMOST,
+            owned: false,
+            cloaked,
+            size: (3840, 1600),
+        };
+        assert!(counts(&over(0, false)), "a game does count");
+        let through = WS_EX_LAYERED | WS_EX_TRANSPARENT;
+        for ex in [WS_EX_TOOLWINDOW, WS_EX_NOACTIVATE, through] {
+            assert!(!counts(&over(ex, false)), "{ex:#x}");
+        }
+        assert!(!counts(&over(0, true)), "cloaked");
+        assert!(counts(&over(through | WS_EX_APPWINDOW, false)));
+        assert!(lets_through(through | WS_EX_APPWINDOW));
+        assert!(!lets_through(WS_EX_LAYERED) && !lets_through(WS_EX_TRANSPARENT));
     }
 
     #[test]

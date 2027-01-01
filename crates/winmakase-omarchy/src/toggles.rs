@@ -130,16 +130,57 @@ pub fn screensaver(_: &[String]) -> Outcome {
     Ok(0)
 }
 
+fn saved_layout(file: &str, name: &str) -> Option<String> {
+    let folder = session::state_home().join("omarchy/workspace-layouts");
+    let text = fs::read_to_string(folder.join(file)).ok()?;
+    let (_, rest) = text.split_once(&format!("{name} = \""))?;
+    Some(rest.split_once('"')?.0.to_owned())
+}
+
+/// The menu asks the read-only forms of these shell scripts before the shell starts.
+/// Read their saved choices in the same order, without running Bash.
+pub fn hypr_choice(name: &str, args: &[String]) -> Option<(i32, String)> {
+    let flag = |key: &str| {
+        session::state_home()
+            .join("omarchy/toggles/hypr")
+            .join(format!("{key}.lua"))
+            .is_file()
+    };
+    let choice = match (name, args) {
+        ("omarchy-hyprland-toggle-enabled", [key]) => {
+            let enabled = is_on(&format!("hypr/{key}.lua"));
+            return Some((i32::from(!enabled), String::new()));
+        }
+        ("omarchy-hyprland-corners", []) => {
+            if flag("corners-sharp") {
+                "sharp"
+            } else if flag("corners-rounded") {
+                "rounded"
+            } else {
+                "theme"
+            }
+        }
+        ("omarchy-hyprland-window-transparency", []) => {
+            if flag("window-opaque") {
+                "opaque"
+            } else if flag("window-glassy") {
+                "glassy"
+            } else {
+                "transparent"
+            }
+        }
+        ("omarchy-hyprland-workspace-layout-default", []) => {
+            return Some((0, saved_layout("default.lua", "default")?));
+        }
+        _ => return None,
+    };
+    Some((0, choice.into()))
+}
+
 /// The layout of a workspace, by what Omarchy's commands have saved for it.
 fn layout_of(workspace: &Value) -> String {
-    let saved = |file: String, name: &str| {
-        let folder = session::state_home().join("omarchy/workspace-layouts");
-        let text = fs::read_to_string(folder.join(file)).ok()?;
-        let (_, rest) = text.split_once(&format!("{name} = \""))?;
-        Some(rest.split_once('"')?.0.to_owned())
-    };
-    saved(format!("{}.lua", workspace["id"]), "mode")
-        .or_else(|| saved("default.lua".into(), "default"))
+    saved_layout(&format!("{}.lua", workspace["id"]), "mode")
+        .or_else(|| saved_layout("default.lua", "default"))
         .or_else(|| Some(workspace["tiledLayout"].as_str()?.to_owned()))
         .unwrap_or_else(|| "dwindle".into())
 }

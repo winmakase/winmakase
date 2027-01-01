@@ -20,7 +20,8 @@ if ($hash -ne $pinned) { throw "$Inno is not Inno Setup 6.7.4: its hash is $hash
 $version = ((Get-Content -LiteralPath "$From\version.txt" -TotalCount 1) -split ' ')[0]; $tool = 'C:\inno'
 if (-not (Test-Path "$tool\ISCC.exe")) { $p = Start-Process $Inno "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=$tool /NOICONS" -PassThru -Wait; if ($p.ExitCode) { throw "Inno Setup did not install ($($p.ExitCode))" } }
 New-Item -ItemType Directory -Force $To | Out-Null
-$with = @("/DVersion=$version", "/DFrom=$From", "/DTo=$To"); if ($Signed) { New-Item -ItemType Directory -Force $Signed | Out-Null; $with += "/DSigned=$Signed" }
+$fileVersion = ($version -split '-', 2)[0]
+$with = @("/DVersion=$version", "/DNumericVersion=$fileVersion", "/DAssets=$PSScriptRoot\assets", "/DFrom=$From", "/DTo=$To"); if ($Signed) { New-Item -ItemType Directory -Force $Signed | Out-Null; $with += "/DSigned=$Signed" }
 $ErrorActionPreference = 'Continue'; $said = & "$tool\ISCC.exe" /Qp $with $Script 2>&1 | Out-String; $code = $LASTEXITCODE
 $ask = if ($code -and $Signed) { Get-ChildItem $Signed -Filter *.e32 | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' } | Select-Object -First 1 }
 if ($ask) { "SIGN $($ask.FullName)"; return }

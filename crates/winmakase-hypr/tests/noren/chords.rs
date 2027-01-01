@@ -221,6 +221,16 @@ fn a_chord_is_about_the_window_it_was_pressed_in() {
     assert_eq!(states, (WindowState::Tiled, WindowState::Fullscreen));
 }
 
+#[test]
+fn close_spares_the_window_that_returned_before_noren_saw_the_click() {
+    let mut desk = Desk::new("clicked-and-back", 1, 1);
+    assert_eq!(desk.front(), Some(TWO));
+    desk.desk(|desk| desk.activate(ONE));
+    desk.press_while("SUPER + W", |desk| desk.desk(|desk| desk.activate(TWO)));
+    assert!(desk.is_open(TWO), "the key was pressed in ONE");
+    assert!(desk.is_open(ONE), "the keyboard had gone back to TWO");
+}
+
 /// A key right behind a click. Windows has the clicked window in front, and Noren has not heard of
 /// it yet: of the first click on a window nobody tells it (noren-hypr-clicked). There was a window
 /// of ours before it, or somebody's little one.

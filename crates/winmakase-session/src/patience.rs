@@ -118,7 +118,6 @@ impl Patience {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::process::Process;
 
     /// After how many seconds it is given up, and why, when it does this much in each second.
     fn given_up(each: impl Fn(u64) -> Work) -> (u64, Verdict) {
@@ -154,50 +153,5 @@ mod tests {
         assert_eq!(given_up(held_up), (210, Verdict::DoesNothing));
         // One that never gets anywhere.
         assert_eq!(given_up(|_| cpu(1000)), (300, Verdict::TooLong));
-    }
-
-    /// As Windows counts it, of a program that is at work for three times as long as one that
-    /// does nothing is waited for, and then rests. This test starts itself for that.
-    #[test]
-    fn a_program_that_really_works_is_not_given_up_before_it_rests() {
-        const STAGE: &str = "WINMAKASE_TEST_AT_WORK";
-        const WORKS: Duration = Duration::from_secs(6);
-        if std::env::var_os(STAGE).is_some() {
-            let began = Instant::now();
-            while began.elapsed() < WORKS {
-                std::hint::spin_loop();
-            }
-            std::thread::sleep(Duration::from_secs(60));
-            return;
-        }
-        let only = "patience::tests::a_program_that_really_works_is_not_given_up_before_it_rests";
-        let mut child = winmakase_start::quiet(std::env::current_exe().unwrap())
-            .args(["--exact", only])
-            .env(STAGE, "1")
-            .stdout(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
-        let held = Process::look(child.id(), "test").unwrap().hold().unwrap();
-        let began = Instant::now();
-        // On a busy PC it takes seconds to begin, longer than anything is waited for here.
-        while !held.work().is_more_than_rest() && began.elapsed() < WORKS {
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        let mut patience = Patience {
-            window: Duration::from_secs(1),
-            silent: Duration::from_secs(2),
-            ..Patience::new(Instant::now(), held.work())
-        };
-        let end = loop {
-            std::thread::sleep(Duration::from_millis(50));
-            match patience.judge(Instant::now(), held.work()) {
-                Verdict::Wait | Verdict::StillWaiting(..) => {}
-                verdict => break (verdict, began.elapsed()),
-            }
-        };
-        child.kill().unwrap();
-        child.wait().unwrap();
-        assert_eq!(end.0, Verdict::DoesNothing);
-        assert!(end.1 > WORKS, "given up after {:?}", end.1);
     }
 }

@@ -11,6 +11,7 @@
 # command can still have a menu row, pointed at something else by menu/windows.json.
 
 [native]
+winmakase-tell-mode = { used = "", note = "a separate name so setup waits only for the colour notice before replacing its file" }
 omarchy-runs-hyprsunset = { used = "shell", note = "asked when the bar's night light is clicked; opens Windows' page for it" }
 omarchy-toggle-nightlight = { used = "menu shell", note = "opens Windows' page for it, and always counts as off: Windows documents no way to ask" }
 omarchy-bluetooth = { used = "shell", note = "on, off, toggle, pair, connect, disconnect and forget. Never run against a real adapter yet" }

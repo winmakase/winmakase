@@ -279,6 +279,10 @@ pub fn run(words: &[String]) -> ExitCode {
         },
         monitors: Box::new(move |all| choose(all, mode.load(SeqCst))),
         sink: Some(Box::new(Lines(ear.clone()))),
+        cold: None,
+        room: None,
+        home: None,
+        stop: None,
     };
     let (tell, news) = channel();
     let pulse = Box::new(move || {

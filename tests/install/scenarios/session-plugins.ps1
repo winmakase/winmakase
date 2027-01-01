@@ -8,6 +8,26 @@ try {
   Lay-Out; Open-Mine; $r = Say-To 'setup'; Check 'setup' ($r.code -eq 0) "exit $($r.code)"; New-Item -ItemType Directory -Force $config | Out-Null
   Make-Plugin 'test.good' 'Does Nothing' ''; Make-Plugin 'test.once' 'Ends At Once' 'Component.onCompleted: Qt.exit(3)' 'omarchy.background'
 
+  Case 'a frozen first bar is gone before the retry without plugins' {
+    Switch-On 'test.good'
+    $start = In-Background 'start'
+    $null = $start.Handle # Keep the exit code available in Windows PowerShell after the process ends.
+    $ms = Until 60 { (Phase) -eq 'starting' -and (Rec).shell.id -and (Shell-Id) }
+    $before = Rec
+    Must 'the first bar is still starting' ($ms -ge 0 -and [Outside]::Hang($before.shell.id) -eq 0) "after $ms ms, bar $($before.shell.id)"
+    $finished = $start.WaitForExit(210000)
+    $after = Rec
+    $code = if ($finished) { $start.ExitCode }
+    $retry = [bool](Logged 'once more without the plugins')
+    $hung = [bool](Logged 'bar was still there after 10 s')
+    $detail = "start finished $finished, exit $(if ($null -eq $code) { 'missing' } else { $code }), keeper $($before.keeper.id) -> $($after.keeper.id), manager $($before.hypr.id) -> $($after.hypr.id), retry logged $retry, hung bar logged $hung"
+    Check 'the same keeper and manager finish starting without the plugin' ($finished -and $code -eq 0 -and $before.keeper.id -eq $after.keeper.id -and $before.hypr.id -eq $after.hypr.id -and $retry -and $hung) "$detail, $(Ids (Ours))"
+    Check 'only the replacement bar runs' (@(Shell-Id).Count -eq 1 -and (Shell-Id) -eq $after.shell.id -and $after.shell.id -ne $before.shell.id) "before $($before.shell.id), now $(Shell-Id)"
+    Check-Off 'after the frozen first bar'
+    Check-Up 'after the frozen first bar'
+    End-It 'after the retry without plugins'
+  }
+
   # Red here: one bad plugin leaves somebody without a bar and menu at every start, and nothing says which one it was.
   Case 'a plugin that ends the bar at once' {
     Switch-On 'test.good', 'test.once'; $r = Say-To 'start'; $first = $r.said -match 'once more without the plugins you added: '; $ms = Until 90 { (Logged 'without the plugins') -match 'Ends At Once' -and (Shell-Id) }

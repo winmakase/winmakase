@@ -9,7 +9,7 @@ use std::time::Duration;
 use std::{env, fs};
 
 use crate::place::Place;
-use crate::process::{self, Environment, Ran};
+use crate::process::{self, Environment};
 use crate::settings::Settings;
 use crate::{command, registry};
 
@@ -31,7 +31,7 @@ pub struct Git {
 }
 
 /// Has one of Git's programs answer, with nothing of the user's settings.
-fn ask(folder: &Path, program: &str, arguments: &[&str]) -> Ran {
+fn ask(folder: &Path, program: &str, arguments: &[&str]) -> Result<String, String> {
     let windows = env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
     let path = format!(r"{};{windows}\System32", folder.join(BIN).display());
     let environment = Environment::from([("SystemRoot".into(), windows), ("PATH".into(), path)]);
@@ -44,6 +44,7 @@ fn ask(folder: &Path, program: &str, arguments: &[&str]) -> Ran {
         &environment,
         limit,
     )
+    .into_answer(program.display())
 }
 
 /// As Git's own installer writes it down, for one user or for all.
@@ -57,19 +58,22 @@ fn installed(read: fn(&str, &str) -> Option<String>) -> Option<Git> {
 
 /// One that no installer wrote down, as scoop's. Its `git` may be a small program that only
 /// hands on, so it is asked where the rest lies.
-fn on_path() -> Option<Git> {
-    let folders = env::var_os("PATH")?;
-    let folder = env::split_paths(&folders)
-        .find(|folder| folder.is_absolute() && folder.join("git.exe").is_file())?;
-    let said = ask(&folder, "git.exe", &["--exec-path"]).said;
-    let whole = Path::new(&said)
-        .ancestors()
-        .find(|folder| has_bash(folder))?;
-    let version = ask(&folder, "git.exe", &["--version"]).said;
-    Some(Git {
+fn on_path() -> Result<Option<Git>, String> {
+    let folders = env::var_os("PATH").unwrap_or_default();
+    let Some(folder) = env::split_paths(&folders)
+        .find(|folder| folder.is_absolute() && folder.join("git.exe").is_file())
+    else {
+        return Ok(None);
+    };
+    let said = ask(&folder, "git.exe", &["--exec-path"])?;
+    let Some(whole) = Path::new(&said).ancestors().find(|folder| has_bash(folder)) else {
+        return Ok(None);
+    };
+    let version = ask(&folder, "git.exe", &["--version"])?;
+    Ok(version_in(&version).map(|version| Git {
         folder: whole.to_owned(),
-        version: version_in(&version)?.to_owned(),
-    })
+        version: version.to_owned(),
+    }))
 }
 
 fn has_bash(folder: &Path) -> bool {
@@ -89,16 +93,20 @@ fn numbers(version: &str) -> Vec<u32> {
 impl Git {
     /// The newest on this PC, or what to do when there is none that we can use.
     pub fn of_this_pc() -> Result<Self, String> {
-        let all = [
-            installed(registry::text),
-            installed(registry::machine_text),
-            on_path(),
-        ];
-        let whole = all
+        let installed = [installed(registry::text), installed(registry::machine_text)]
             .into_iter()
             .flatten()
-            .filter(|git| has_bash(&git.folder));
-        let newest = whole.max_by_key(|git| numbers(&git.version));
+            .filter(|git| has_bash(&git.folder))
+            .max_by_key(|git| numbers(&git.version));
+        // A broken shim on PATH must not hide a usable installation.
+        let path = match on_path() {
+            Err(_) if installed.is_some() => None,
+            found => found?,
+        };
+        let newest = installed
+            .into_iter()
+            .chain(path)
+            .max_by_key(|git| numbers(&git.version));
         let [major, minor] = OLDEST;
         match newest {
             None => Err(format!(
@@ -135,7 +143,7 @@ impl Git {
             }
         }
         let script = app.join(PERL).display().to_string();
-        let perl = ask(&self.folder, r"usr\bin\perl.exe", &[&script]).said;
+        let perl = ask(&self.folder, r"usr\bin\perl.exe", &[&script])?;
         let modules = perl
             .lines()
             .filter_map(|line| line.trim().strip_prefix('/'));
@@ -168,14 +176,13 @@ impl Git {
             &["-c", line, &script],
             60,
         );
-        if !works.well() {
-            return Err(format!(
-                "bash and its programs from Git for Windows {}, in {}, don't work in Winmakase: {}",
+        works.into_answer("bash").map_err(|why| {
+            format!(
+                "bash and its programs from Git for Windows {}, in {}, don't work in Winmakase: {why}",
                 self.version,
-                self.folder.display(),
-                works.why()
-            ));
-        }
+                self.folder.display()
+            )
+        })?;
         let list = format!("{}\n{}\n", self.version, files.join("\n"));
         fs::write(&copied, list).map_err(|error| failed(&copied, error))
     }

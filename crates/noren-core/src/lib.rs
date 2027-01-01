@@ -30,7 +30,7 @@ mod wanted;
 pub use berth::{Berth, Fill, Plate, Spot, Way};
 pub use desk::{Call, Desk, Insisted, Place, Toll};
 pub use desktop::{Core, FOCUS_WINDOW};
-pub use edge::{ONCE_MORE, Outline, Trim};
+pub use edge::{Caption, Frame, Gradient, ONCE_MORE, Outline, Ring, Trim};
 pub use geom::{Direction, Gaps, Rect, Shape};
 pub use input::{
     Ask, Finding, Focus, Foreground, Input, Layer, Millis, MonitorId, MonitorSeen, Nonsense, Panel,
@@ -43,8 +43,8 @@ pub use reconcile::{CALM, PATIENCE, Reconciler, STRIKES, Step, UNDONE};
 pub use runner::{AGAIN, Held, Hold, Mind, Next, Noren, Thought, UNMOVED};
 pub use settle::{BLINK, GATHER, Heard, News, REGROUP, Settled, Settling};
 pub use surfaces::{
-    KINDS, Neighbour, Picture, Pictures, Wallpaper, are_covered, plan_ground, plan_pictures,
-    plan_surfaces,
+    KINDS, Neighbour, Picture, Pictures, Wallpaper, are_covered, plan_ground, plan_layers,
+    plan_pictures, plan_surfaces,
 };
 pub use typing::{Board, Holder, Typing};
 pub use wanted::{

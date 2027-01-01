@@ -247,6 +247,7 @@ fn main() -> Result<(), String> {
     std::thread::spawn(move || watch(&model));
     let options = Options {
         settings: None,
+        palette: None,
         met: None,
         config,
         runtime,

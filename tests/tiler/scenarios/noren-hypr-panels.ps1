@@ -5,6 +5,7 @@
 # May run on: machine
 # Not in the gate, as it needs the Windows 11 editor and notification centre.
 . C:\t\tiler\behind.ps1
+. C:\t\tiler\read-copy.ps1
 . C:\t\hypr\tools.ps1; . $asNoren
 Add-Type @'
 using System;
@@ -80,24 +81,24 @@ try {
     $came = Until 15 { [Desk]::Visible() | Where-Object Class -eq 'Notepad' }
     $ms = Until 8 { (Front-Name) -eq 'Notepad' -and [Panels]::Editing() }
     foreach ($k in 'q','w','x') { Press $k }
-    Press 'Ctrl+A'; Press 'Ctrl+C'
-    $got = Until 3 { (Get-Clipboard -Raw -ErrorAction SilentlyContinue) -clike '*qwx*' }
-    Note 'editor' "read length=$(([string](Get-Clipboard -Raw)).Length), caret=$([Panels]::Editing())"
+    Press 'Ctrl+A'; $copy = Read-AfterCopy 3
+    $got = if ($copy.text -clike '*qwx*') { $copy.ms } else { -1 }
+    Note 'editor' "read length=$(([string]$copy.text).Length), caret=$([Panels]::Editing())"
     Check 'Super+Shift+N after Win+N opens an editor that hears the whole word' ($came -ge 0 -and $ms -ge 0 -and $got -ge 0) "open=$came front=$ms read=$got"
     if ($ms -lt 0) { Press 'Esc' }
     Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force
   }
   Bring-Up 'before'
   if (Open-Panel 'Ctrl+Esc' 6) {
-    Press 'q'; Press 'w'; Press 'Ctrl+A'; Press 'Ctrl+C'
-    $first = Until 4 { (Get-Clipboard -Raw -ErrorAction SilentlyContinue) -ceq 'qw' }
-    Note 'search' "first=$first read length=$(([string](Get-Clipboard -Raw)).Length), band=$([Panels]::Band([Desk]::GetForegroundWindow()))"
+    Press 'q'; Press 'w'; Press 'Ctrl+A'; $copy = Read-AfterCopy 4
+    $first = if ($copy.text -ceq 'qw') { $copy.ms } else { -1 }
+    Note 'search' "first=$first read length=$(([string]$copy.text).Length), band=$([Panels]::Band([Desk]::GetForegroundWindow()))"
     Press 'Right'
     Start-Process C:\t\demo.exe -ArgumentList 'unasked', 'SeaGreen'
     $came = Until 8 { Place 'unasked' }
-    Press 'x'; Press 'y'; Press 'Ctrl+A'; Press 'Ctrl+C'
-    $got = Until 3 { (Get-Clipboard -Raw -ErrorAction SilentlyContinue) -ceq 'qwxy' }
-    Check 'a window arriving unasked leaves the whole search in Start' ($first -ge 0 -and $came -ge 0 -and $got -ge 0 -and (Front-Name) -eq 'SearchHost') "open=$came read=$got, front=$(Front-Name) length=$(([string](Get-Clipboard -Raw)).Length)"
+    Press 'x'; Press 'y'; Press 'Ctrl+A'; $copy = Read-AfterCopy 3
+    $got = if ($copy.text -ceq 'qwxy') { $copy.ms } else { -1 }
+    Check 'a window arriving unasked leaves the whole search in Start' ($first -ge 0 -and $came -ge 0 -and $got -ge 0 -and (Front-Name) -eq 'SearchHost') "open=$came read=$got, front=$(Front-Name) length=$(([string]$copy.text).Length)"
     Shot 'search-after' | Out-Null
     Switch-And-Type 'typing in search' 't'
   }

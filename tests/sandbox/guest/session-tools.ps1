@@ -38,6 +38,11 @@ class Probe {
     var s = new StringBuilder(); foreach (DictionaryEntry e in Environment.GetEnvironmentVariables()) s.AppendLine("name " + e.Key);
     foreach (var p in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';')) if (p.Trim() != "") s.AppendLine("path " + p.Trim().TrimEnd('\\'));
     var me = System.Reflection.Assembly.GetExecutingAssembly().Location; File.WriteAllText(me + ".new", s.ToString()); File.Delete(me + ".txt"); File.Move(me + ".new", me + ".txt");
+    if (Path.GetFileName(me) == "menuapp.exe") {
+      System.Threading.EventWaitHandle done;
+      if (System.Threading.EventWaitHandle.TryOpenExisting(@"Local\WinmakaseMenuProbeDone", out done))
+        using (done) done.WaitOne(TimeSpan.FromMinutes(5));
+    }
   }
 }
 '@

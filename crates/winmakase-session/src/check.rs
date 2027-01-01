@@ -205,9 +205,19 @@ pub fn files(place: &Place) -> Option<Finding> {
     })
 }
 
-/// Who else can change what runs as this user, or read what a session keeps. `named` is for
-/// the user's own eyes: a bug report has no names in it.
-pub fn rights(place: &Place, named: bool) -> Vec<Finding> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Scope {
+    Full,
+    /// Check the program folder itself and the whole data tree. Older
+    /// registrations may predate the full check in `autostart on`.
+    SignIn,
+    /// Full check without account names.
+    Report,
+}
+
+/// Who else can change what runs as this user, or read what a session keeps.
+pub fn rights(place: &Place, scope: Scope) -> Vec<Finding> {
+    let named = scope != Scope::Report;
     let who = |others: &[String]| match others.len() {
         _ if named => others.join(", "),
         1 => "1 other account".into(),
@@ -218,7 +228,12 @@ pub fn rights(place: &Place, named: bool) -> Vec<Finding> {
         if !folder.exists() {
             continue;
         }
-        match rights::others(folder, rights::CHANGE) {
+        let writers = if scope == Scope::SignIn && folder == &place.app {
+            rights::others_at(folder, rights::CHANGE)
+        } else {
+            rights::others(folder, rights::CHANGE)
+        };
+        match writers {
             Ok(others) if others.is_empty() => {}
             Ok(others) => found.push(Finding::No(format!(
                 "{} may change what is in {}, and that runs as you. winmakase setup takes it away from them",
@@ -241,8 +256,10 @@ pub fn rights(place: &Place, named: bool) -> Vec<Finding> {
     }
     let mut leading: Vec<Finding> = Vec::new();
     let mut unnamed = 0;
-    for out in links::out_of(place, &place.app) {
-        found.push(Finding::No(aside::leads_out(&out)));
+    if scope != Scope::SignIn {
+        for out in links::out_of(place, &place.app) {
+            found.push(Finding::No(aside::leads_out(&out)));
+        }
     }
     for out in links::out_of(place, &place.data) {
         if !out.who.is_empty() && !named {
@@ -260,7 +277,7 @@ pub fn rights(place: &Place, named: bool) -> Vec<Finding> {
             "{unnamed} links in the data folder lead to what another account could change"
         )));
     }
-    if found.is_empty() {
+    if found.is_empty() && scope != Scope::SignIn {
         found.push(Finding::Good(
             "nobody but you and this PC's administrators can change the programs or read your settings".into(),
         ));

@@ -5,12 +5,14 @@
 //! Those of a monitor that has gone stay, hidden and in their place: it is back in a moment as often
 //! as not, and then there is nothing to make and nothing to wait for.
 
+mod rings;
+
 use crate::hand::Hand;
 use crate::sys::{self, Hwnd, raw};
 use crate::{hooks, mouse};
 use noren_core::{
     Heard, MonitorId, Neighbour, Odd, Picture, Pictures, Rect, Stage, Surface, Toll, Wallpaper,
-    are_covered, plan_ground, plan_pictures, plan_surfaces,
+    are_covered, plan_ground, plan_layers, plan_pictures,
 };
 use std::cell::{Cell, RefCell};
 use std::ptr::null;
@@ -81,6 +83,10 @@ pub(crate) struct Ours {
     look: Look,
     hand: Hand,
     windows: Vec<(Surface, Hwnd)>,
+    /// Moves with the seen front window, outside the fixed order.
+    front: Option<Hwnd>,
+    strokes: Vec<noren_core::Ring>,
+    blur: bool,
     /// Every monitor there has been, in the order of its windows in each row.
     known: Vec<MonitorId>,
     /// Those there are.
@@ -115,6 +121,9 @@ impl Ours {
             look,
             hand,
             windows: Vec::new(),
+            front: None,
+            strokes: Vec::new(),
+            blur: false,
             known: Vec::new(),
             here: Vec::new(),
             cover: None,
@@ -142,7 +151,7 @@ impl Ours {
     }
 
     pub fn has(&self, hwnd: Hwnd) -> bool {
-        self.windows.iter().any(|(_, ours)| *ours == hwnd)
+        self.front == Some(hwnd) || self.windows.iter().any(|(_, ours)| *ours == hwnd)
     }
 
     /// It is the shell's, with the wallpaper, as of the last time that was looked for.
@@ -205,6 +214,7 @@ impl Ours {
     /// sight. `is_tile` says whether we manage a window and it is on screen.
     pub fn fit(&mut self, stages: &[Stage], is_tile: impl Fn(Hwnd) -> bool) {
         self.toll.pictures_us = 0;
+        self.strokes.clear();
         self.here = stages.iter().map(|stage| stage.monitor).collect();
         // None is made on a monitor that a program has to itself.
         let free = stages.iter().filter(|stage| !stage.let_out);
@@ -235,7 +245,7 @@ impl Ours {
             // Each is put in its place again.
             have.clear();
         }
-        let calls = plan_surfaces(&have, &self.known);
+        let calls = plan_layers(&have, &self.known, stages.iter().any(|s| s.frames));
         if !calls.is_empty() {
             self.order(calls, grounds);
         }
@@ -254,7 +264,7 @@ impl Ours {
                 .iter()
                 .any(|stage| stage.let_out && stage.monitor == on)
         };
-        windows.retain(|(surface, _)| !let_out(surface.monitor()));
+        windows.retain(|(surface, _)| rings::fixed(*surface) || !let_out(surface.monitor()));
         let places = windows.into_iter().map(|(surface, hwnd)| {
             let stage = stages
                 .iter()
@@ -262,9 +272,16 @@ impl Ours {
             let shown = match surface {
                 Surface::Backdrop(_) | Surface::Sheet(_) => stage.is_some(),
                 Surface::Dimmer(_) => stage.is_some_and(|stage| stage.dim),
-                Surface::Anchor(_) => false,
+                Surface::Anchor(_)
+                | Surface::SpecialRings(_)
+                | Surface::FloatingRings(_)
+                | Surface::TileRings(_) => false,
             };
-            (hwnd, stage.map(|stage| stage.rect), shown)
+            (
+                hwnd,
+                stage.filter(|s| !s.let_out).map(|stage| stage.rect),
+                shown,
+            )
         });
         let (shown, hidden): (Vec<_>, Vec<_>) = places.partition(|(.., shown)| *shown);
         // What Noren places next can lie under one that is shown now, so that is waited for.
@@ -282,6 +299,25 @@ impl Ours {
         // that it was given before.
         self.lie(grounds, stages.iter().map(|stage| stage.rect).collect());
         self.cover = None;
+    }
+
+    /// Our initial surfaces are below all the windows. Lift just the rows
+    /// that belong between them, leaving the windows themselves alone.
+    pub fn divide(&self, after: Hwnd, owner: (u32, u32), row: &[Surface]) {
+        let handles: Option<Vec<_>> = row.iter().map(|s| self.handle(*s)).collect();
+        let Some(handles) = handles else { return };
+        self.hand.ask(move || {
+            if sys::belongs_to(after) != owner || sys::styles(after).1 & WS_EX_TOPMOST != 0 {
+                return;
+            }
+            let mut below = after;
+            for hwnd in handles {
+                if position(hwnd, Some(raw(below)), None, 0).is_err() {
+                    break;
+                }
+                below = hwnd;
+            }
+        });
     }
 
     /// Makes and orders them, and waits for it: what Noren places next goes after them.
@@ -408,7 +444,13 @@ impl Drop for Ours {
         // SAFETY: made on this thread, which is the one that drops it.
         unsafe { DestroyWindow(raw(self.ear)) };
         let windows = std::mem::take(&mut self.windows);
+        let front = self.front.take();
         self.hand.run(move || {
+            rings::end();
+            if let Some(hwnd) = front {
+                // SAFETY: our own window, made on this thread.
+                unsafe { DestroyWindow(raw(hwnd)) };
+            }
             for (_, hwnd) in windows {
                 // SAFETY: made on that thread.
                 unsafe { DestroyWindow(raw(hwnd)) };
@@ -447,6 +489,9 @@ fn make(surface: Surface, look: Look) -> Hwnd {
     let popup = |class, ex, colour| create(class, WS_POPUP, ex, colour, on_message);
     match surface {
         Surface::Anchor(_) => popup(w!("noren-anchor"), aside, 0),
+        Surface::SpecialRings(_) | Surface::FloatingRings(_) | Surface::TileRings(_) => {
+            rings::make()
+        }
         // The shell reads this name: below a window of this class nothing covers its bar.
         Surface::Backdrop(_) => popup(w!("noren-backdrop"), aside, colour),
         Surface::Dimmer(_) => {
@@ -573,11 +618,15 @@ fn create(class: PCWSTR, style: u32, ex: u32, colour: isize, callback: Callback)
 
 /// The ear's.
 unsafe extern "system" fn on_word(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    crate::cold::callback();
     match msg {
         // Windows wants it back, so it goes on to `DefWindowProcW`.
         WM_INPUT => mouse::on_input(lp),
         WM_DISPLAYCHANGE | WM_DPICHANGED | SCALE => HEARD.set(Heard::Screen),
-        WM_SETTINGCHANGE if wp != SPI_SETWORKAREA as usize => {}
+        WM_SETTINGCHANGE | WM_THEMECHANGED if wp != SPI_SETWORKAREA as usize => {
+            crate::edge::settings_changed();
+            hooks::tell();
+        }
         WM_SETTINGCHANGE | WM_DEVICECHANGE if HEARD.get() == Heard::Nothing => {
             HEARD.set(Heard::Devices);
         }

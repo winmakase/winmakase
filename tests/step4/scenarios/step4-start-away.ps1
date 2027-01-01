@@ -5,7 +5,7 @@
 # had lost where the windows were, put them all onto the main monitor and never home. Then only what the stand-in left on them says where they belong: once it sees the pair as well, and once only what comes of it. That the bars come back is session-switches'. What a PC needs that is in this state already was tried with 69b88b11fcde: end the session, winmakase-hypr --forget, and start when the monitors are back.
 # Red means: a window was not on its monitor, its workspace and its place afterwards, a monitor showed another workspace, or the keyboard was elsewhere.
 # Must have run: winmakase-session, winmakase-hypr, quickshell
-# Takes long: a real install, and the session starts six times
+# Takes long: a real install, and the session starts seven times
 . C:\kit\rig\session-tools.ps1
 . C:\t\install\session.ps1
 . C:\t\install\monitors.ps1
@@ -69,13 +69,27 @@ try {
   foreach ($n in $names) { $null = Open-Tile $n $colours[$i++ % 3]; $null = Until 10 { Client-Of $tiles[$n].Handle } }
   Require-Timing hypr "$data\home\.local\state"
 
-  # Who has the keyboard after the second and the last, where some monitors are there without the window's own, is step four's first change (the window keeps it when its monitor goes); a check once that is built.
-  foreach ($which in 'all were away', 'all but the first were away', 'all were away and the windows came home late', 'all were away and came back in two steps', 'all were away and came back in two steps that Noren saw') {
-    $one = $which -like 'all but*'; Arrange "before $which"; Away $which $(if ($one) { , $three[0] } else { $kvm }); $marks = Marks; $said = @(Noren-Says '.').Count; if ($which -like '*late') { Home-Late } elseif ($which -like '*steps*') { Home-In-Steps ($which -like '*saw') } else { Home }
+  # The two cases with some monitors present without the window's own still only record the keyboard.
+  $reclaim = 'all were away with the hidden workspace on the middle monitor'
+  foreach ($which in 'all were away', 'all but the first were away', 'all were away and the windows came home late', 'all were away and came back in two steps', 'all were away and came back in two steps that Noren saw', $reclaim) {
+    $one = $which -like 'all but*'; Arrange "before $which"
+    if ($which -eq $reclaim) {
+      # Windows restores the hidden tile to the middle. Omarchy moves its workspace
+      # home to the left. Keep the original expected layout and keyboard checks.
+      Hypr-Do "hl.dsp.workspace.move({ workspace = '$spare', monitor = '$($m[1].name)' })"
+      $moved = Until 5 { @(Hyprctl 'workspaces' | ForEach-Object { $_ } | Where-Object { $_.id -eq $spare -and $_.monitor -eq $m[1].name }).Count }
+      $there = At-Rest-State $names; $home3 = Rects
+      Must 'set-up: the hidden workspace is away from home and the middle window still has the keyboard' ($moved -ge 0 -and $home3.hidden.X -ge 640 -and $home3.hidden.X -lt 1280 -and (Shows) -eq $shown -and (Keys-On) -eq 'middle') $there
+    }
+    Away $which $(if ($one) { , $three[0] } else { $kvm }); $marks = Marks; $said = @(Noren-Says '.').Count; if ($which -like '*late') { Home-Late } elseif ($which -like '*steps*') { Home-In-Steps ($which -like '*saw') } else { Home }
     $ms = Until 20 { @(Bars).Count -eq 3 -and (State $names) -eq $was }; $now = At-Rest-State $names; Shot "back, $which"; Check "every window is on its monitor, its workspace and its place after $which" ($now -eq $was) "after $ms ms: $now, and it was $was"
     Check "each monitor shows the workspace that it showed after $which" ((Shows) -eq $shown) "$(Shows), and it was $shown"; if (-not $one -and $which -notlike '*saw') { Check "the same window has the keyboard after $which" ((Keys-On) -eq 'middle') (Keys-On) } else { Note "who has the keyboard after $which" (Keys-On) }; Check "and each monitor has its bar after $which" (@(Bars).Count -eq 3) @(Bars).Count
     Note "what Noren knew of their homes after $which" ((Noren-Says 'noren-(homes|monitors) ' $said | ForEach-Object { Cut $_ 170 }) -join ' | ')
     Note "placed on the way back after $which, the test itself once each" ((Moved $marks) -join ' | ')
+    if ($which -eq $reclaim) {
+      $owner = @(Hyprctl 'workspaces' | ForEach-Object { $_ } | Where-Object { $_.id -eq $spare })[0]
+      Check 'Omarchy brought the hidden workspace home to the left' ($owner.monitor -eq $m[0].name) "$($owner.monitor), expected $($m[0].name)"
+    }
   }
 } finally {
   $null = Say-To 'stop' # which gives back what a session changes in Windows: the next scenario begins there, and light programs stayed dark (session-1226-011454)

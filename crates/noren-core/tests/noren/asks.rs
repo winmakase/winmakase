@@ -166,10 +166,23 @@ fn rows() -> Vec<Row> {
             assert_eq!(rig.rect(THREE), Rect::new(960, 40, 960, 1040));
             assert_eq!(rig.focused(), Some(TWO));
         }),
+        (
+            vec![],
+            Ask::StartResize {
+                at: (1160, 140),
+                button: None,
+            },
+            |rig| {
+                assert_eq!(rig.focused(), Some(TWO));
+                assert_eq!(rig.rect(TWO), UPPER_RIGHT);
+                assert_eq!(rig.rect(THREE), LOWER_RIGHT);
+            },
+        ),
         // Over the upper half of what the mouse is on then.
         (
             vec![PICK_UP],
             Ask::PutDown {
+                button: None,
                 at: Some((100, 60)),
             },
             |rig| {
@@ -373,7 +386,10 @@ fn rows() -> Vec<Row> {
 }
 
 /// That of the second window, where nothing else is.
-const PICK_UP: Ask = Ask::PickUp { at: (1160, 140) };
+const PICK_UP: Ask = Ask::PickUp {
+    at: (1160, 140),
+    button: None,
+};
 
 /// Which variant a request is. No `_`: a new one needs a row in the table.
 fn number(ask: &Ask) -> usize {
@@ -407,7 +423,8 @@ fn number(ask: &Ask) -> usize {
         Ask::PickUp { .. } => 25,
         Ask::PutDown { .. } => 26,
         // So has this one, there too.
-        Ask::Leave(_) => 27,
+        Ask::StartResize { .. } => 27,
+        Ask::Leave(_) => 28,
     }
 }
 
@@ -465,7 +482,7 @@ fn every_request_does_what_it_says() {
     }
     covered.sort_unstable();
     covered.dedup();
-    assert_eq!(covered, (0..=26).collect::<Vec<_>>());
+    assert_eq!(covered, (0..=27).collect::<Vec<_>>());
 }
 
 #[test]

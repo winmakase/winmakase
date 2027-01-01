@@ -61,6 +61,38 @@ fn a_click_on_a_tile_does_not_bury_what_floats_over_it() {
 }
 
 #[test]
+fn a_late_move_under_the_backdrop_starts_the_way_back_up_again() {
+    let (mut rig, [one, ..]) = Rig::desk();
+    rig.ask(Ask::FocusWorkspace("3".into()));
+    rig.desk_mut().app(one).dawdles = true;
+    rig.say(Ask::KeepPainting {
+        workspace: "1".into(),
+        on: true,
+    })
+    .unwrap();
+    rig.step();
+    rig.forget_calls();
+    rig.say(Ask::FocusWorkspace("1".into())).unwrap();
+    rig.step();
+    for _ in 0..4 {
+        rig.pass(PATIENCE);
+    }
+    assert_eq!(rig.position_calls_for(one), 2);
+    rig.forget_calls();
+    rig.pass(PATIENCE);
+    assert_eq!(rig.position_calls_for(one), 0);
+    // Only the old call lands. It has left the sheet but is still out of sight.
+    rig.desk_mut().app(one).heeds = 1;
+    rig.step();
+    assert!(rig.fake().height(one) < rig.fake().height_of(Surface::Sheet(A)).unwrap());
+    assert!(!rig.fake().uncovered(one));
+    assert_eq!(rig.position_calls_for(one), 1);
+    rig.desk_mut().app(one).dawdles = false;
+    rig.settle();
+    assert!(rig.fake().on_screen(one));
+}
+
+#[test]
 fn the_order_comes_out_right_when_the_calls_land_backwards() {
     let mut rig = Rig::new();
     let mut windows = Vec::new();

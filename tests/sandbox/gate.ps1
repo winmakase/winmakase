@@ -26,6 +26,11 @@ param(
   [string]$Since,                # the last whole gate: then only for what changed since its kit. The table says so in its head
   [string]$Only,                 # some of the list, with commas. The table says that it is not a gate then
   [string]$Resume, [switch]$Plan,
+  [string]$FirstScenario,
+  [switch]$PauseAfterFirst,
+  [string]$Early,
+  [switch]$Release2,            # fixed ticket lists for vm, vm3 and vm5
+  [string]$Fixtures,            # receipt from release2-fixtures.ps1, before the signed slot
   [string]$Tests,                # a later commit whose tests judge this kit: refused unless it descends from the kit's and differs from it in tests/ and nowhere else
   [string]$Lanes = 'vm,vm3,vm4,vm5,lane1,lane2', # without vm2, which is left to the builders' short runs while a gate goes
   [string]$List,                 # another list than the commit's tests/gate.txt, with the tests as they lie here. The table says that it is not a gate then
@@ -47,6 +52,9 @@ function Sum([string]$File) { if (Test-Path $File) { (Get-FileHash $File).Hash.S
 # ---- What has to run ----
 if (-not $Resume -and -not $Kit) { Write-Host 'NO GATE: say -Kit <zip>'; exit 3 }
 if ($Resume) { $dir = "$gates/$Resume"; $g = Get-Content "$dir/gate.json" -Raw | ConvertFrom-Json; $kitSet = $g.kitSet } else { $kitSet = Lay-Kit $Kit $Lab }
+if ($Resume -and $g.release2) { $Release2 = $true; if (!$Fixtures) { $Fixtures = $g.release2 } }
+if ($Release2) { . "$PSScriptRoot/host/release2.ps1" }
+elseif ($Fixtures) { Write-Host 'NO GATE: -Fixtures needs -Release2'; exit 3 }
 # Which commit judges which. The lab lies in a worktree of the same repository, so git can be asked from everywhere.
 $judge = $null
 if (-not $List -and ($Kit -or $g.commits)) {
@@ -55,9 +63,20 @@ if (-not $List -and ($Kit -or $g.commits)) {
     if ($no = Why-Not-Judge $Lab $of $judge) { throw $no }; $laid = Lay-Tests $Lab $judge $Lab
   } catch { Write-Host "NO GATE: $_"; exit 3 }
   if ((Resolve-Path "$PSScriptRoot/../..").Path -ne (Resolve-Path $laid).Path) {
+    # An older simple script silently collects new switches in $args and
+    # would take its default lanes. Check before starting that process.
+    if ($Release2 -and !(Test-ReleaseJudge "$laid/tests/sandbox/gate.ps1")) {
+      Write-Host "NO GATE: judge $judge cannot take -Release2. Supply -Tests <compatible tests commit>. No lanes started."
+      exit 3
+    }
     if (-not (Test-Path "$laid/tests/gate.txt")) { Write-Host "NO GATE: commit $($judge.Substring(0, 12)) has no tests/gate.txt, so it is from before a kit was judged by its own commit. Say -Tests <a later one>"; exit 3 }
-    $a = @(foreach ($k in $PSBoundParameters.Keys) { if ($k -eq 'Tests') { continue }; "-$k"; if ($PSBoundParameters[$k] -isnot [switch]) { "$($PSBoundParameters[$k])" } }) + '-Tests', $judge
-    & ([Environment]::ProcessPath) -NoProfile -File "$laid/tests/sandbox/gate.ps1" @a; exit $LASTEXITCODE
+    # An unchanged resume preview needs only the saved entries, the pinned
+    # ticket order and receipts. Older judges print the whole list instead.
+    if (!($Release2 -and $Plan -and $Resume -and $judge -eq $g.commits.tests)) {
+      $a = @(foreach ($k in $PSBoundParameters.Keys) { if ($k -eq 'Tests') { continue }; "-$k"; if ($PSBoundParameters[$k] -isnot [switch]) { "$($PSBoundParameters[$k])" } }) + '-Tests', $judge
+      if ($Release2 -and !$PSBoundParameters.ContainsKey('Lanes')) { $a += '-Lanes', 'vm,vm3,vm5' }
+      & ([Environment]::ProcessPath) -NoProfile -File "$laid/tests/sandbox/gate.ps1" @a; exit $LASTEXITCODE
+    }
   }
 }
 # The files of tests/ in which two commits differ, and whether a scenario stands on one of them.
@@ -66,7 +85,12 @@ function Touched($E, $Changed) { if (-not $Changed -or $E.file -or $E.readers) {
 # The list of the commit that judges, as lines to run or to ask. $Since: what is younger in its tests than the kit.
 function Read-List([string]$Path, $Since) {
   $wrong = @(); $silent = @(); $words = @{}
-  $entries = @(foreach ($l in [IO.File]::ReadAllLines($Path)) {
+  # A later judge can fix a fixture. The set itself still says what must run.
+  if ($Release2) {
+    $lines = @(git -C $Lab show "${of}:tests/gate.txt")
+    if ($LASTEXITCODE -or !$lines.Count) { Write-Host "NO GATE: cannot read tests/gate.txt at $of"; exit 3 }
+  } else { $lines = [IO.File]::ReadAllLines($Path) }
+  $entries = @(foreach ($l in $lines) {
     $l = ($l -replace '#.*').Trim(); if (-not $l) { continue }; if ($l -match '^says nothing about: (.+)$') { $silent += $Matches[1]; continue }
     # What it is about, of the four parts of a kit, or "whole": only when the whole gate is asked. Without that word it always is.
     $about = @(if ($l -match '\s+about ((?:noren|shell|commands|session|whole)(?:, (?:noren|shell|commands|session|whole))*)(?=:|\s+if shell has|$)') { $l = $l.Replace($Matches[0], ''); $Matches[1] -split ', ' })
@@ -120,6 +144,24 @@ function By-What-Changed($List, $S) {
   $new = @(Changed-Tests $S.judge $judge); $r = Who-Is-Asked $List.entries @($S.parts) $S.stood { param($E) Touched $E $new }; $List.entries = @($r.asked); $List | Add-Member spared @($r.spared | ForEach-Object { "$($_.name)$($_.loaded ? ', loaded' : '')$($_.person ? ', as a person' : '')" })
   if ($n = @($r.spared).Count) { $List.silent = @($List.silent) + "$n line$($n -eq 1 ? '' : 's') that $($n -eq 1 ? 'was' : 'were') green in $($S.gate) and $($n -eq 1 ? 'is' : 'are') about nothing that changed since, named below" }; $List
 }
+$saveJudge = $false
+if ($Release2) {
+  if ($Only -or $Since -or $List -or $FirstScenario -or $PauseAfterFirst -or $Early -or ($Resume -and !$g.release2)) {
+    Write-Host 'NO GATE: Release 2 needs its own whole gate without other ordering options'; exit 3
+  }
+  if (!$PSBoundParameters.ContainsKey('Lanes')) { $Lanes = 'vm,vm3,vm5' }
+  if ($Lanes -ne 'none' -and @($Lanes.Split(',') | Where-Object { $_ -notin 'vm','vm3','vm5','lane2' }).Count) {
+    Write-Host 'NO GATE: Unknown release lane'; exit 3
+  }
+  if (!$Resume -and @('vm','vm3','vm5' | Where-Object { $_ -notin $Lanes.Split(',') }).Count) { Write-Host 'NO GATE: Start all three release lanes together'; exit 3 }
+  if (!$Plan -or $PSBoundParameters.ContainsKey('Fixtures')) {
+    try {
+      if ($Fixtures -notmatch '^[a-f0-9]{32}$') { throw 'Run release2-fixtures.ps1 first and supply its -Fixtures id' }
+      $proof = Get-Content -LiteralPath "$Lab/out/fixtures/$Fixtures.json" -Raw | ConvertFrom-Json
+      Assert-ReleaseFixtures $Lab $proof $judge
+    } catch { Write-Host "NO GATE: $_"; exit 3 }
+  }
+}
 if ($Resume) {
   if ($Since) { Write-Host 'NO GATE: a gate that goes on stays what it was, whole or by what changed. -Since is for a new one'; exit 3 }
   # Another commit's tests than until now: what they change runs again, everything if it is the rig itself, and older results of those lines no longer count.
@@ -132,7 +174,8 @@ if ($Resume) {
       $g.entries = @($l.entries); $g | Add-Member others $l.others -Force; $g.silent = @($l.silent) + @($was.Values | ForEach-Object { "$($_.name)$($_.loaded ? ', loaded' : '')$($_.person ? ', as a person' : ''), which this gate asked until its list changed at $by" })
     }
     foreach ($e in $g.entries) { $its = Touched $e $now; if ($its) { $e | Add-Member mended $by -Force }; if ($its -or ($all -and -not $e.file -and -not $e.from -and -not $e.readers)) { $e | Add-Member since (Get-Date) -Force } }
-    $g.commits.tests = $judge; $g.commits | Add-Member changed @(Changed-Tests $g.commits.kit $judge) -Force; [IO.File]::WriteAllText("$dir/gate.json", (ConvertTo-Json $g -Depth 5))
+    $g.commits.tests = $judge; $g.commits | Add-Member changed @(Changed-Tests $g.commits.kit $judge) -Force
+    $saveJudge = $true
   }
 }
 else {
@@ -144,6 +187,12 @@ else {
   $g = [pscustomobject]@{ id = $id; started = $started; kit = $Kit; kitSet = $kitSet; commits = $(if ($judge) { [pscustomobject]@{ kit = $of; tests = $judge; changed = $changed } }); since = $before; spared = $l.spared; only = $Only ? $Only : $List ? "the list $List" : ''; silent = $l.silent; others = $l.others; sums = (ConvertTo-Json $sums | ConvertFrom-Json); entries = $l.entries }
 }
 $open = @(The-Lanes | Where-Object { $_ -in ($Lanes -split ',') }); $began = [datetime]$g.started
+if ($Release2) {
+  try { $tickets = Get-ReleaseTickets $g.entries "$laid/tests/sandbox/host/release2.psd1" } catch { Write-Host "NO GATE: $_"; exit 3 }
+  if ($Resume -and $Fixtures -ne $g.release2) { $saveJudge = $true }
+  $g | Add-Member release2 $Fixtures -Force
+}
+if ($saveJudge -and (!$Release2 -or !$Plan)) { [IO.File]::WriteAllText("$dir/gate.json", (ConvertTo-Json $g -Depth 5)) }
 
 # How long each took the last time it ended with a result, in seconds. One that never ran is taken for five minutes.
 $took = @{}; $never = @{}
@@ -320,12 +369,37 @@ function Try-Elsewhere($Entry, [string]$Lane) {
 }
 # The next jobs for a lane, or none: first what the fewest other lanes can do, then the longest. The turns of a gate share a Windows (run.ps1), so one is short: what a lane has not begun, another can still take. Only the shortest lines go together.
 function Next-For([string]$Lane, $Todo) {
-  $mine = @($Todo | Where-Object { $_.can -contains $Lane -and -not (Try-Elsewhere $_ $Lane) } | Sort-Object { @($_.can | Where-Object { $_ -in $open }).Count }, { -(Took $_) }); if (-not $mine) { return }
+  $mine = @($Todo | Where-Object { $_.can -contains $Lane -and -not (Try-Elsewhere $_ $Lane) } | Sort-Object { [int]($_.name -notin ($Early -split ',')) }, { -(Took $_) }, { @($_.can | Where-Object { $_ -in $open }).Count }); if (-not $mine) { return }
   $mine[0]; if ($mine[0].alone) { return }; $sum = Took $mine[0]; $had = @($mine[0].name)
   foreach ($j in $mine | Select-Object -Skip 1) { if (-not $j.alone -and $j.name -notin $had -and $sum + (Took $j) -le 120 -and $j.can.Count -ge $mine[0].can.Count) { $j; $had += $j.name; $sum += Took $j } }
 }
-function Todo($Rows) { foreach ($r in $Rows) { $flying = @($at | ForEach-Object jobs | Where-Object { $_ -eq $r.entry }).Count; for ($k = $flying; $k -lt $r.lacks; $k++) { $r.entry } } }
+function Todo($Rows) {
+  $priority = $false
+  # Give each priority row its own turn. A failed or inconclusive priority row
+  # leaves the rest open so the coordinator can decide whether to cut again.
+  foreach ($name in ($FirstScenario -split ',' | Where-Object { $_ })) {
+    $firstRows = @($Rows | Where-Object { $_.entry.name -eq $name })
+    if (-not $firstRows.Count) { throw "Unknown priority scenario $name" }
+    if (@($at | ForEach-Object jobs | Where-Object name -eq $name).Count) { return }
+    if (@($firstRows | Where-Object { $_.verdict -ne 'GREEN' }).Count) { $Rows = $firstRows; $priority = $true; break }
+  }
+  if ($PauseAfterFirst -and $FirstScenario -and -not $priority) { return }
+  foreach ($r in $Rows) { $flying = @($at | ForEach-Object jobs | Where-Object { $_ -eq $r.entry }).Count; for ($k = $flying; $k -lt $r.lacks; $k++) { $r.entry } }
+}
 
+if ($Plan -and $Release2) {
+  $rows = @(Stand)
+  $count = 0
+  foreach ($lane in $open) {
+    foreach ($ticket in Get-RemainingReleaseTickets $tickets $rows @() $lane) {
+      "${lane}: $($ticket.jobs.name -join ' ')"
+      $count++
+    }
+  }
+  "$count tickets remaining on the selected lanes."
+  "Whole gate: $($g.entries.Count) rows, $(@($g.entries | Where-Object { $_.can.Count }).Count) scenario names including laptop."
+  exit 0
+}
 if ($Plan) {
   "$(Kind)$(if ($g.since) { ". $(@($g.since.files.PSObject.Properties | ForEach-Object { "$($_.Name): $($_.Value)" }) -join '. ')" })"; if ($g.spared) { "not asked, $(@($g.spared).Count) lines: $(@($g.spared) -join '; ')" }
   foreach ($e in $g.entries | Where-Object file) { '{0,-9} {1,-34} {2}, {3}' -f $e.owner, $e.name, $e.why, (@($e.has).Count ? "RED: $($e.has -join ', ')" : 'green') }; $g.entries = @($g.entries | Where-Object { -not $_.file -and -not $_.readers })
@@ -341,10 +415,17 @@ $n = @(Get-ChildItem "$dir/*-*.txt").Count; Say "gate $($g.id): $($g.entries.Cou
 try {
   while ($true) {
     foreach ($t in @($at)) { $null = Begun $t; if ($t.p.HasExited) { Say "$($t.lane) ended, with $($t.p.ExitCode)"; $null = $at.Remove($t) } }
-    $rows = @(Stand); $todo = @(Todo $rows)
+    $rows = @(Stand); if (!$Release2) { $todo = @(Todo $rows) }
     foreach ($l in $open | Where-Object { Lane-Open $_ }) {
       # One runs and one waits behind it, so that nobody else's turn comes between two of the gate's.
       $here = @($at | Where-Object lane -eq $l); if ($here.Count -gt 1 -or ($here -and -not $here[0].begun)) { continue }
+      if ($Release2) {
+        # Keep the second turn queued as soon as the first owns its Windows.
+        # A busy or paused lane retains its work, even across a resume.
+        $jobs = @(Next-ReleaseTicket $tickets $rows $at $l)
+        if ($jobs) { Begin $l $jobs }
+        continue
+      }
       $jobs = @(Next-For $l $todo); if ($jobs) { Begin $l $jobs; $todo = @(Todo $rows); continue }; if ($here) { continue }
       # Nothing is left for this lane, nobody has it, and a ticket elsewhere still waits: what this lane can do of it comes here and begins at once.
       if (Lane-Taken $l) { continue }

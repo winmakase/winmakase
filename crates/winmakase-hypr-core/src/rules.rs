@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 #[derive(Clone, Debug, Default)]
 pub struct Subject {
     pub class: String,
+    pub class_alias: Option<&'static str>,
     pub title: String,
     pub initial_class: String,
     pub initial_title: String,
@@ -165,7 +166,12 @@ impl WindowRule {
             }
             Test::Text(regex, wanted) => {
                 let found = match field.as_str() {
-                    "class" => regex.is_match(&subject.class),
+                    "class" => {
+                        regex.is_match(&subject.class)
+                            || subject
+                                .class_alias
+                                .is_some_and(|alias| regex.is_match(alias))
+                    }
                     "title" => regex.is_match(&subject.title),
                     "initial_class" => regex.is_match(&subject.initial_class),
                     "initial_title" => regex.is_match(&subject.initial_title),
@@ -353,6 +359,45 @@ impl Reader<'_> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn folder_and_console_rules_leave_the_users_class_in_place() {
+        let rules = [
+            WindowRule::new(
+                1,
+                &json!({"match": {"class": "org[.]gnome[.]Nautilus"}, "tag": "+files"}),
+            ),
+            WindowRule::new(
+                2,
+                &json!({"match": {"class": "conhost"}, "tag": "+terminal"}),
+            ),
+            WindowRule::new(
+                3,
+                &json!({"match": {"class": "(cmd|explorer)"}, "opacity": "0.9"}),
+            ),
+        ];
+        let apply = |class: &str, native| {
+            evaluate(
+                &rules,
+                &Subject {
+                    class: class.into(),
+                    class_alias: crate::model::rule_alias(class, native),
+                    ..Subject::default()
+                },
+            )
+        };
+        for (class, native, tag) in [
+            ("explorer", "CabinetWClass", "files*"),
+            ("cmd", "ConsoleWindowClass", "terminal*"),
+        ] {
+            let result = apply(class, native);
+            assert_eq!(result.tags, [tag]);
+            assert_eq!(result.effects["opacity"], "0.9");
+        }
+        assert!(apply("explorer", "Shell_TrayWnd").tags.is_empty());
+        assert!(apply("other", "CabinetWClass").tags.is_empty());
+        assert!(apply("cmd", "#32770").tags.is_empty());
+    }
 
     #[test]
     fn omarchys_floating_apps_float() {

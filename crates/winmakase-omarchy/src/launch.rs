@@ -620,7 +620,11 @@ pub fn with_us(command: &mut std::process::Command) -> io::Result<i32> {
 /// Run this program once more, beside whoever asks and without anything it has open.
 /// By its own name: the one that asks may go by a command's.
 pub fn ourselves(args: &[&str]) -> io::Result<()> {
-    let program = std::env::current_exe()?.with_file_name("winmakase-omarchy.exe");
+    beside("winmakase-omarchy.exe", args)
+}
+
+pub fn beside(name: &str, args: &[&str]) -> io::Result<()> {
+    let program = std::env::current_exe()?.with_file_name(name);
     let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
     create(&program, &args, program.parent(), None, Console::Hidden).map(drop)
 }

@@ -20,12 +20,16 @@ says nothing about: the tiler's scenarios in crates/noren-win/sandbox
 
 rig: shell
 rig: click about noren, shell
+rig: noren-hypr-buttons on vm about noren
+rig: noren-hypr-opacity on vm about noren, commands
+rig: tmp-mouse-jumps on vm about noren
 rig: monitors-away on vm about noren, session
 rig: lock on vm about noren, shell, session
 # "restart" and "judges" judge the rig and no kit. publish.ps1 wants a green one of each instead, since tests/sandbox last changed.
 rig: no program of the kit opens another to read its memory
 rig: no program has ReadProcessMemory, NtQueryInformationProcess
 rig: no file has a path of the PC it was built on
+# Winmakase product versions must match version.txt, including a dogfood mark. Windows file versions stay numeric.
 rig: every program says who made it, except git/usr/bin/jq.exe
 rig: keys from lane1-desk
 
@@ -40,10 +44,17 @@ install: session about session
 install: session-update-real about session
 install: session-rough about session
 install: session-switches about noren, shell, session
+install: session-dnd-reboot on vm about session
+install: session-dnd-runonce on vm about session
 install: session-restart on vm about session
 install: session-wayback -Person on vm
 install: session-drift about noren, session
 install: session-look about shell, commands, session
+install: session-theme-notice on vm about shell, commands, session
+install: session-mode-busy on vm about commands, session
+tiler: tmp-copy14 -Person on vm about noren
+tiler: noren-hypr-copy -Person on vm about noren
+theming: theme-apps-14 on vm about commands
 install: session-taken about noren, session
 install: session-theirs about session
 install: session-plugins about session
@@ -63,6 +74,7 @@ port: port-bare about shell, commands
 port: port-private about shell
 port: port-pipes about shell
 port: port-by-path about shell
+port: port-quit on vm about shell
 port: port-away about shell
 # port-born crashes Explorer twelve times beside the shell, and has three monitors go and come back. Red on 50432c5, whose tray window stayed beside a new Explorer in 5 of 12. Two minutes.
 port: port-born on vm about shell, session
@@ -99,6 +111,7 @@ cmds: cmds-new-apps about shell, commands
 # tiler: Noren. Each takes Noren from C:\t\noren (its COMMIT.txt is the record), the shell from C:\t\qs and the commands from C:\t\cmds, through behind.ps1. A line is written here when the scenario has first run that way. Rounds are inside each; none needs a second run.
 # tiler: red on kit seven as it should be; its mend is d8995a7 (two keys of our own stayed down for Windows).
 tiler: noren-hypr about noren
+tiler: noren-hypr-resize about noren
 # tiler: the next two are red on kit six as they should be; their mends are in kit seven (61f79a1, a window that keeps coming to the top, and b3552e1, a minimised window with a
 # box open; 50432df, the box that closes for the mouse).
 tiler: noren-hypr-dialogs about noren
@@ -106,6 +119,9 @@ tiler: noren-hypr-clicked on lane2, lane1 about noren
 tiler: noren-hypr-display on lane2 about noren
 tiler: noren-hypr-win about noren
 tiler: noren-hypr-line on vm,vm2 about noren
+tiler: noren-hypr-frame on vm about noren, commands
+tiler: noren-hypr-glass on vm about noren, shell, commands
+tiler: noren-hypr-captions on vm about noren, commands
 # tiler: red on kit six as it should be; its mend is in kit seven (b858a1a, ours over the wallpaper). With -Person, as only then an administrator's window is open; what it says about such a
 # window behind one that closes has its mend in b5e0054.
 tiler: noren-hypr-over -Person on vm about noren, shell if shell has winmakase-wallpaper
@@ -116,7 +132,15 @@ tiler: noren-hypr-again about noren
 # step4: monitors that go and come, and a program that fills one: a game is left alone, a film and a maximised window are ours. All three were red on nine or on a try since. step4-screen is what its code has to make green still.
 step4: step4-start-away about noren, session
 step4: step4-game about noren, shell, session
+# step4: red on signed 15 as it should be (League of 31 December); its mend is in 16.
+step4: step4-game-grows about noren, shell, session
 step4: step4-film about noren
+step4: step4-pointer-back about noren
+step4: step4-stop-room about noren, session
 
 # keys: the volume keys, from the press to what Windows says its volume is. Red on kit eleven as it should be (went by 2, not by Omarchy's 5, and its display did not come). Only lane2's Sandbox has a sound device.
 keys: keys-sound on lane2 about shell, commands, noren
+
+# Theming uses a disposable Terminal settings file in an offline guest.
+theming: theme-terminal-live on vm about commands
+install: theme-terminal-rewrite on vm about commands, session

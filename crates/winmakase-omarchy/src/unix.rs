@@ -8,14 +8,20 @@
 //!
 //! `omarchy-update`, which runs in a terminal and passes that on to a program that
 //! may ask something. Ours have no terminal to pass on.
+//!
+//! Window Opacity uses Omarchy's script with the Linux-only refreshes left out.
 
 use std::fs;
 
 use crate::session;
 
-const SCRIPTS: [(&str, &str); 2] = [
+const SCRIPTS: [(&str, &str); 3] = [
     ("flock", include_str!("../unix/flock")),
     ("omarchy-update", include_str!("../unix/omarchy-update")),
+    (
+        "omarchy-hyprland-window-transparency",
+        include_str!("../unix/omarchy-hyprland-window-transparency"),
+    ),
 ];
 
 /// Give the session's Git what it lacks, unless it has a real one.

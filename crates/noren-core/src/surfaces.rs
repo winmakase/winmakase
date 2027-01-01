@@ -17,6 +17,9 @@ impl Surface {
     pub fn monitor(self) -> MonitorId {
         match self {
             Self::Anchor(monitor)
+            | Self::SpecialRings(monitor)
+            | Self::FloatingRings(monitor)
+            | Self::TileRings(monitor)
             | Self::Dimmer(monitor)
             | Self::Backdrop(monitor)
             | Self::Sheet(monitor) => monitor,
@@ -35,9 +38,27 @@ pub(crate) fn same_kind(a: &Surface, b: &Surface) -> bool {
 /// what is hidden stays under every sheet. For that the surfaces of monitors that have
 /// gone must still be there, and go only afterwards.
 pub fn plan_surfaces(have: &[Surface], monitors: &[MonitorId]) -> Vec<(Surface, Option<Surface>)> {
+    plan_layers(have, monitors, false)
+}
+
+pub fn plan_layers(
+    have: &[Surface],
+    monitors: &[MonitorId],
+    frames: bool,
+) -> Vec<(Surface, Option<Surface>)> {
+    let framed: [fn(MonitorId) -> Surface; 7] = [
+        Surface::Anchor,
+        Surface::SpecialRings,
+        Surface::Dimmer,
+        Surface::FloatingRings,
+        Surface::TileRings,
+        Surface::Backdrop,
+        Surface::Sheet,
+    ];
+    let kinds = if frames { &framed[..] } else { &KINDS[..] };
     let (mut now, mut calls) = (have.to_vec(), Vec::new());
     let mut last = None;
-    for kind in KINDS {
+    for kind in kinds {
         let wanted: Vec<Surface> = monitors.iter().map(|monitor| kind(*monitor)).collect();
         for surface in &wanted {
             if now.contains(surface) {

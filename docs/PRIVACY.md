@@ -6,7 +6,13 @@ You don't need a Winmakase account. Winmakase has no automatic report upload or 
 
 ## What goes out by itself
 
-Services you contact can see your internet address.
+Services you contact can see your IP address. On a fresh install, uncheck **Weather in the bar** to skip the bar's automatic location and forecast requests. The world clock can still make its own requests.
+
+The muxel theme override stays on this PC. Winmakase passes a local palette to muxel through Outside control. It leaves the saved theme and sync settings alone.
+
+Windows Backup can copy your light or dark app mode to other PCs. Winmakase restores the previous local value on stop if it still controls it. That cannot recall a synced copy. To leave app colours alone, set `theme_apps = false` in [session.toml](install.md) and restart Winmakase.
+
+Windows Backup can also sync accent colour. Winmakase changes the current user's Explorer accent palette and menu colour. Windows may apply that colour to title bars where you already enabled it. Restoring the original settings locally cannot undo a sync to another PC.
 
 | Feature | Requests | Control |
 |---|---|---|
@@ -24,6 +30,17 @@ Services you contact can see your internet address.
 - **Websites, apps and network sign-in** can make their own requests. The captive portal command opens the supplied sign-in URL in a separate browser profile. Use Windows network controls if the panel offers no sign-in.
 
 ## What stays on your PC
+
+Winmakase normally hides the Windows taskbar while it runs. To keep your Windows taskbar settings, run `winmakase taskbar leave` before the next start.
+
+Windows Terminal colours go into its local `settings.json`. Winmakase remembers the previous theme and default scheme choices and the two colour entries it generated. It does not copy your terminal profiles or commands. A service you use to share settings files can carry the colours to other PCs.
+
+For Claude Code, Winmakase remembers where it wrote `themes/omarchy.json` and the colours it put there. It never opens Claude's settings file. A synced config folder can carry the theme file to other PCs.
+
+For Alacritty, Winmakase remembers the location and contents of its own colour file. Your import list stays in your own configuration. Syncing that folder can share the colour file across computers.
+
+For VS Code and Cursor, Winmakase saves the previous theme name separately for each editor and remembers the local package and registry entry it created. The package contains colours and a manifest. No marketplace request is made. An editor that syncs settings may send the selected name to another PC where the local package is absent.
+Obsidian stores the Winmakase theme in each registered local vault. Sync and Git can carry the manifest and stylesheet to other devices. Winmakase remembers the files it supplied and leaves your notes and appearance settings alone.
 
 The default data folder is `%LOCALAPPDATA%\Winmakase`. `winmakase status` shows the actual location. Winmakase relies on Windows file permissions and adds no encryption. Administrators can read the data. Run `winmakase check` and look for warnings about other accounts with access.
 

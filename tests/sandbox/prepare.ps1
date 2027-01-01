@@ -39,13 +39,25 @@ function Built-Screens {
   }
   'vcruntime140.dll', 'wtsapi32.dll', 'count.exe', 'count-inside.exe' | ForEach-Object { "$out/$_" }
 }
+function File-Sum([string]$Path) {
+  $stream = [IO.File]::OpenRead($Path)
+  try { [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) } finally { $stream.Dispose() }
+}
+# Two builds in a ZIP can have the same length and DOS timestamp. Robocopy skips
+# that pair. Never tell the guest the source sum for different bytes in the box.
+function Confirm-Copy([string]$Source, [string]$Target, [string]$Sum) {
+  if ((File-Sum $Target) -eq $Sum) { return }
+  if ((Get-Item -LiteralPath $Target).LinkType) { throw "Unexpected link at $Target" }
+  [IO.File]::Copy($Source, $Target, $true)
+  if ((File-Sum $Target) -ne $Sum) { throw "Wrong bytes after copying $Source to $Target" }
+}
 # The commands are one program under 142 names: links in the kit's set, as in an install. robocopy makes a file of each. They were two thirds of all that a new machine was brought, and Defender read every one of them
 # anew at its first start (cmds-first-links-1226-040030). $Sums: name and sum. Names of one sum become links of one file, and a name never stays a link of what lay there before.
 function Put-Linked([string]$From, [string]$To, $Sums) {
   $null = [IO.Directory]::CreateDirectory($To)
   $as = { param($Name) $a = [IO.FileInfo]::new("$From/$Name"); $b = [IO.FileInfo]::new("$To/$Name"); $b.Exists -and $a.Length -eq $b.Length -and $a.LastWriteTimeUtc -eq $b.LastWriteTimeUtc }
   foreach ($g in $Sums.Keys | Group-Object { $Sums[$_] }) {
-    $names = @($g.Group); if (-not @($names | Where-Object { -not (& $as $_) -or ($names.Count -gt 1) -ne ((Get-Item "$To/$_").LinkType -eq 'HardLink') }).Count) { continue }
+    $names = @($g.Group); if (-not @($names | Where-Object { -not (& $as $_) -or ($names.Count -gt 1) -ne ((Get-Item "$To/$_").LinkType -eq 'HardLink') -or (File-Sum "$To/$_") -ne $g.Name } | Select-Object -First 1).Count) { continue }
     foreach ($n in $names) { [IO.File]::Delete("$To/$n") }; [IO.File]::Copy("$From/$($names[0])", "$To/$($names[0])"); foreach ($n in $names | Select-Object -Skip 1) { $null = New-Item -ItemType HardLink -Path "$To/$n" -Target "$To/$($names[0])" }
   }
 }
@@ -112,7 +124,7 @@ foreach ($part in $parts) {
   $not = 'run', 'scenarios', 'guest' + @(if ($zipped -and $from -like '*\guest') { 'next' })
   $sums = [ordered]@{}; foreach ($f in [IO.Directory]::EnumerateFiles($from, $filter, ($flat ? 'TopDirectoryOnly' : 'AllDirectories'))) {
     if ($f -match '\.log$|\.complete$' -or $f -match "^$([regex]::Escape($from))\\($($not -join '|'))\\") { continue }
-    $sums[[IO.Path]::GetRelativePath($from, $f).Replace('\', '/')] = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($f)))
+    $sums[[IO.Path]::GetRelativePath($from, $f).Replace('\', '/')] = File-Sum $f
   }
   if ($to -eq 'cmds' -and $flat) { Put-Linked $from "$kit/$to" $sums }
   else {
@@ -120,12 +132,14 @@ foreach ($part in $parts) {
     if ($to -eq 'cmds') { foreach ($n in $sums.Keys) { if ((Get-Item "$kit/$to/$n" -ErrorAction Ignore).LinkType -eq 'HardLink') { [IO.File]::Delete("$kit/$to/$n") } } }
     robocopy $from "$kit/$to".Replace('/', '\') $filter @(if (-not $flat) { '/E' }) /XD $($not | ForEach-Object { "$from\$_" }) /XF *.log /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying $from failed ($LASTEXITCODE)" }
+    foreach ($n in $sums.Keys) { Confirm-Copy "$from/$n" "$kit/$to/$n" $sums[$n] }
   }
   foreach ($n in $sums.Keys) { $files["$to/$n"] = $sums[$n] }
 }
 if ($zipped) { # the installer's scenarios take the kit itself, from install/zip-next
   foreach ($k in @($files.Keys | Where-Object { $_ -like 'install/zip-next/*' })) { $files.Remove($k) }; $z = Get-Item "$chosen/zip-next/*.zip"; New-Item -ItemType Directory -Force "$kit/install/zip-next" | Out-Null
   robocopy $z.DirectoryName "$kit/install/zip-next".Replace('/', '\') $z.Name /NFL /NDL /NJH /NJS /NP /R:2 /W:1 | Out-Null; if ($LASTEXITCODE -ge 8) { throw "Copying $z failed ($LASTEXITCODE)" }; $files["install/zip-next/$($z.Name)"] = "$(Get-Content "$chosen/ZIP.txt" -First 1)".Split(' ')[0]
+  Confirm-Copy $z.FullName "$kit/install/zip-next/$($z.Name)" $files["install/zip-next/$($z.Name)"]
   if ($s = Get-Item "$chosen/zip-next/*-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1) { Copy-Item $s.FullName "$kit/install/zip-next/$($s.Name)" -Force; $files["install/zip-next/$($s.Name)"] = (Get-FileHash $s.FullName).Hash }
 }
 # The guest installs exactly what the manifest lists. What else lies in the parts is an older run's and only costs time and room.

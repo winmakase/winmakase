@@ -2,6 +2,40 @@
 
 All notable changes to Winmakase. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0]
+
+### Added
+- In each Obsidian vault, choose **Winmakase** once from the **Settings → Appearance → Themes** dropdown. The gallery’s Omarchy is a separate theme.
+- VS Code and Cursor use a local Winmakase theme with matching light or dark syntax colours. Picking another theme stops following.
+- In VS Code and Cursor, low-contrast themes now make comments, line numbers, inactive panel titles and inactive Activity Bar icons easier to see.
+- Claude Code offers Omarchy in `/theme`. Choose it once to follow desk colours. Winmakase leaves your Claude settings alone.
+- Alacritty can follow the desk after [one colour import](docs/limits.md#keys-and-apps).
+- Tiled and floating windows use the theme’s frame width and colors, scaled for each monitor. Corners are square unless the theme rounds them. Set `frame = false` under `[windows]` in `config.toml` to use the Windows border.
+- **Window Opacity → Glassy** blurs the wallpaper under tiled windows and keeps floating, pinned and scratchpad windows solid. Gaps stay sharp.
+- muxel build 81 or newer can follow the desk palette when Outside control is allowed. The saved muxel theme stays yours.
+- Windows Terminal follows the desk palette on open and new tabs, also after it has saved its own settings. The tab strip uses the theme background. Profiles with an explicit colour scheme keep it.
+- Modern Windows controls follow the desk accent until Winmakase stops. [Windows Backup](docs/PRIVACY.md) can sync the colour.
+- Set `theme_apps = false` in `session.toml` and restart Winmakase to keep your Windows app mode when the desk changes theme.
+- Standard Windows title bars use the theme’s background and text colors when app colors are enabled.
+- Hold Super and drag with the right mouse button to resize a floating window from the nearest corner or move the dividing lines between tiles.
+
+### Changed
+- When you stop Winmakase, Windows shows its taskbar while the bar saves. If the bar hangs, Winmakase gives it ten seconds to finish and warns you if it could not confirm the save.
+- Winmakase starts faster at sign-in. `winmakase autostart on` now checks all program files and links before registering. At sign-in Winmakase checks the program folder itself and the whole data folder. Run `winmakase check` after changing program files or their permissions.
+- Full-screen windows now have a black edge instead of the accent color.
+- The PowerShell install command asks before using winget to install or upgrade Git for Windows. Without winget, it tells you where to get Git. It reports when setup fails or you cancel.
+- Setup warns that clipboard history can save unmarked passwords and that starting Winmakase can hide the taskbar and move windows. The first card shows how to stop and open the menu.
+- Setup shows the Winmakase logo and uses shorter labels on the Options page. The weather checkbox tells you that three services see your IP address. See [installation choices](docs/install.md#install) for details.
+
+### Fixed
+- Notifications could appear over League of Legends and other games that start in a small window before they fill the screen. They now wait in the notification history until you leave the game.
+- After a monitor woke up or came back from a KVM switch, new windows and Super+number could go to your main monitor. They now stay on the monitor of the window you were using until you move the mouse.
+- A tiled window could stay maximised if its app maximised it just as Winmakase was placing it.
+- Windows could stay in Do Not Disturb after a crash and restart. Winmakase now restores notification banners at sign-in even if you leave autostart off.
+- Starting and stopping Winmakase no longer waits for other windows to answer when light or dark mode changes.
+- Clipboard history opens the clipboard once for an ordinary text or picture copy, reducing the chance that another app's copy or paste fails.
+- When you drag a window with Super, it follows the last movement of the mouse even if you hold the button still at the edge of the screen.
+
 ## [1.0.3]
 
 ### Changed
@@ -21,6 +55,13 @@ All notable changes to Winmakase. Format follows [Keep a Changelog](https://keep
 - Focus now follows the pointer when it lands in a window in a single move. Before, the keyboard could stay with the previous window, so a copy went to the wrong one.
 
 ## [1.0.0]
+
+### Kit seventeen
+
+- When you reconnect your monitors, each bar gets its space back. Winmakase turns off **Show my taskbar on all displays** while it hides the Windows taskbar and restores your choice when you stop. With `winmakase taskbar leave`, both Windows settings stay yours.
+- You can switch workspaces from Start or the notification centre without jumping back. After you close Magnifier, Ctrl no longer stays pressed.
+- Drag a tile by its title bar and the other windows make room as you move it. A window you bring back from the tray opens on your current workspace.
+- Setup now needs Git for Windows 2.42 or newer. It copies the tools it needs and prepares the bar and menus before your first start.
 
 ### Added
 - Optional timing logs show how Winmakase handled shortcuts and which modifiers Windows saw. [What the logs include](docs/PRIVACY.md).

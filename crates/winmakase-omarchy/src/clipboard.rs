@@ -65,7 +65,6 @@ enum Kind {
 }
 
 enum Copy {
-    Empty,
     Secret,
     /// Something else than what was asked for.
     Other,
@@ -144,11 +143,26 @@ impl Board {
         Ok(())
     }
 
-    fn secret(&self) -> bool {
-        SECRET.iter().any(|(name, by_value)| {
-            let format = named(name);
-            has(format) && !(*by_value && owner_answers() && allows(self.bytes(format).as_deref()))
-        })
+    /// None means private. Never wait for the owner or register formats while
+    /// holding the clipboard. The marks must still belong to this copy.
+    fn for_read(window: HWND, sequence: u32, mark: Mark) -> Result<Option<Self>, String> {
+        let values = match mark {
+            Mark::Secret => return Ok(None),
+            Mark::Values(_) if !owner_answers() => return Ok(None),
+            Mark::Values(values) => values,
+            Mark::None => Vec::new(),
+        };
+        if number() != sequence {
+            return Err("clipboard changed".into());
+        }
+        let board = Self::open(window)?;
+        if number() != sequence {
+            return Err("clipboard changed".into());
+        }
+        if values.iter().any(|&id| !allows(board.bytes(id).as_deref())) {
+            return Ok(None);
+        }
+        Ok(Some(board))
     }
 }
 
@@ -200,31 +214,20 @@ fn utf8(text: &[u8]) -> Vec<u8> {
 }
 
 /// An error means that the clipboard is in use.
-fn read(kind: Kind, window: HWND) -> Result<Copy, String> {
-    let board = Board::open(window)?;
-    // SAFETY: a plain question.
-    if unsafe { CountClipboardFormats() } == 0 {
-        return Ok(Copy::Empty);
-    }
-    if board.secret() {
+fn read(kind: Kind, window: HWND, sequence: u32, mark: Mark) -> Result<Copy, String> {
+    let png_format = matches!(kind, Kind::Picture).then(|| named("PNG"));
+    let Some(board) = Board::for_read(window, sequence, mark)? else {
         return Ok(Copy::Secret);
-    }
-    let bitmap = match kind {
-        Kind::Text => {
-            let text = has(CF_UNICODETEXT).then(|| board.bytes(CF_UNICODETEXT));
-            drop(board);
-            return Ok(text
-                .flatten()
-                .map_or(Copy::Other, |text| Copy::Data(utf8(&text))));
-        }
-        Kind::Picture => {
-            let png = named("PNG");
-            if let Some(png) = has(png).then(|| board.bytes(png)).flatten() {
-                return Ok(Copy::Data(png));
-            }
-            has(CF_BITMAP).then(|| board.bitmap()).flatten()
-        }
     };
+    let Some(png_format) = png_format else {
+        let text = board.bytes(CF_UNICODETEXT);
+        drop(board);
+        return Ok(text.map_or(Copy::Other, |text| Copy::Data(utf8(&text))));
+    };
+    if let Some(png) = has(png_format).then(|| board.bytes(png_format)).flatten() {
+        return Ok(Copy::Data(png));
+    }
+    let bitmap = has(CF_BITMAP).then(|| board.bitmap()).flatten();
     drop(board);
     let Some(bitmap) = bitmap else {
         return Ok(Copy::Other);
@@ -278,35 +281,83 @@ fn png(bitmap: HBITMAP) -> Result<Vec<u8>, String> {
     }
 }
 
-enum Look {
-    Fine,
-    Secret,
-    Replaced,
-}
-
 /// Windows counts every change of the clipboard.
 fn number() -> u32 {
     // SAFETY: a plain question.
     unsafe { GetClipboardSequenceNumber() }
 }
 
-/// Some programs mark a copy as secret only after they made it. So nothing is
-/// passed on before a second look, with the clipboard open, so that what is seen is
-/// still the copy with this number.
-fn look_again(read: u32, window: HWND) -> Look {
-    thread::sleep(Duration::from_millis(150));
-    while number() == read {
-        if let Ok(board) = Board::open(window)
-            && number() == read
-        {
-            return if board.secret() {
-                Look::Secret
-            } else {
-                Look::Fine
-            };
+/// Windows can tell us which formats are there without holding up a paste.
+fn offered(kind: Kind, available: impl Fn(u32) -> bool, png: impl Fn() -> u32) -> bool {
+    match kind {
+        Kind::Text => available(CF_UNICODETEXT),
+        Kind::Picture => available(png()) || available(CF_BITMAP),
+    }
+}
+
+enum Mark {
+    None,
+    Secret,
+    Values(Vec<u32>),
+}
+
+fn mark(present: impl Fn(&str) -> Option<u32>) -> Mark {
+    let mut values = Vec::new();
+    for (name, by_value) in SECRET {
+        if let Some(id) = present(name) {
+            if !by_value {
+                return Mark::Secret;
+            }
+            values.push(id);
         }
     }
-    Look::Replaced
+    if values.is_empty() {
+        Mark::None
+    } else {
+        Mark::Values(values)
+    }
+}
+
+fn current_mark() -> Mark {
+    mark(|name| {
+        let id = named(name);
+        has(id).then_some(id)
+    })
+}
+
+/// None means a newer copy needs its own turn. Some programs add a secret
+/// mark late. Check the number on both sides of the unlocked format queries.
+fn watched(
+    sequence: u32,
+    offered: bool,
+    number: impl Fn() -> u32,
+    mark: impl Fn() -> Mark,
+    open: impl FnOnce(Mark) -> Result<Copy, String>,
+    open_marks: impl Fn(Mark) -> Result<bool, String>,
+) -> Result<Option<Copy>, String> {
+    let first = mark();
+    if matches!(first, Mark::Secret) {
+        return Ok(Some(Copy::Secret));
+    }
+    let copy = if offered { open(first)? } else { Copy::Other };
+    if matches!(copy, Copy::Secret) {
+        return Ok(Some(copy));
+    }
+    thread::sleep(Duration::from_millis(150));
+    while number() == sequence {
+        let secret = match mark() {
+            Mark::None => false,
+            Mark::Secret => true,
+            // The other watcher has nothing to send or log about this copy.
+            Mark::Values(_) if !offered => true,
+            values @ Mark::Values(_) => match open_marks(values) {
+                Ok(secret) => secret,
+                Err(_) => continue,
+            },
+        };
+        return Ok((number() == sequence).then_some(if secret { Copy::Secret } else { copy }));
+    }
+    Ok(None)
 }
 
 /// Only a test sets this, which waits for what it says. It names the file in which the
@@ -462,27 +513,35 @@ fn watch(kind: Kind, command: Vec<String>) -> Outcome {
                 seen = Some(number);
                 break;
             }
-            // In use. The copy will be there when it no longer is.
-            let Ok(mut copy) = read(kind, window) else {
-                note("the clipboard is in use");
-                continue;
-            };
-            if matches!(copy, Copy::Data(_) | Copy::Other) {
-                match look_again(number, window) {
-                    Look::Fine => {}
-                    Look::Secret => copy = Copy::Secret,
-                    // Whatever is there now takes its own turn.
-                    Look::Replaced => {
-                        replaced += 1;
-                        continue;
-                    }
-                }
+            let available = offered(kind, has, || named("PNG"));
+            // SAFETY: a plain question, without opening the clipboard.
+            if !available && unsafe { CountClipboardFormats() } == 0 {
+                seen = Some(number);
+                note(&format!("copy {number} is empty"));
+                break;
             }
+            let copy = match watched(
+                number,
+                available,
+                self::number,
+                current_mark,
+                |mark| read(kind, window, number, mark),
+                |mark| Board::for_read(window, number, mark).map(|board| board.is_none()),
+            ) {
+                Ok(Some(copy)) => copy,
+                Ok(None) => {
+                    replaced += 1;
+                    continue;
+                }
+                Err(_) => {
+                    note("the clipboard is in use");
+                    continue;
+                }
+            };
             seen = Some(number);
             match copy {
                 // Not even that there was one.
                 Copy::Secret => {}
-                Copy::Empty => note(&format!("copy {number} is empty")),
                 Copy::Other => note(&format!("copy {number} is something else")),
                 Copy::Data(copy) => {
                     let length = copy.len();
@@ -545,7 +604,7 @@ pub fn paste(args: &[String]) -> Outcome {
         eprintln!("There is no clipboard history, and no wl-paste without it");
         return Ok(1);
     }
-    let Copy::Data(mut copy) = read(kind, window())? else {
+    let Copy::Data(mut copy) = read(kind, window(), number(), current_mark())? else {
         eprintln!("Nothing suitable is copied");
         return Ok(1);
     };
@@ -557,20 +616,18 @@ pub fn paste(args: &[String]) -> Outcome {
 }
 
 fn list() -> Outcome {
-    let board = Board::open(window())?;
+    let Some(board) = Board::for_read(window(), number(), current_mark())? else {
+        // What Linux' password managers put there, and Omarchy looks for.
+        out::say("x-kde-passwordManagerHint");
+        return Ok(0);
+    };
     // SAFETY: a plain question.
     if unsafe { CountClipboardFormats() } == 0 {
         drop(board);
         eprintln!("Nothing is copied");
         return Ok(1);
     }
-    let secret = board.secret();
     drop(board);
-    if secret {
-        // What Linux' password managers put there, and Omarchy looks for.
-        out::say("x-kde-passwordManagerHint");
-        return Ok(0);
-    }
     if has(named("PNG")) || has(CF_BITMAP) {
         out::say("image/png");
     }
@@ -805,6 +862,90 @@ fn bitmap(file: &[u8]) -> Result<HBITMAP, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_watcher_that_can_use_the_copy_opens_it() {
+        const PNG_FORMAT: u32 = 50_000;
+        for (format, expected) in [
+            (CF_UNICODETEXT, [1, 0]),
+            (PNG_FORMAT, [0, 1]),
+            (CF_BITMAP, [0, 1]),
+        ] {
+            let opens = [Kind::Text, Kind::Picture].map(|kind| {
+                let mut count = 0;
+                let copy = watched(
+                    7,
+                    offered(kind, |f| f == format, || PNG_FORMAT),
+                    || 7,
+                    || mark(|_| None),
+                    |_| {
+                        count += 1;
+                        Ok(Copy::Data(vec![1]))
+                    },
+                    |_| panic!("reopened an unmarked copy"),
+                )
+                .unwrap();
+                assert_eq!(matches!(copy, Some(Copy::Data(_))), count == 1);
+                count
+            });
+            assert_eq!(opens, expected);
+        }
+    }
+
+    #[test]
+    fn a_mark_only_needs_an_extra_open_to_read_its_value() {
+        use std::cell::Cell;
+
+        let exclude = "ExcludeClipboardContentFromMonitorProcessing";
+        for (name, late, value, expected) in [
+            ("Clipboard Viewer Ignore", false, None, 0),
+            (exclude, true, None, 1),
+            ("CanIncludeInClipboardHistory", false, Some(0u32), 1),
+            ("CanUploadToCloudClipboard", true, None, 2),
+            ("CanIncludeInClipboardHistory", true, Some(1), 2),
+        ] {
+            let opens = Cell::new(0);
+            let bytes = value.map(u32::to_le_bytes);
+            let denied = !allows(bytes.as_ref().map(|n| &n[..]));
+            let copy = watched(
+                7,
+                true,
+                || 7,
+                || mark(|format| (format == name && (!late || opens.get() > 0)).then_some(1)),
+                |first| {
+                    opens.set(opens.get() + 1);
+                    Ok(if matches!(first, Mark::Values(_)) && denied {
+                        Copy::Secret
+                    } else {
+                        Copy::Data(vec![1])
+                    })
+                },
+                |_| {
+                    opens.set(opens.get() + 1);
+                    Ok(denied)
+                },
+            )
+            .unwrap()
+            .expect("same copy");
+            assert_eq!(opens.get(), expected, "{name}");
+            assert_eq!(matches!(copy, Copy::Secret), value != Some(1));
+        }
+    }
+
+    #[test]
+    fn a_copy_replaced_during_the_second_look_never_reaches_history() {
+        let sequence = std::cell::Cell::new(7);
+        let copy = watched(
+            7,
+            true,
+            || sequence.replace(8),
+            || Mark::None,
+            |_| Ok(Copy::Data(vec![1])),
+            |_| panic!("opened a replacement"),
+        )
+        .unwrap();
+        assert!(copy.is_none());
+    }
 
     #[test]
     fn a_text_is_printed_as_omarchys_script_does() {

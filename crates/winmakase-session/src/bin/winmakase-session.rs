@@ -87,7 +87,7 @@ fn put_back() -> Result<(), String> {
             taskbar::leave_word(&place.app)?;
         }
     }
-    if banners::give_back(&quiet)? == Back::AsItWas {
+    if banners::give_back(&quiet, &log, banners::When::Recovering)? == Back::AsItWas {
         log.say("Windows shows its notification banners again, after a session that was cut off");
     }
     Ok(())

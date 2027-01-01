@@ -8,7 +8,7 @@ Omarchy icon font and Hermes glyph | d7fd1fb6b761 | See glyph credits, Hermes MI
 Omarchy audio configurations | d7fd1fb6b761 | BSD-3-Clause | omarchy-alsa.txt, notices.txt, qt/BSD-3-Clause.txt | Omarchy default/alsa | |
 Omarchy camera tunings | d7fd1fb6b761 | CC0-1.0 | qt/CC0-1.0.txt | Omarchy default/camera | |
 Omarchy's backgrounds | 2026.12.21, commit b9d9839f922c | MIT | omarchy-backgrounds.txt | https://github.com/omacom/omarchy-themes-backgrounds/archive/refs/tags/v2026.12.21.tar.gz, SHA-256 cd46e2ae902e68e7f9f6c7b930eb0247481f4c38e76dc5b1ee711b010b105e66 | |
-Quickshell, with our changes | {quickshell} | LGPL-3.0-only | LGPL-3.0.txt, GPL-3.0.txt, notices.txt | https://github.com/winmakase/quickshell-windows/tree/0b775a8c069ca789b17a5e1f44d8f684662279ff | yes |
+Quickshell, with our changes | {quickshell} | LGPL-3.0-only | LGPL-3.0.txt, GPL-3.0.txt, notices.txt | https://github.com/winmakase/quickshell-windows/tree/43b63f52c9c1af8795f07d4ee5f5b66fa0980ba0 | yes |
 CLI11, in Quickshell | 2.4.2 | BSD-3-Clause | cli11.txt | https://github.com/CLIUtils/CLI11/tree/v2.4.2 | |
 Qt | 6.11.1 | LGPL-3.0-only | LGPL-3.0.txt, GPL-3.0.txt, qt-parts.txt | https://download.qt.io/official_releases/qt/6.11/6.11.1/submodules/ | yes |
 What others wrote inside Qt | 6.11.1 | each its own | qt-parts.txt, qt/ | with Qt's | |

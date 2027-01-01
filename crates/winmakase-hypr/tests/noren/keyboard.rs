@@ -174,7 +174,7 @@ impl Play {
             }
             ["!", "button", "down", number] => {
                 let desk = self.start.desk.borrow();
-                let ours = self.held && desk.mind().board().is_on_window();
+                let ours = self.held && !desk.mind().board().is_playing();
                 drop(desk);
                 self.button = ours.then(|| self.binds(&format!("SUPER + mouse:{number}")));
                 let at = Some(self.mouse());
@@ -466,20 +466,7 @@ const CHOSEN_BEHIND: Numbers = &[("covers", &[145])];
 ///
 /// A program that holds the mouse, as a game does, keeps the keyboard when a window or a surface
 /// opens: step 2, commit 6.
-///
-/// Super and the right button size nothing yet, and what comes after that in the sheet has its tiles
-/// at the sizes from before. Of all else there, the left button among it, nothing differs.
-const NOT_YET: Numbers = &[
-    ("focus", &[163, 165]),
-    ("still", &[163, 165]),
-    (
-        "drag",
-        &[
-            49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
-            71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91,
-        ],
-    ),
-];
+const NOT_YET: Numbers = &[("focus", &[163, 165]), ("still", &[163, 165])];
 
 fn is_on(list: Numbers, sheet: &str, number: usize) -> bool {
     let mut its = list.iter().filter(|(name, _)| *name == sheet);

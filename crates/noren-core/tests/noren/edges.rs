@@ -2,7 +2,394 @@
 
 use crate::rig::{A, B, Rig, app, monitor};
 use noren_core::fake::FakeDesk;
-use noren_core::{Ask, Focus, Foreground, ONCE_MORE, Outline, Style, WinId};
+use noren_core::{
+    Ask, Focus, Foreground, Frame, Gaps, Gradient, ONCE_MORE, Outline, Rect, Style, WinId,
+};
+
+const FRAME: Frame = Frame {
+    width: 2,
+    active: Gradient {
+        from: 0xee33ccff,
+        to: 0xee00ff99,
+        millidegrees: 45000,
+    },
+    inactive: Gradient {
+        from: 0xaa595959,
+        to: 0xaa595959,
+        millidegrees: 0,
+    },
+};
+
+#[test]
+fn caption_colours_follow_the_theme_and_never_own_the_outline() {
+    use noren_core::Caption;
+    let (mut rig, [a, b, ..]) = desk();
+    let dark = Caption {
+        background: [26, 27, 38],
+        text: [192, 202, 245],
+    };
+    let light = Caption {
+        background: [239, 241, 245],
+        text: [76, 79, 105],
+    };
+    let theme = |pair| {
+        Ask::Style(Style {
+            caption: Some(pair),
+            ..look()
+        })
+    };
+    rig.desk_mut().refuse_caption = Some(b);
+    rig.ask(theme(dark));
+    let c = rig.open("late");
+    assert_eq!(rig.fake().captions[&c], dark);
+    rig.ask(Ask::FocusWindow(b));
+    assert_eq!(lit(&rig), [b]);
+    assert!(!rig.fake().captions.contains_key(&b));
+    assert_eq!(rig.fake().captions[&a], dark);
+    rig.ask(theme(light));
+    assert_eq!(rig.fake().captions[&a], light);
+    rig.desk_mut().high_contrast = true;
+    rig.settle();
+    assert!(rig.fake().captions.is_empty());
+    assert_eq!(lit(&rig), [b]);
+    rig.desk_mut().high_contrast = false;
+    rig.settle();
+    assert_eq!(rig.fake().captions[&a], light);
+    rig.ask(Ask::Style(look()));
+    assert!(rig.fake().captions.is_empty());
+    rig.ask(theme(dark));
+    rig.noren.untrim();
+    assert!(rig.fake().captions.is_empty());
+}
+
+#[test]
+fn the_frame_uses_the_tiles_room_and_the_seen_front_at_each_scale() {
+    for (dpi, width, outside, gap) in [(96, 2, 1, 10), (144, 3, 1, 15), (192, 4, 2, 20)] {
+        let mut screen = monitor("1", 0);
+        screen.dpi = dpi;
+        let mut rig = Rig::on(vec![screen]);
+        rig.tiles_fill = false;
+        let style = Style {
+            frame: Some(FRAME),
+            gaps: Gaps {
+                edges: [10; 4],
+                between: 10,
+            },
+            square: false,
+            ..look()
+        };
+        rig.ask(Ask::Style(style.clone()));
+        let a = rig.open("a");
+        let b = rig.open("b");
+        let rings = &rig.fake().rings;
+        assert_eq!(rings.len(), 2);
+        assert_eq!(rings[&a].width, width);
+        if dpi != 192 {
+            assert_eq!(rings[&b].radius, if dpi == 96 { 8 } else { 13 });
+        }
+        assert_eq!(rings[&a].bounds, rig.rect(a));
+        // At 100% one of two pixels covers the native line. At 150% two of three do.
+        assert_eq!(rings[&a].outside, outside);
+        assert_eq!(rig.rect(a).x - outside, gap);
+        assert_eq!(rig.rect(b).x - rig.rect(a).right() - 2 * outside, gap);
+        assert_eq!(rings[&b].colour, FRAME.active);
+        assert_eq!(rings[&a].colour, FRAME.inactive);
+        rig.desk_mut().activate(a);
+        rig.step();
+        assert_eq!(rig.fake().rings[&a].colour, FRAME.active);
+        assert_eq!(rig.fake().rings[&b].colour, FRAME.inactive);
+        rig.desk_mut().look_away();
+        rig.settle();
+        assert_eq!(rig.fake().rings[&a].colour, FRAME.active);
+        rig.desk_mut().look_back();
+        rig.settle();
+        rig.ask(Ask::Style(Style {
+            frame: None,
+            ..style
+        }));
+        assert!(rig.fake().rings.is_empty());
+        assert_eq!(rig.rect(a).x, gap);
+        assert_eq!(rig.fake().edges[&a], (ACTIVE, false));
+        assert_eq!(rig.fake().edges[&b], (INACTIVE, false));
+    }
+}
+
+#[test]
+fn an_absent_compositor_preserves_the_native_line_and_the_whole_room() {
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    rig.desk_mut().no_compositor = true;
+    let a = rig.open("one");
+    let original = rig.rect(a);
+    for square in [true, false] {
+        rig.ask(Ask::Style(Style {
+            square,
+            frame: Some(FRAME),
+            ..look()
+        }));
+        assert_eq!(rig.rect(a), original);
+        assert_eq!(rig.fake().edges[&a], (ACTIVE, square));
+        assert!(rig.fake().rings.is_empty());
+    }
+}
+
+#[test]
+fn activating_a_tile_keeps_it_under_the_float_and_the_pin_and_their_rings() {
+    use noren_core::Surface;
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..look()
+    }));
+    let tile = rig.open("tile");
+    let floating = rig.open("floating");
+    let pinned = rig.open("pin");
+    for window in [floating, pinned] {
+        rig.ask(Ask::Float { window, on: true });
+    }
+    rig.ask(Ask::Pin {
+        window: pinned,
+        on: true,
+    });
+    rig.desk_mut().activate(tile);
+    rig.settle();
+    let desk = rig.fake();
+    let mut previous = None;
+    for (win, layer) in [
+        (pinned, Surface::SpecialRings(A)),
+        (floating, Surface::FloatingRings(A)),
+        (tile, Surface::TileRings(A)),
+    ] {
+        assert_eq!(desk.rings[&win].surface, layer);
+        let stroke = desk.height_of(layer).unwrap();
+        assert!(previous.is_none_or(|above| above < desk.height(win)));
+        assert!(desk.height(win) < stroke);
+        previous = Some(stroke);
+    }
+}
+
+#[test]
+fn restarting_with_a_float_above_two_tiles_never_places_the_visible_windows() {
+    let screen = || vec![monitor("1", 0)];
+    let style = Style {
+        frame: Some(FRAME),
+        gaps: Gaps {
+            edges: [10; 4],
+            between: 10,
+        },
+        ..look()
+    };
+    let calls = [false, true].map(|stopped| {
+        let mut rig = Rig::on(screen());
+        rig.tiles_fill = false;
+        rig.ask(Ask::Style(style.clone()));
+        let a = rig.open("a");
+        let b = rig.open("b");
+        let window = rig.open("float");
+        rig.ask(Ask::Float { window, on: true });
+        if stopped {
+            rig.noren.untrim();
+        }
+        let mut new = rig.again(screen(), style.clone());
+        let visible = [a, b, window];
+        assert_eq!(visible.map(|w| new.rect(w)), visible.map(|w| rig.rect(w)));
+        let calls = visible.map(|w| new.position_calls_for(w));
+        let check = |desk: &FakeDesk| {
+            let divider = desk
+                .height_of(noren_core::Surface::FloatingRings(A))
+                .unwrap();
+            assert!(desk.height(window) < divider);
+            assert!([a, b].iter().all(|&w| divider < desk.height(w)));
+        };
+        check(new.fake());
+        // The float's ring moves to the fixed surface when a tile gets focus.
+        new.ask(Ask::FocusWindow(a));
+        check(new.fake());
+        assert!(!new.fake().rings[&window].front);
+        calls
+    });
+    assert_eq!(calls, [[0; 3]; 2], "after a kill and after a stop");
+}
+
+#[test]
+fn a_dialog_tiled_by_hand_does_not_put_its_floating_owner_under_the_float_rings() {
+    use noren_core::Surface;
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..look()
+    }));
+    let tile = rig.open("tile");
+    let owners = ["first", "second"].map(|name| {
+        let owner = rig.open(name);
+        rig.ask(Ask::Float {
+            window: owner,
+            on: true,
+        });
+        let mut child = app("dialog");
+        child.seen.owner = Some(owner);
+        let window = rig.open_app(child);
+        rig.ask(Ask::Float { window, on: false });
+        owner
+    });
+    let desk = rig.fake();
+    let strokes = desk.height_of(Surface::FloatingRings(A)).unwrap();
+    assert!(owners.iter().all(|&win| desk.height(win) < strokes));
+    assert!(strokes < desk.height(tile));
+}
+
+#[test]
+fn a_refused_window_never_gets_a_second_border_and_a_shake_hides_all_rings() {
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..look()
+    }));
+    let plain = rig.open("plain");
+    let mut denied = app("denied");
+    denied.denied = true;
+    let other = rig.open_app(denied);
+    assert!(!rig.fake().rings.contains_key(&other));
+    assert!(rig.fake().rings.contains_key(&plain));
+    let now = rig.now;
+    rig.noren.changing(now);
+    rig.step();
+    assert!(rig.fake().rings.is_empty());
+    rig.start(vec![monitor("1", 0)]);
+    assert!(rig.fake().rings.contains_key(&plain));
+}
+
+#[test]
+fn a_patch_needs_a_faded_tile_but_no_border_or_neighbour() {
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    let style = Style {
+        frame: Some(Frame { width: 0, ..FRAME }),
+        blur: true,
+        ..look()
+    };
+    rig.ask(Ask::Style(style.clone()));
+    let a = rig.open("one");
+    assert!(rig.fake().rings.is_empty());
+    rig.desk_mut().faded.insert(a);
+    rig.settle();
+    let patch = &rig.fake().rings[&a];
+    assert!(patch.blur && !patch.front);
+    assert_eq!(patch.width, 0);
+    assert_eq!(patch.bounds, Rect::new(0, 40, 1920, 1040));
+    assert_eq!(rig.fake().edges[&a], (ACTIVE, true));
+    let b = rig.open("two");
+    assert_eq!(rig.fake().rings.len(), 1);
+    assert_eq!(rig.fake().rings[&a].bounds, rig.rect(a));
+    rig.desk_mut().faded.insert(b);
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..style.clone()
+    }));
+    assert!(rig.fake().rings[&b].blur && rig.fake().rings[&b].front);
+    assert!(rig.fake().rings[&a].blur);
+    let at = rig.rect(b).center();
+    rig.ask(Ask::StartResize { at, button: None });
+    assert!(rig.fake().rings.is_empty());
+    rig.ask(Ask::PutDown {
+        at: Some(at),
+        button: None,
+    });
+    assert!(rig.fake().rings[&b].blur);
+    rig.ask(Ask::Float {
+        window: b,
+        on: true,
+    });
+    assert!(!rig.fake().rings[&b].blur);
+    rig.ask(Ask::Fullscreen {
+        window: a,
+        maximized: false,
+    });
+    assert!(!rig.fake().rings.contains_key(&a));
+    rig.ask(Ask::LeaveFullscreen(a));
+    rig.ask(Ask::Style(Style {
+        frame: None,
+        ..style
+    }));
+    assert!(rig.fake().rings.is_empty());
+}
+
+#[test]
+fn fullscreen_keeps_a_black_edge_until_the_window_is_a_tile_again() {
+    let (mut rig, [_, _, win, ..]) = desk();
+    let tile = rig.rect(win);
+    rig.ask(Ask::Fullscreen {
+        window: win,
+        maximized: false,
+    });
+    assert_eq!(rig.fake().edges[&win].0, Outline::Of([0; 3]));
+    rig.ask(Ask::LeaveFullscreen(win));
+    assert_eq!(rig.fake().edges[&win].0, ACTIVE);
+
+    rig.tiles_fill = false;
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..look()
+    }));
+    assert!(rig.fake().rings.contains_key(&win));
+    rig.desk_mut().app(win).seen.framed = false;
+    rig.desk_mut().moves(win, Rect::new(0, 0, 1920, 1080));
+    rig.settle();
+    assert!(!rig.fake().rings.contains_key(&win));
+    assert_eq!(rig.fake().edges[&win].0, Outline::Of([0; 3]));
+    rig.desk_mut().app(win).seen.framed = true;
+    rig.desk_mut().moves(win, tile);
+    rig.settle();
+    assert!(rig.fake().rings.contains_key(&win));
+}
+
+#[test]
+fn the_line_stands_in_for_a_drag_a_split_and_a_maximized_window() {
+    let mut rig = Rig::new();
+    rig.tiles_fill = false;
+    let a = rig.open("a");
+    let b = rig.open("b");
+    rig.ask(Ask::Style(Style {
+        frame: Some(FRAME),
+        ..look()
+    }));
+    let at = rig.rect(b).center();
+    rig.ask(Ask::StartResize { at, button: None });
+    assert!(rig.fake().rings.is_empty());
+    assert_eq!(lit(&rig), [b]);
+    rig.ask(Ask::PutDown {
+        at: Some(at),
+        button: None,
+    });
+    assert_eq!(rig.fake().rings.len(), 2);
+    rig.ask(Ask::Float {
+        window: b,
+        on: true,
+    });
+    let size = rig.rect(b).size();
+    rig.desk_mut().grab(b, true);
+    rig.step();
+    assert_eq!(rig.fake().rings.keys().copied().collect::<Vec<_>>(), [a]);
+    assert_eq!(rig.fake().edges[&b], (ACTIVE, true));
+    rig.desk_mut().grab(b, false);
+    rig.settle();
+    assert_eq!(rig.fake().rings[&b].radius, 0);
+    assert_eq!(rig.fake().edges[&b], (Outline::Without, true));
+    rig.ask(Ask::Fullscreen {
+        window: b,
+        maximized: true,
+    });
+    assert_eq!(rig.rect(b), Rect::new(0, 40, 1920, 1040));
+    assert!(!rig.fake().rings.contains_key(&b));
+    assert_eq!(rig.fake().edges[&b], (ACTIVE, true));
+    rig.ask(Ask::LeaveFullscreen(b));
+    rig.ask(Ask::Style(look()));
+    assert_eq!(rig.rect(b).size(), size);
+    assert!(rig.fake().rings.is_empty());
+}
 
 pub const ACTIVE: Outline = Outline::Of([0x33, 0xCC, 0xFF]);
 pub const INACTIVE: Outline = Outline::Of([0x59, 0x59, 0x59]);

@@ -45,7 +45,7 @@ pub struct Screen {
     pub edges: [i32; 4],
     /// Its scaling: 96 is 100 percent. 0 in what an older version wrote down.
     #[serde(default)]
-    dpi: u32,
+    pub(crate) dpi: u32,
 }
 
 impl Screen {
@@ -185,6 +185,27 @@ pub fn taskbars() -> Vec<HWND> {
     all
 }
 
+/// Remove only the strip actually occupied by Explorer. An auto-hidden taskbar
+/// may still have a window, but the work area has no such strip to give back.
+pub(crate) fn without_taskbars(screens: &mut [Screen]) {
+    for window in taskbars() {
+        let mut rect = RECT::default();
+        // SAFETY: the rectangle is writable. Explorer may have lost this window.
+        if unsafe { GetWindowRect(window, &mut rect) } == 0 {
+            continue;
+        }
+        for on in &mut *screens {
+            let Some((edge, size)) = bar_on(&rect, on) else {
+                continue;
+            };
+            if on.edges[edge] >= size {
+                on.edges[edge] -= size;
+            }
+            break;
+        }
+    }
+}
+
 pub fn has_secondary_taskbars() -> bool {
     !of_explorer("Shell_SecondaryTrayWnd").is_empty()
 }
@@ -304,7 +325,7 @@ pub fn strip_left(now: &[Screen], before: &[Screen], ours: &[Screen]) -> bool {
 /// The monitors on which no bar can be seen. Whether Windows keeps room for it is not asked: it
 /// has given that 20 s later on three monitors, and beside a game a bar takes none.
 pub fn without_bar(now: &[Screen], shown: &[RECT]) -> Vec<Screen> {
-    let bar = |on: &&Screen| shown.iter().any(|place| fills_an_edge(place, on));
+    let bar = |on: &&Screen| shown.iter().any(|place| bar_on(place, on).is_some());
     now.iter().filter(|on| !bar(on)).cloned().collect()
 }
 
@@ -394,7 +415,7 @@ fn shown_windows() -> Vec<(HWND, RECT)> {
 
 /// Most of one edge's length and thin, with nothing between it and the edge but what is reserved
 /// there, as for Windows' own taskbar.
-fn fills_an_edge(place: &RECT, on: &Screen) -> bool {
+pub(crate) fn bar_on(place: &RECT, on: &Screen) -> Option<(usize, i32)> {
     let (width, height) = (place.right - place.left, place.bottom - place.top);
     let [left, top, right, bottom] = on.edges;
     // How far each of its sides is from the monitor's.
@@ -408,9 +429,13 @@ fn fills_an_edge(place: &RECT, on: &Screen) -> bool {
     let along = width * 10 >= on.width * 8;
     let down = height * 10 >= (on.height - top - bottom) * 8;
     let (flat, slim) = (height * 8 <= on.height, width * 8 <= on.width);
-    inside
-        && (along && flat && (sides[1] <= top + 2 || sides[3] <= bottom + 2)
-            || down && slim && (sides[0] <= left + 2 || sides[2] <= right + 2))
+    if inside && along && flat && (sides[1] <= top + 2 || sides[3] <= bottom + 2) {
+        Some((if sides[1] < sides[3] { 1 } else { 3 }, height))
+    } else if inside && down && slim && (sides[0] <= left + 2 || sides[2] <= right + 2) {
+        Some((if sides[0] < sides[2] { 0 } else { 2 }, width))
+    } else {
+        None
+    }
 }
 
 /// The windows a person would call open: they are shown, have a title and are no palette.
@@ -778,7 +803,8 @@ mod tests {
     fn a_bar_is_thin_and_lies_along_an_edge() {
         // The second of three monitors, with Windows' taskbar below.
         let mut on = screen("2", 1, BOTH);
-        assert!(fills_an_edge(&at(640, 0, 640, 26), &on));
+        assert_eq!(bar_on(&at(640, 0, 640, 26), &on), Some((1, 26)));
+        assert_eq!(bar_on(&at(640, 1040, 640, 26), &on), Some((3, 26)));
         // On the first one, an app over all of it, the dock's button, and a card.
         // The dock's strip and a panel at the side, which the shell has open and mostly empty.
         for other in [
@@ -790,12 +816,12 @@ mod tests {
             at(1087, 0, 193, 1066),
             at(640, 500, 640, 26),
         ] {
-            assert!(!fills_an_edge(&other, &on));
+            assert_eq!(bar_on(&other, &on), None);
             on.edges = [0; 4];
-            assert!(!fills_an_edge(&other, &on));
+            assert_eq!(bar_on(&other, &on), None);
             on.edges = BOTH;
         }
         on.edges = [0, 0, 30, 0];
-        assert!(fills_an_edge(&at(1250, 0, 30, 1066), &on));
+        assert_eq!(bar_on(&at(1250, 0, 30, 1066), &on), Some((2, 30)));
     }
 }

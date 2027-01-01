@@ -47,6 +47,8 @@ When a screen disappears, its workspaces can move to another display. Winmakase 
 
 **Super+Ctrl+T** opens the theme picker. **Super+Ctrl+Space** opens the wallpaper picker. The package includes 24 Omarchy themes. Themes affect the bar, menu, cards and supported window borders. They can also change Windows' light or dark preference for apps. An app may follow that preference or keep its own colors.
 
+Windows controls use the desk accent until you stop Winmakase. Windows Backup can sync that color to other PCs. Windows Terminal uses the desk colors for its default profile settings and tab strip. It keeps those colors when you stop Winmakase. Set `theme_apps = false` in [session.toml](install.md) and restart Winmakase to return to your previous choices. See [app limits](limits.md#keys-and-apps).
+
 Run `omarchy theme list` to see available themes. To add a theme from a repository, use `omarchy theme install <URL>` with the actual public HTTPS repository URL. Repository actions need Git. Use `omarchy theme update` to check installed themes for changes or `omarchy theme remove <name>` to remove one you added.
 
 Repository themes are limited to data such as colors and pictures. **A local theme you explicitly trust can run commands as you.** Inspect its files before using `omarchy theme trust <name>`. Changing files that can run commands requires a fresh decision. Use `omarchy theme trust --forget <name>` to revoke trust.

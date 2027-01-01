@@ -45,6 +45,17 @@ const QUIET_HOURS: GUID = GUID::from_u128(0xf53321fa_34f8_4b7f_b9a3_361877cb94cf
 const NAMES: &str = "Microsoft.QuietHoursProfile.";
 const NOT_QUIET: &str = "Microsoft.QuietHoursProfile.Unrestricted";
 const ALARMS_ONLY: &str = "Microsoft.QuietHoursProfile.AlarmsOnly";
+const PRIORITY_ONLY: &str = "Microsoft.QuietHoursProfile.PriorityOnly";
+
+// Never put an unrecognised string from Windows or the record in the log.
+fn kind(profile: &str) -> &'static str {
+    match profile {
+        NOT_QUIET => "Unrestricted",
+        ALARMS_ONLY => "AlarmsOnly",
+        PRIORITY_ONLY => "PriorityOnly",
+        _ => "other",
+    }
+}
 
 /// It has more, which nothing here needs.
 #[windows::core::interface("6bff4732-81ec-4ffb-ae67-b6c1bc29631f")]
@@ -202,20 +213,38 @@ pub enum Back {
     /// It wasn't changed.
     WasNotOurs,
     AsItWas,
-    /// The user has changed it since, and that stays.
-    Changed,
+    /// What Windows reports differs from what we set. We don't know why.
+    Changed {
+        ours: &'static str,
+        now: &'static str,
+    },
 }
 
-fn give(switch: &impl Switch, file: &Path) -> Result<Back, String> {
+#[derive(Clone, Copy)]
+pub enum When {
+    Stopping,
+    Recovering,
+}
+
+fn give(switch: &impl Switch, file: &Path, when: When) -> Result<Back, String> {
     let Some(taken) = read::<Taken>(file)? else {
         return Ok(Back::WasNotOurs);
     };
     let now = switch.get()?;
-    let back = if now == taken.ours || !now.starts_with(NAMES) {
+    // After a restart Windows can report PriorityOnly while it still stores AlarmsOnly.
+    // Only recovery of our exact change gets this exception.
+    let after_crash = matches!(when, When::Recovering)
+        && taken.found == NOT_QUIET
+        && taken.ours == ALARMS_ONLY
+        && now == PRIORITY_ONLY;
+    let back = if now == taken.ours || after_crash || !now.starts_with(NAMES) {
         put(switch, &taken.found)?;
         Back::AsItWas
     } else {
-        Back::Changed
+        Back::Changed {
+            ours: kind(&taken.ours),
+            now: kind(&now),
+        }
     };
     fs::remove_file(file).map_err(|error| format!("{}: {error}", file.display()))?;
     Ok(back)
@@ -227,9 +256,14 @@ pub fn leave_word(app: &Path) -> Result<(), String> {
 }
 
 /// As long as Windows hasn't done it, the file and the `RunOnce` value stay for whoever tries next.
-pub fn give_back(file: &Path) -> Result<Back, String> {
-    let back = give(&DoNotDisturb, file)?;
+pub fn give_back(file: &Path, log: &Log, when: When) -> Result<Back, String> {
+    let back = give(&DoNotDisturb, file, when)?;
     registry::remove(RUN_ONCE, VALUE);
+    if let Back::Changed { ours, now } = back {
+        log.say(format!(
+            "Windows' Do Not Disturb stays at {now}. We had set {ours}"
+        ));
+    }
     Ok(back)
 }
 
@@ -320,7 +354,7 @@ impl Banners {
                 "Windows' notification banners stay away, by its Do Not Disturb, and Omarchy's cards show what comes",
             ),
             Ok(Before::Quiet) => {
-                let _ = give_back(&self.file);
+                let _ = give_back(&self.file, &self.log, When::Stopping);
                 self.wanted = false;
                 self.log
                     .say("Windows' Do Not Disturb is on already, so it stays as it is");
@@ -337,17 +371,12 @@ impl Banners {
     /// With our shell gone there is no card, so Windows shows them again.
     pub fn show(&mut self, because: &str) {
         self.cards = false;
-        match give_back(&self.file) {
+        match give_back(&self.file, &self.log, When::Stopping) {
             Ok(Back::WasNotOurs) => {}
             Ok(Back::AsItWas) => self.log.say(format!(
                 "Windows shows its notification banners again: {because}"
             )),
-            Ok(Back::Changed) => {
-                self.wanted = false;
-                self.log.say(
-                    "Windows' Do Not Disturb is not as we set it, so it stays as it is until the next start",
-                );
-            }
+            Ok(Back::Changed { .. }) => self.wanted = false,
             Err(why) => self.log.say(format!(
                 "Windows may still be in Do Not Disturb, although {because}: {why}"
             )),
@@ -360,8 +389,7 @@ mod tests {
     use std::cell::{Cell, RefCell};
 
     use super::*;
-
-    const PRIORITY_ONLY: &str = "Microsoft.QuietHoursProfile.PriorityOnly";
+    use When::{Recovering, Stopping};
 
     const RUBBISH: &str = "\u{56d}\u{c5b9}\u{e0d0}\u{12d4}\u{5}";
 
@@ -410,18 +438,72 @@ mod tests {
         let switch = Fake::new(NOT_QUIET);
         assert_eq!(take(&switch, &file), Ok(Before::NotQuiet));
         assert_eq!(switch.get().unwrap(), ALARMS_ONLY);
-        assert_eq!(give(&switch, &file), Ok(Back::AsItWas));
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::AsItWas));
         assert_eq!(switch.get().unwrap(), NOT_QUIET);
-        assert_eq!(give(&switch, &file), Ok(Back::WasNotOurs));
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::WasNotOurs));
 
         take(&switch, &file).unwrap();
         switch.set(PRIORITY_ONLY).unwrap();
-        assert_eq!(give(&switch, &file), Ok(Back::Changed));
+        assert_eq!(
+            give(&switch, &file, Stopping),
+            Ok(Back::Changed {
+                ours: "AlarmsOnly",
+                now: "PriorityOnly",
+            })
+        );
         assert_eq!(switch.get().unwrap(), PRIORITY_ONLY);
 
         // On before us. Nothing is written down, so nothing turns it off later.
         assert_eq!(take(&switch, &file), Ok(Before::Quiet));
-        assert_eq!(give(&switch, &file), Ok(Back::WasNotOurs));
+        assert_eq!(give(&switch, &file, Recovering), Ok(Back::WasNotOurs));
+        assert_eq!(switch.get().unwrap(), PRIORITY_ONLY);
+    }
+
+    #[test]
+    fn recovery_restores_banners_before_a_new_session_can_hide_them() {
+        let file = fresh("winmakase-banners-recovery");
+        let switch = Fake::new(NOT_QUIET);
+        take(&switch, &file).unwrap();
+        switch.set(PRIORITY_ONLY).unwrap();
+        assert_eq!(give(&switch, &file, Recovering), Ok(Back::AsItWas));
+        assert_eq!(switch.get().unwrap(), NOT_QUIET);
+        assert!(!file.exists());
+        assert_eq!(take(&switch, &file), Ok(Before::NotQuiet));
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::AsItWas));
+        assert_eq!(switch.get().unwrap(), NOT_QUIET);
+    }
+
+    #[test]
+    fn recovery_keeps_the_record_until_windows_confirms_the_restore() {
+        let file = fresh("winmakase-banners-retry");
+        let switch = Fake::new(NOT_QUIET);
+        take(&switch, &file).unwrap();
+        switch.set(PRIORITY_ONLY).unwrap();
+        switch.deaf.set(true);
+        assert!(give(&switch, &file, Recovering).is_err());
+        assert!(file.exists());
+        switch.deaf.set(false);
+        assert_eq!(give(&switch, &file, Recovering), Ok(Back::AsItWas));
+        assert_eq!(switch.get().unwrap(), NOT_QUIET);
+    }
+
+    #[test]
+    fn recovery_leaves_other_profiles_and_other_records_alone() {
+        let file = fresh("winmakase-banners-other");
+        let other = "Microsoft.QuietHoursProfile.Other";
+        for (found, ours, now) in [
+            (PRIORITY_ONLY, ALARMS_ONLY, PRIORITY_ONLY),
+            (NOT_QUIET, other, PRIORITY_ONLY),
+            (NOT_QUIET, ALARMS_ONLY, other),
+        ] {
+            let switch = Fake::new(now);
+            save(&serde_json::json!({ "found": found, "ours": ours }), &file).unwrap();
+            assert!(matches!(
+                give(&switch, &file, Recovering),
+                Ok(Back::Changed { .. })
+            ));
+            assert_eq!(switch.get().unwrap(), now);
+        }
     }
 
     #[test]
@@ -430,9 +512,9 @@ mod tests {
         let switch = Fake::new(NOT_QUIET);
         take(&switch, &file).unwrap();
         switch.deaf.set(true);
-        assert!(give(&switch, &file).is_err());
+        assert!(give(&switch, &file, Stopping).is_err());
         switch.deaf.set(false);
-        assert_eq!(give(&switch, &file), Ok(Back::AsItWas));
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::AsItWas));
         assert_eq!(switch.get().unwrap(), NOT_QUIET);
     }
 
@@ -444,14 +526,14 @@ mod tests {
         assert_eq!(take(&switch, &file), Ok(Before::NotQuiet));
         assert_eq!(switch.get().unwrap(), ALARMS_ONLY);
         switch.spoils.replace(vec![PRIORITY_ONLY, RUBBISH]);
-        assert_eq!(give(&switch, &file), Ok(Back::AsItWas));
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::AsItWas));
         assert_eq!(switch.get().unwrap(), NOT_QUIET);
 
         // Again and again. It stays written down until Windows takes it.
         switch.spoils.replace(vec![RUBBISH; 6]);
         assert!(take(&switch, &file).is_err());
-        assert!(give(&switch, &file).is_err());
-        assert_eq!(give(&switch, &file), Ok(Back::AsItWas));
+        assert!(give(&switch, &file, Stopping).is_err());
+        assert_eq!(give(&switch, &file, Stopping), Ok(Back::AsItWas));
         assert_eq!(switch.get().unwrap(), NOT_QUIET);
     }
 

@@ -65,10 +65,42 @@ function Name-Of([long]$Handle) { foreach ($n in $tiles.Keys) { if ($tiles[$n].H
 function Left-To-It([string]$When) { $left = @(@(Noren | Select-Object -Skip $logged) -match 'what=left-to-program .*class=game '); Check "the window manager leaves the game its monitor $When" ($left.Count -eq 1) "$($left.Count) times: $($left -join ' | ')" }
 # Where the tiles are from side to side and down to, by what State says, and where each begins at the top.
 function Tiles-In([string]$Said) { [regex]::Matches($Said, '(\w+) on (\d+) at (\d+),(\d+) (\d+)x(\d+)') | ForEach-Object { $g = $_.Groups; [pscustomobject]@{ Across = "$($g[1].Value) on $($g[2].Value) from $($g[3].Value), $($g[5].Value) wide, down to $([int]$g[4].Value + [int]$g[6].Value)"; Top = [int]$g[4].Value } } }
-# While a game has the monitor no strip is taken there for our bar, so the tiles may have stood that much higher. When it ends the bar has its strip and they begin 10 px under it, and are otherwise where they were.
+# At 100% the two-pixel frame extends one pixel outside the client bounds.
+# The foreground window after a game can be a floating window. Only it has a
+# separate ring window. Read the two painted rows on each tile, including the
+# inactive ones sharing a surface, between the wallpaper and the title bar.
+function Tile-Edge([string]$Name, [int]$Edge) {
+  $w = [Desk]::Describe([IntPtr]$tiles[$Name].Handle)
+  if (-not $w -or $w.Y -ne $Edge + 1) { return $false }
+  foreach ($quarter in 2, 1, 3) {
+    $x = $w.X + [int]($w.W * $quarter / 4)
+    $above = [Desk]::Pixel($x, $Edge - 1)
+    $a = [Desk]::Pixel($x, $Edge)
+    $b = [Desk]::Pixel($x, $Edge + 1)
+    $below = [Desk]::Pixel($x, $Edge + 2)
+    # The inactive stroke is translucent. Allow a small change in the paper
+    # behind it, and try another column if the colours happen to coincide.
+    $top = $bottom = $within = 0
+    foreach ($i in 0..2) {
+      $top += [math]::Abs($a[$i] - $above[$i])
+      $bottom += [math]::Abs($b[$i] - $below[$i])
+      $within += [math]::Abs($b[$i] - $a[$i])
+    }
+    if ($top -gt 24 -and $bottom -gt 24 -and $within -lt 16) { return $true }
+  }
+  return $false
+}
 function Game-Ends([string]$When) {
   Stop-Process -Id $game.Id -Force -ErrorAction SilentlyContinue; $to = @(Tiles-In $was | ForEach-Object Across) -join '; '
-  $ms = Until 15 { $t = @(Tiles-In (State 'one', 'two')); $t.Count -eq 2 -and ($t.Across -join '; ') -eq $to -and (Strip) -gt 0 -and -not @($t | Where-Object { $_.Top -ne (Strip) + 10 }).Count -and (Bar-And-Wallpaper 0 (Width)) }
+  $ms = Until 15 {
+    $t = @(Tiles-In (State 'one', 'two'))
+    $stripHeight = Strip
+    $edge = $stripHeight + 10
+    $t.Count -eq 2 -and ($t.Across -join '; ') -eq $to -and $stripHeight -gt 0 -and
+      -not @($t | Where-Object { $_.Top -ne $edge + 1 }).Count -and
+      (Tile-Edge 'one' $edge) -and (Tile-Edge 'two' $edge) -and
+      (Bar-And-Wallpaper 0 (Width))
+  }
   Shot "over-$round"; Check "when the game ends the tiles are where they were, under the bar, $When" ($ms -ge 0) "after $ms ms: $(State 'one', 'two'), and it was $was; the strip: $(Strip)"
 }
 # Our session ends as a user ends it, for the clean-up only stops its programs: the taskbar stayed hidden for the next scenario (step4-bare-1226-082431).

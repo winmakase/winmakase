@@ -5,7 +5,7 @@ pub mod mock;
 pub mod noren;
 
 use crate::model::RawState;
-use noren_core::{Holder, Typing};
+use noren_core::{Gradient, Holder, Typing};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Direction {
@@ -97,6 +97,8 @@ pub enum Action {
     /// Has the window that lies there go with the mouse. Physical pixels, here and below.
     PickUp {
         at: (i32, i32),
+        button: Option<u64>,
+        resize: bool,
     },
     /// He has pressed a key of ours, and with that has left whatever is in front and is no window
     /// here, as Start.
@@ -104,6 +106,7 @@ pub enum Action {
     /// Leaves it there, or where the mouse was last.
     PutDown {
         at: Option<(i32, i32)>,
+        button: Option<u64>,
     },
     MoveTo {
         window: u64,
@@ -215,10 +218,12 @@ pub struct Look {
     /// Of a tile that has its workspace to itself: width, height, and the part of the room
     /// that has to be left over on each of two sides, or it has all of it.
     pub lone: Option<[f64; 3]>,
-    pub border: bool,
-    /// #rrggbb
-    pub active_border: String,
-    pub inactive_border: String,
+    pub frame: bool,
+    pub blur: bool,
+    pub caption: Option<noren_core::Caption>,
+    pub border_size: u16,
+    pub active_border: Gradient,
+    pub inactive_border: Gradient,
     pub square: bool,
     /// The mouse brings the focus along, except while a window that isn't listed has
     /// the keyboard: that is an open menu, which on Hyprland keeps it wherever the mouse
@@ -248,9 +253,12 @@ impl Default for Look {
                 edges: [20; 4],
             },
             lone: None,
-            border: true,
-            active_border: "#ffffff".into(),
-            inactive_border: "#444444".into(),
+            frame: true,
+            blur: false,
+            caption: None,
+            border_size: 1,
+            active_border: Gradient::solid(0xffffffff),
+            inactive_border: Gradient::solid(0xff444444),
             square: true,
             follow_mouse: true,
             jumps: true,
@@ -353,10 +361,10 @@ pub trait Backend {
     /// Who has the keyboard now. Windows is asked who is in front, and nothing that an event may
     /// not have told yet will do.
     fn typing(&self) -> Typing;
-    /// The same after a look at the desk, which alone can tell whether a window that Windows has
-    /// just put in front is to stay there. None when that takes too long.
-    fn looked(&self) -> Option<Typing> {
-        Some(self.typing())
+    /// The live foreground handle and who types for it. None if the desk took too long.
+    fn looked(&self) -> Option<(u64, Typing)> {
+        let typing = self.typing();
+        Some((typing.window, typing))
     }
     /// The same as it was last told, and who had it before the shell's surfaces. `pulse` comes
     /// for each change of it.

@@ -182,6 +182,7 @@ unsafe extern "system" fn on_event(
     thread: u32,
     _time: u32,
 ) {
+    crate::cold::callback();
     if object == OBJID_CURSOR {
         if event == EVENT_OBJECT_LOCATIONCHANGE {
             mouse::moved();

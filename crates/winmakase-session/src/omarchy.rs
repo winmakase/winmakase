@@ -8,8 +8,10 @@ pub fn ask(place: &Place, name: &str, words: &[&str]) -> Result<String, String> 
     let settings = Settings::read(&place.data).unwrap_or_default();
     let all: Vec<&str> = [name].iter().chain(words).copied().collect();
     let ran = place.run(&settings, r"cmds\winmakase-omarchy.exe", &all, 15);
-    if ran.well() {
-        Ok(ran.said.trim().to_owned())
+    if words.is_empty() {
+        ran.into_answer(name)
+    } else if ran.well() {
+        Ok(ran.said)
     } else {
         Err(format!("{name}: {}", ran.why()))
     }

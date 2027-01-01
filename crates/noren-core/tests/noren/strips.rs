@@ -35,6 +35,84 @@ fn sees(settling: &mut Settling, now: u64, set: Vec<MonitorSeen>) -> Option<Vec<
 }
 
 #[test]
+fn the_taskbar_can_go_before_either_bar_arrives_even_across_a_kvm_switch() {
+    let mut raw = vec![bare("1", 0), bare("2", 1920)];
+    raw[1].dpi = 144;
+    let mut before = raw.clone();
+    before[0].work.h -= 48;
+    before[1].work.h -= 72;
+    let mut bars = raw.clone();
+    bars[0].work.h -= 26;
+    bars[1].work.h -= 39;
+    let mut settling = Settling::new(before);
+    let first = settling.starting(|m| {
+        let bar = bars.iter().find(|b| b.device == m.device)?;
+        Some((m.rect, bar.work))
+    });
+    assert_eq!(first, bars);
+    settling.look(1000, Vec::new(), Heard::Screen);
+    assert!(settling.settled(1000 + GATHER).unwrap().set.is_empty());
+    assert_eq!(back(&mut settling, raw.clone()), bars);
+    assert_eq!(sees(&mut settling, 30_000, raw.clone()), None);
+    let mut one = raw.clone();
+    one[1] = bars[1].clone();
+    assert_eq!(sees(&mut settling, 31_000, one), None);
+    // The first monitor actually has a taller bar. The other is now hidden.
+    let mut changed = raw;
+    changed[0].work.h -= 33;
+    assert_eq!(sees(&mut settling, 32_000, changed.clone()), Some(changed));
+}
+
+#[test]
+fn a_hidden_bar_keeps_no_room_and_a_taskbar_left_visible_keeps_its_own() {
+    let mut raw = vec![bare("1", 0), bare("2", 1920)];
+    for monitor in &mut raw {
+        monitor.work.h -= 48;
+    }
+    let mut settling = Settling::new(raw.clone());
+    let mut expected = raw;
+    expected[0] = bare("1", 0);
+    expected[1].work.y += 26;
+    expected[1].work.h -= 26;
+    let first = settling.starting(|m| {
+        Some(if m.rect.x == 0 {
+            (m.rect, m.rect)
+        } else {
+            (m.work, expected[1].work)
+        })
+    });
+    assert_eq!(first, expected);
+    assert_eq!(sees(&mut settling, 100, expected), None);
+    // After that both monitors follow changes normally.
+    assert_eq!(sees(&mut settling, 200, two()), Some(two()));
+}
+
+#[test]
+fn another_scale_ends_the_startup_prediction_even_at_the_same_size() {
+    let mut shown = bare("1", 0);
+    let mut settling = Settling::new(vec![shown.clone()]);
+    settling.starting(|m| Some((m.rect, two()[0].work)));
+    shown.dpi = 144;
+    assert_eq!(
+        sees(&mut settling, 100, vec![shown.clone()]),
+        Some(vec![shown])
+    );
+}
+
+#[test]
+fn at_the_end_each_monitor_has_the_room_it_has_without_us() {
+    let mut settling = Settling::new(two());
+    let mut expected = two();
+    expected[0].work.h -= 48;
+    // Nothing is known of the second.
+    let home = |m: &MonitorSeen| (m.rect.x == 0).then_some(Rect::new(0, 40, 1920, 992));
+    assert_eq!(settling.ending(home), Some(expected));
+    assert_eq!(settling.ending(|m| Some(m.work)), None, "nothing to do");
+    settling.look(1000, Vec::new(), Heard::Screen);
+    assert_eq!(settling.ending(home), None, "they come and go");
+}
+
+#[test]
 fn a_monitor_that_is_back_has_the_strip_it_had() {
     let mut settling = away();
     assert_eq!(

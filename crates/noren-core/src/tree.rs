@@ -35,6 +35,8 @@ pub enum Pull {
     Line,
     /// The tile's own edge, outward for more than zero.
     Edge,
+    /// Only the split on the side of the corner held by the mouse.
+    Corner { left: bool, top: bool },
 }
 
 /// A tile that was in a tree before.
@@ -333,6 +335,11 @@ impl Node {
         if split.across != across || split.show(room).contains(&false) {
             return false;
         }
+        if let Pull::Corner { left, top } = pull
+            && (at == 1) != if across { left } else { top }
+        {
+            return false;
+        }
         let by = if pull == Pull::Edge && at == 1 {
             -by
         } else {
@@ -363,7 +370,7 @@ impl Split {
 
 /// The area that tiles had which are here, when a bar has come or gone since. It is told by
 /// its size, for where a tile is missing there is a larger hole.
-pub fn had(tiles: &[Rect], area: Rect) -> Rect {
+fn had(tiles: &[Rect], area: Rect) -> Rect {
     let edge = |was: Option<i32>, is: i32| {
         let bar = |was: &i32| (LOOSE..=BAR).contains(&(was - is).abs());
         was.filter(bar).unwrap_or(is)

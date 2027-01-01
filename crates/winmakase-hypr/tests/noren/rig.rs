@@ -57,12 +57,13 @@ impl Keeper for Told {
         Some(Box::new(Counted(self.0.holds.clone())))
     }
 
-    fn notice(&self) -> bool {
-        self.1.front(self.now(), &[self.0.front.get()], |_| true)
+    fn notice(&self) -> Vec<u64> {
+        let front = vec![self.0.front.get()];
+        self.1.front(self.now(), &front, |_| true);
+        front
     }
 
     fn look(&self) -> bool {
-        self.notice();
         true
     }
 

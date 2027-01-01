@@ -15,6 +15,8 @@ use winmakase_hypr::{keys, log, native, noren, paths, settings, summary, win_key
 use winmakase_hypr_core::core::Bind;
 use winmakase_hypr_core::server::{Displays, Server};
 
+mod permission;
+
 const HELP: &str = "\
 winmakase-hypr: runs Omarchy's Hyprland config on Windows
 
@@ -290,6 +292,11 @@ fn check(config: PathBuf, monitors: usize, press: &[String]) -> Result<bool, Str
 }
 
 fn run() -> Result<bool, String> {
+    if let [flag, id] = std::env::args().skip(1).collect::<Vec<_>>().as_slice()
+        && flag == "--show-permission"
+    {
+        return Ok(permission::activate(id));
+    }
     if std::env::args().any(|argument| argument == "--help" || argument == "-h") {
         println!("{HELP}");
         return Ok(true);
@@ -358,15 +365,30 @@ fn run() -> Result<bool, String> {
     }
 
     let live = arguments.mock.is_none();
+    if live && arguments.keeper.is_some() {
+        noren_win::permission::listen(permission::changed);
+    }
     let (backend, displays): (Box<dyn Backend>, Displays) = match arguments.mock {
         Some(monitors) => (Box::new(pretend(monitors)), pretend_displays(monitors)),
-        None => (Box::new(noren::start()?), Box::new(native::displays)),
+        None => (
+            Box::new(noren::start(arguments.keeper.is_some())?),
+            Box::new(native::displays),
+        ),
     };
     // Of pretend monitors and windows there is nothing to remember.
     let met = || Ok::<_, String>(state()?.join("winmakase").join("monitors.json"));
     let options = Options {
         config,
         settings: settings::path(),
+        // Commands default to on. Only the keeper opts this process in, so a
+        // stand-alone window manager leaves existing caption colours alone.
+        palette: (std::env::var("WINMAKASE_THEME_APPS").as_deref() == Ok("1"))
+            .then(|| std::env::var("HOME").ok())
+            .flatten()
+            .map(|home| {
+                PathBuf::from(paths::to_windows(&home))
+                    .join(".local/state/omarchy/current/theme/colors.toml")
+            }),
         met: live.then(met).transpose()?,
         runtime,
         signature,

@@ -1,0 +1,12 @@
+#!/bin/bash
+# From Winmakase. Keep Omarchy's lock, saved choice, theme update and reload.
+# Its last three commands signal kitty, Ghostty and btop and write to Foot's
+# Linux PTYs. Only Alacritty's config notification applies on Windows.
+omarchy-restart-terminal() {
+  if [[ -f ~/.config/alacritty/alacritty.toml ]]; then
+    touch ~/.config/alacritty/alacritty.toml
+  fi
+}
+omarchy-theme-set-foot() { :; }
+omarchy-restart-btop() { :; }
+source "$OMARCHY_PATH/bin/omarchy-hyprland-window-transparency"

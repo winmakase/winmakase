@@ -57,7 +57,33 @@ class Riser : Form {
   // Somebody else has put it somewhere else in the order.
   protected override void WndProc(ref Message m) { if (bare && m.Msg == 0x83 && m.WParam != IntPtr.Zero) { m.Result = IntPtr.Zero; return; } base.WndProc(ref m); if (m.Msg == 0x47 && does == "answer" && !own && (((Pos)Marshal.PtrToStructure(m.LParam, typeof(Pos))).flags & 4) == 0) { if (ms == 0) BeginInvoke(new MethodInvoker(Up)); else { late.Stop(); late.Interval = ms; late.Start(); } } }
   // Its window is shown, and for a while it hears nothing: so do programs that put back what they had.
-  [STAThread] static void Main(string[] a) { var f = new Riser(a); if (a.Length == 4) { f.bare = a[3] == "bare"; f.Show(); System.Threading.Thread.Sleep(1500); f.WindowState = FormWindowState.Maximized; f.Text += " full"; } Application.Run(f); }
+  [STAThread] static void Main(string[] a) {
+    if (a[0] == "limited") { Application.Run(new Limited(a[1])); return; }
+    var f = new Riser(a); if (a.Length == 4) { f.bare = a[3] == "bare"; f.Show(); System.Threading.Thread.Sleep(1500); f.WindowState = FormWindowState.Maximized; f.Text += " full"; } Application.Run(f);
+  }
+}
+// A normal resizable window that accepts only a small size until maximised.
+// React to the second actual placement, independently of the speed of the guest.
+class Limited : Form {
+  [DllImport("user32")] static extern bool IsZoomed(IntPtr h);
+  int asks;
+  bool own;
+  public Limited(string receipt) {
+    Text = "limited"; Size = new Size(400, 500);
+    // Placement uses SWP_NOSENDCHANGING, so react to the actual resize.
+    Resize += delegate {
+      if (own || Width <= 400 || Height <= 500 || IsZoomed(Handle)) return;
+      own = true;
+      Size = new Size(400, 500);
+      own = false;
+      if (++asks == 2) BeginInvoke(new MethodInvoker(delegate {
+        own = true;
+        WindowState = FormWindowState.Maximized;
+        own = false;
+        File.WriteAllText(receipt, IsZoomed(Handle) ? "maximised" : "missed");
+      }));
+    };
+  }
 }
 '@
 Add-Type @'
@@ -151,6 +177,24 @@ if ((Until 15 { (Client-Of 'usual full') -and (Client-Of 'bare full') }) -lt 0) 
 $ms = Until 5 { -not (Zoomed) -and (All-Tiles 2) }; $where = At-Rest { "$(Where-Is 'usual full'); $(Where-Is 'bare full')" } 500; $still = @(Zoomed); Shot 'maximised-itself' | Out-Null
 Check 'one that maximises itself late is a tile, and Windows calls it maximised no longer' ($ms -ge 0 -and -not $still -and (All-Tiles 2)) "after $ms ms; still maximised: $($still -join ', '); $where"
 $late | Stop-Process -Force; Until 5 { -not @(Hyprctl clients | ForEach-Object { $_ }).Count } | Out-Null
+
+# Unlike the pair above this one has already refused the whole space twice.
+$receipt = "$dir\limited.txt"
+$limited = Start-Process "$dir\riser.exe" -ArgumentList 'limited', $receipt -PassThru
+try {
+  Must 'set-up: the size-limited window maximised itself after two offers' ((Until 12 { (Get-Content -LiteralPath $receipt -ErrorAction SilentlyContinue) -eq 'maximised' }) -ge 0)
+  function Small-Tile {
+    $w = Place 'limited'
+    $w -and $w.W -gt 0 -and $w.H -gt 0 -and $w.W -le 400 -and $w.H -le 500 -and -not [Seen]::IsZoomed($w.Handle) -and (Client-Of 'limited') -and (All-Tiles 1)
+  }
+  $ms = Until 5 { Small-Tile }
+  $where = At-Rest { Where-Is 'limited' } 500
+  Shot 'limited-maximised-itself' | Out-Null
+  Check 'a size-limited tile that maximises itself after two offers comes back to its small size' ($ms -ge 0 -and $script:rested -and (Small-Tile)) "after $ms ms; $where"
+} finally {
+  if (-not $limited.HasExited) { $limited.Kill() }
+  Until 5 { -not @(Hyprctl clients | ForEach-Object { $_ }).Count } | Out-Null
+}
 
 # ---- Popped out, and a tile again ----
 

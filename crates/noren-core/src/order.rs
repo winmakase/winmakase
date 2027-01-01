@@ -14,7 +14,6 @@ impl Core {
         let mut wanted = Wanted::default();
         self.rooms.clear();
         if self.monitors.iter().any(|m| m.here) && !self.holds_still() {
-            self.let_edges_go();
             self.rooms = self
                 .workspaces
                 .iter()
@@ -30,11 +29,14 @@ impl Core {
                 self.ask_again(win);
             }
             let up = self.windows.values().filter(|w| self.is_ours_to_place(w));
+            let tiles = self.tiles_there();
             wanted = Wanted {
                 rounds: up.map(|w| (w.seen.win, w.round)).collect(),
                 order: self.order(),
                 rects: self.rects(),
-                tiles: self.tiles_there(),
+                // A tile taken up to move floats. Only one being sized stays in the tree.
+                sizing: self.in_hand().and_then(|win| tiles.get(&win).copied()),
+                tiles,
                 stages: self.stages(),
             };
         }
@@ -102,10 +104,10 @@ impl Core {
         laid.collect()
     }
 
-    fn tiles_there(&self) -> BTreeSet<WinId> {
+    fn tiles_there(&self) -> BTreeMap<WinId, WorkspaceId> {
         let tiles = self.windows.values();
         let tiles = tiles.filter(|w| !w.floating && w.full.is_none());
-        tiles.map(|w| w.seen.win).collect()
+        tiles.map(|w| (w.seen.win, w.workspace)).collect()
     }
 
     /// Windows itself keeps it maximised, on this monitor.
@@ -120,6 +122,7 @@ impl Core {
             monitor: m.id,
             rect: m.seen.rect,
             dim: m.special.is_some(),
+            frames: self.style.frame.is_some(),
             let_out: self.is_let(m),
         })
         .collect()
@@ -146,15 +149,27 @@ impl Core {
         }
         let mut order = ours(Surface::Anchor);
         // What is pinned is over everything, also over what fills a monitor.
-        order.extend(self.layer(&regular(&free), true));
-        order.extend(self.layer(&specials(&free), false));
+        order.extend(self.layer(&regular(&free), true, &[]));
+        order.extend(self.layer(&specials(&free), false, &[]));
+        let frames = self.style.frame.is_some();
+        if frames {
+            order.extend(ours(Surface::SpecialRings));
+        }
         order.extend(ours(Surface::Dimmer));
         // Where a program has the monitor to itself nothing of ours may be there to tell the layers
         // by, and none of them is over the program's own.
-        order.extend(self.layer(&regular(&let_out), true));
-        order.extend(self.layer(&specials(&let_out), false));
-        order.extend(self.layer(&regular(&let_out), false));
-        order.extend(self.layer(&regular(&free), false));
+        order.extend(self.layer(&regular(&let_out), true, &[]));
+        order.extend(self.layer(&specials(&let_out), false, &[]));
+        order.extend(self.layer(&regular(&let_out), false, &[]));
+        let divider = if frames {
+            ours(Surface::FloatingRings)
+        } else {
+            Vec::new()
+        };
+        order.extend(self.layer(&regular(&free), false, &divider));
+        if frames {
+            order.extend(ours(Surface::TileRings));
+        }
         order.extend(ours(Surface::Backdrop));
         order.extend(painting);
         order.extend(ours(Surface::Sheet));
@@ -167,7 +182,7 @@ impl Core {
     /// onto the next monitor is over the tiles there. Of two tiles the one used last is
     /// on top, as one that is too big for its room reaches over the next. A dialog is
     /// over its owner.
-    fn layer(&self, spaces: &[WorkspaceId], pinned: bool) -> Vec<Slot> {
+    fn layer(&self, spaces: &[WorkspaceId], pinned: bool, divider: &[Slot]) -> Vec<Slot> {
         let in_it = |win: &WinId| {
             let window = self.windows.get(win);
             let here = window.is_some_and(|w| {
@@ -178,8 +193,9 @@ impl Core {
         let trees = self.workspaces.iter().filter(|ws| spaces.contains(&ws.id));
         let mut tiles: Vec<WinId> = trees.flat_map(|ws| ws.tree.leaves()).collect();
         tiles.sort_by_cached_key(|win| self.used(*win));
-        let stack = self.stack.iter().copied().chain(tiles).filter(in_it);
-        let all: Vec<WinId> = stack.collect();
+        let mut all: Vec<_> = self.stack.iter().copied().filter(in_it).collect();
+        let floating = all.len();
+        all.extend(tiles.into_iter().filter(in_it));
         let listed: BTreeSet<WinId> = all.iter().copied().collect();
         let mut owned: BTreeMap<WinId, Vec<WinId>> = BTreeMap::new();
         for win in &all {
@@ -191,7 +207,13 @@ impl Core {
             }
         }
         let (mut done, mut slots) = (BTreeSet::new(), Vec::new());
-        for win in all {
+        // A dialog tiled by hand still has to sit above its floating owner.
+        // Use the stack boundary before emit brings those dialogs forward.
+        for &win in &all[..floating] {
+            emit(win, &owned, &mut done, &mut slots);
+        }
+        slots.extend_from_slice(divider);
+        for &win in &all[floating..] {
             emit(win, &owned, &mut done, &mut slots);
         }
         slots

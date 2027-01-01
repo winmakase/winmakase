@@ -28,9 +28,16 @@ try {
 
   # Somebody opens it up again.
   icacls "$app\omarchy\bin" /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null; $r = Say-To 'start'; Check 'who can change a program is named, and it does not start' ($r.code -eq 1 -and $r.said -match 'Users may change what is in' -and @(Ours).Count -eq 0) (($r.said -split [char]10 | Where-Object { $_ -match 'may change' }) -join ' ')
+  $r = Say-To 'autostart on'
+  Check 'a writable program child prevents registration' ($r.code -eq 1 -and $r.said -match 'Users may change what is in' -and !(At-SignIn)) $r.said
   $r = Say-To 'setup --no-path'; $a = She 'writes' "$app\omarchy\bin"; Check 'setup closes it again' ($r.code -eq 0 -and $a -match 'refused') "exit $($r.code), $a"
   # A link beside the programs may not lead out.
-  New-Item -ItemType Junction "$app\cmds\out" -Target C:\Windows\Fonts | Out-Null; $r = Say-To 'start'; Check 'one beside the programs that leads out is refused' ($r.code -eq 1 -and $r.said -match 'leads out of' -and @(Ours).Count -eq 0) (($r.said -split [char]10 | Where-Object { $_ -match 'leads out' }) -join ' '); [IO.Directory]::Delete("$app\cmds\out")
+  New-Item -ItemType Junction "$app\cmds\out" -Target C:\Windows\Fonts | Out-Null
+  $r = Say-To 'start'
+  Check 'one beside the programs that leads out is refused' ($r.code -eq 1 -and $r.said -match 'leads out of' -and @(Ours).Count -eq 0) $r.said
+  $r = Say-To 'autostart on'
+  Check 'a program link leading out prevents registration' ($r.code -eq 1 -and $r.said -match 'leads out of' -and !(At-SignIn)) $r.said
+  [IO.Directory]::Delete("$app\cmds\out")
 
   # The list of what to delete has to be his alone.
   Keep-Logs; icacls "$data\state" /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null; $r = Say-To 'remove'; Check 'remove goes by no list that others can change' ($r.code -ne 0 -and $r.said -match 'may change the list' -and (Test-Path "$data\state\setup.json")) (($r.said -replace '\s+', ' ').Trim()); $r = Say-To 'setup --no-path'

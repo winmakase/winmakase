@@ -100,8 +100,6 @@ struct Keyboard {
     typing: fn() -> Typing,
     /// A program that has a monitor to itself is in front, a game most of the time.
     is_playing: fn() -> bool,
-    /// The mouse is on a window that the user may take up.
-    is_on_window: fn() -> bool,
     front: fn() -> Option<u64>,
 }
 
@@ -116,6 +114,7 @@ struct Act {
     press: Option<Arc<Press>>,
     /// Where the mouse was, for a button of it.
     at: Option<(i32, i32)>,
+    button: Option<u64>,
 }
 
 /// When a key went down, on the clock Windows stamps its input and its events with:
@@ -154,6 +153,7 @@ impl Modifier {
 
 struct Swallowed {
     since: Tick,
+    button: Option<u64>,
     /// The binds that want to hear it come up.
     ends: Vec<(i64, Option<Cause>)>,
 }
@@ -189,6 +189,9 @@ struct Hook {
     handle: HHOOK,
     /// The one for the mouse, or null.
     mouse: HHOOK,
+    /// Each press has its own number, even at the same pixel in the same millisecond.
+    number: u64,
+    dragging: Option<(i32, i32)>,
     /// When the wheel was last turned for the binds.
     turned: Option<Tick>,
     chords: &'static Chords,
@@ -462,7 +465,7 @@ const MODIFIERS: [(u32, u16); 8] = [
 ];
 
 fn is_button(code: u16) -> bool {
-    code == VK_LBUTTON
+    matches!(code, VK_LBUTTON | VK_RBUTTON)
 }
 
 fn is_modifier(code: u16) -> bool {
@@ -643,7 +646,6 @@ impl Hook {
                 lock: native::lock,
                 typing: noren::typing,
                 is_playing: noren::is_playing,
-                is_on_window: noren::is_on_window,
                 front: native::foreground,
             },
             send,
@@ -656,6 +658,8 @@ impl Hook {
             first: false,
             handle: null_mut(),
             mouse: null_mut(),
+            number: 0,
+            dragging: None,
             turned: None,
             chords: &CHORDS,
             line: VecDeque::new(),
@@ -734,7 +738,9 @@ impl Hook {
         if !down {
             let lifted = is_modifier(code) && self.modifier(code, false, key.time);
             let ours = self.down.remove(&code);
-            let kept = ours.is_some() || lifted;
+            // Windows can stop waiting for the hook and deliver a press we kept.
+            // Its state still precedes this release, so pair that press too.
+            let kept = (ours.is_some() || lifted) && !self.is_down(code);
             self.end(ours, None);
             // Whoever got its press, a bind may be for the release.
             self.released(key, at);
@@ -795,15 +801,17 @@ impl Hook {
                 cause,
                 press: press.clone(),
                 at: None,
+                button: None,
             });
         }
         if ours {
-            // Swallowed when it went down: the window never saw it start.
+            // Keep repeats with the original press.
             return true;
         }
         if takes {
             let swallowed = Swallowed {
                 since: key.time,
+                button: None,
                 ends: ends.into_iter().map(|id| (id, cause)).collect(),
             };
             self.down.insert(code, swallowed);
@@ -818,6 +826,7 @@ impl Hook {
                 code,
                 Swallowed {
                     since: key.time,
+                    button: None,
                     ends,
                 },
             );
@@ -847,22 +856,28 @@ impl Hook {
         takes
     }
 
-    /// A button of the mouse went down. True to keep that from the window there, and its release as
-    /// well. It is ours when the mouse is on a window that the user may take up, and in every other
-    /// place it is for whoever is there: a game, a menu, the bar, the empty desk.
+    /// Keep a bound press and its release together. Noren finds what to take up
+    /// at the press itself. Its last look at the pointer may still be in a gap.
     fn button(&mut self, code: u16, spot: (i32, i32), time: Tick, at: i64) -> bool {
         self.forget_what_is_lost();
         self.alone = false;
-        if !(self.keyboard.is_on_window)() {
+        if (self.keyboard.is_playing)() {
             return false;
         }
         let table = self.binds();
         let (mut takes, mut ends) = (false, Vec::new());
+        let mut button = None;
         for entry in table.on(Key::Virtual(code), self.mods()) {
             takes |= !entry.passes;
             let press = Press::new(at);
             let cause = press.as_ref().and_then(|press| press.cause);
             if entry.both {
+                if button.is_none() && !entry.passes {
+                    self.number += 1;
+                    button = Some(self.number);
+                    noren::moved(self.number, None);
+                    self.dragging = Some(spot);
+                }
                 ends.push((entry.id, cause));
             }
             self.act(Act {
@@ -872,34 +887,58 @@ impl Hook {
                 cause,
                 press,
                 at: Some(spot),
+                button,
             });
         }
         if takes {
-            self.down.insert(code, Swallowed { since: time, ends });
+            self.down.insert(
+                code,
+                Swallowed {
+                    since: time,
+                    ends,
+                    button,
+                },
+            );
         }
         takes
+    }
+
+    fn motion(&mut self, spot: (i32, i32)) {
+        if let Some(last) = &mut self.dragging {
+            *last = spot;
+            noren::moved(self.number, Some(spot));
+        }
     }
 
     /// It came up. That is for whoever had the press.
     fn button_up(&mut self, code: u16, spot: (i32, i32)) -> bool {
         self.forget_what_is_lost();
         let ours = self.down.remove(&code);
-        let kept = ours.is_some();
+        let kept = ours.is_some() && !self.is_down(code);
         self.end(ours, Some(spot));
         kept
     }
 
     /// Tells the binds that want to hear it that these have come up.
     fn end(&mut self, keys: impl IntoIterator<Item = Swallowed>, at: Option<(i32, i32)>) {
-        for (id, cause) in keys.into_iter().flat_map(|key| key.ends) {
-            self.act(Act {
-                lost: false,
-                id,
-                down: false,
-                cause,
-                press: None,
-                at,
-            });
+        for key in keys {
+            let at = if key.button == Some(self.number) {
+                noren::moved(self.number, None);
+                at.or(self.dragging.take())
+            } else {
+                at
+            };
+            for (id, cause) in key.ends {
+                self.act(Act {
+                    lost: false,
+                    id,
+                    down: false,
+                    cause,
+                    press: None,
+                    at,
+                    button: key.button,
+                });
+            }
         }
     }
 
@@ -910,6 +949,7 @@ impl Hook {
             let buttons = self.down.iter_mut().filter(|(code, _)| is_button(**code));
             let buttons = buttons.map(|(_, key)| Swallowed {
                 since: key.since,
+                button: key.button.take(),
                 ends: std::mem::take(&mut key.ends),
             });
             let over: Vec<Swallowed> = buttons.collect();
@@ -986,6 +1026,7 @@ impl Hook {
             cause,
             press,
             at,
+            button,
         } = act;
         // Before anyone acts on the chord. When the key is no hotkey of ours, it would only go
         // to the program in front.
@@ -998,6 +1039,7 @@ impl Hook {
             unsure: false,
             instead: lost,
             at,
+            button,
         };
         let ticket = self.chords.next();
         press.iter().for_each(|press| press.step(Step::Matched));
@@ -1069,6 +1111,7 @@ impl Hook {
             cause: press.as_ref().and_then(|press| press.cause),
             press,
             at: None,
+            button: None,
         });
     }
 
@@ -1152,7 +1195,7 @@ impl Hook {
             self.says.withhold(code);
             return true;
         }
-        let kept = self.says.comes_by(code, down, false);
+        let kept = self.says.comes_by(code, down, false) && !self.is_down(code);
         if self.held.is_empty() {
             self.end_lifts();
         }
@@ -1325,18 +1368,31 @@ unsafe extern "system" fn mouse_callback(code: i32, message: WPARAM, data: LPARA
                 let at = moment();
                 with_hook(|hook| hook.wheel(down, time, at))
             }
-            WM_LBUTTONDOWN => {
+            WM_LBUTTONDOWN | WM_RBUTTONDOWN => {
+                let code = if message as u32 == WM_LBUTTONDOWN {
+                    VK_LBUTTON
+                } else {
+                    VK_RBUTTON
+                };
                 let at = moment();
-                with_hook(|hook| hook.button(VK_LBUTTON, spot, time, at))
+                with_hook(|hook| hook.button(code, spot, time, at))
             }
             WM_LBUTTONUP => with_hook(|hook| hook.button_up(VK_LBUTTON, spot)),
-            WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN | WM_MOUSEHWHEEL => {
-                with_hook(|hook| {
-                    hook.alone = false;
-                    false
-                })
+            WM_RBUTTONUP => with_hook(|hook| hook.button_up(VK_RBUTTON, spot)),
+            WM_MBUTTONDOWN | WM_XBUTTONDOWN | WM_MOUSEHWHEEL => with_hook(|hook| {
+                hook.alone = false;
+                false
+            }),
+            WM_MOUSEMOVE => {
+                HOOK.with(|hook| {
+                    if let Ok(mut slot) = hook.try_borrow_mut()
+                        && let Some(hook) = slot.as_mut()
+                    {
+                        hook.motion(spot);
+                    }
+                });
+                false
             }
-            // Where it goes is none of our business here, and there is a lot of it.
             _ => false,
         };
         if taken {
@@ -1539,7 +1595,6 @@ pub fn rehearse(table: Arc<RwLock<Arc<Table>>>, typed: &[(u16, bool)]) -> Vec<Ev
         lock: || (),
         typing: Typing::default,
         is_playing: || false,
-        is_on_window: || false,
         front: || None,
     };
     HOOK.set(Some(hook));
@@ -1629,7 +1684,7 @@ mod tests {
                 mods,
                 ignore_mods: false,
                 on_release: false,
-                both: key == BUTTON,
+                both: matches!(key, Key::Virtual(VK_LBUTTON | VK_RBUTTON)),
                 repeating: true,
                 passes: false,
             },
@@ -1649,7 +1704,6 @@ mod tests {
             lock: || (),
             typing: Typing::default,
             is_playing: || false,
-            is_on_window: || true,
             front: || None,
         };
         hook.chords = Box::leak(Box::new(Chords::new()));
@@ -1771,6 +1825,52 @@ mod tests {
         for at in [200, 700, 730] {
             assert!(keeps(&mut hook, VK_RMENU, at) && hook.modifiers.is_empty());
         }
+    }
+
+    #[test]
+    fn a_late_chord_releases_left_for_windows_and_the_next_press_is_ours() {
+        let mut hook = hook_for_chord(SUPER | CTRL | SHIFT, Key::Virtual(VK_LEFT));
+        let left = Rc::new(Cell::new(false));
+        let seen = left.clone();
+        hook.keyboard.is_down = Box::new(move |key| match key {
+            VK_LCONTROL | VK_LSHIFT => true,
+            VK_LEFT => seen.get(),
+            _ => false,
+        });
+        assert!(keeps(&mut hook, VK_LWIN, 100));
+        assert!(keeps(&mut hook, VK_LEFT, 200));
+        hook.chords.done(1);
+        // Windows stopped waiting for our answer and delivered the press too.
+        left.set(true);
+        let up = KBDLLHOOKSTRUCT {
+            vkCode: VK_LEFT.into(),
+            time: 300,
+            ..Default::default()
+        };
+        assert!(!hook.key(&up, false, 0), "Windows must see Left come up");
+        left.set(false);
+        assert!(keeps(&mut hook, VK_LEFT, 400));
+        assert_eq!(told(&hook), [(true, None), (true, None)]);
+    }
+
+    #[test]
+    fn a_late_super_press_gets_one_release_and_no_second_tap() {
+        let mut hook = hook_for(Key::Virtual(TWO));
+        assert!(keeps(&mut hook, VK_LWIN, 100));
+        hook.keyboard.is_down = Box::new(|key| key == VK_LWIN);
+        assert!(!hook.super_key(VK_LWIN, false, 200, 0));
+        assert!(pressed(&mut hook).is_empty());
+        assert_eq!(hook.mods(), 0);
+    }
+
+    #[test]
+    fn a_late_button_press_ends_the_drag_and_releases_for_windows() {
+        let mut hook = hook_for(BUTTON);
+        keeps(&mut hook, VK_LWIN, 100);
+        assert!(hook.button(VK_LBUTTON, (5, 6), 200, 0));
+        hook.keyboard.is_down = Box::new(|key| key == VK_LBUTTON);
+        assert!(!hook.button_up(VK_LBUTTON, (7, 8)));
+        assert_eq!(told(&hook), [(true, Some((5, 6))), (false, Some((7, 8)))]);
     }
 
     #[test]
@@ -2302,28 +2402,63 @@ mod tests {
         let up = |hook: &mut Hook| hook.button_up(VK_LBUTTON, (7, 8));
         assert!(!down(&mut hook, 100) && !up(&mut hook), "without Super");
         keeps(&mut hook, VK_LWIN, 200);
-        hook.keyboard.is_on_window = || false;
-        assert!(!down(&mut hook, 300), "a menu, a game, the bar");
-        hook.keyboard.is_on_window = || true;
+        hook.keyboard.is_playing = || true;
+        assert!(!down(&mut hook, 300), "a game in front");
+        hook.keyboard.is_playing = || false;
         assert!(!up(&mut hook), "it had the press");
         assert_eq!(told(&hook), []);
-        assert!(down(&mut hook, 400));
-        hook.keyboard.is_on_window = || false;
+        assert!(down(&mut hook, 400), "even straight out of a gap");
+        hook.keyboard.is_playing = || true;
         assert!(up(&mut hook) && !up(&mut hook));
         assert_eq!(told(&hook), [(true, Some((5, 6))), (false, Some((7, 8)))]);
+    }
+
+    #[test]
+    fn the_last_move_belongs_to_its_press_even_when_the_loop_is_behind() {
+        for reset in [false, true] {
+            let mut hook = hook_for(BUTTON);
+            keeps(&mut hook, VK_LWIN, 50);
+            let down = (5, 6);
+            assert!(hook.button(VK_LBUTTON, down, 100, 0));
+            hook.motion((200, 90));
+            assert!(hook.button_up(VK_LBUTTON, (201, 90)));
+            assert!(hook.button(VK_LBUTTON, down, 110, 0));
+            hook.motion((-1700, 530));
+            if reset {
+                hook.begin_again(120);
+            } else {
+                hook.super_key(VK_LWIN, false, 120, 0);
+            }
+            hook.motion((700, 40));
+            assert_eq!(
+                told(&hook),
+                [
+                    (true, Some(down)),
+                    (false, Some((201, 90))),
+                    (true, Some(down)),
+                    (false, Some((-1700, 530))),
+                ]
+            );
+        }
     }
 
     /// Whatever ends it, the window is put down once, no program gets a release whose press it has
     /// not seen, and our hook of the mouse is out afterwards.
     #[test]
     fn what_was_taken_up_is_put_down_when_super_is_up_or_nobody_knows_that_it_is_down() {
+        for button in [VK_LBUTTON, VK_RBUTTON] {
+            check_release(button);
+        }
+    }
+
+    fn check_release(button: u16) {
         let hears = || HOOK.with_borrow(|hook| !hook.as_ref().unwrap().mouse.is_null());
         let ends = || with_hook(|hook| hook.line.iter().filter(|act| !act.down).count());
-        let up = || with_hook(|hook| hook.button_up(VK_LBUTTON, (7, 8)));
+        let up = || with_hook(|hook| hook.button_up(button, (7, 8)));
         let begin = || {
-            HOOK.set(Some(hook_for(BUTTON)));
+            HOOK.set(Some(hook_for(Key::Virtual(button))));
             taken(VK_LWIN, WM_KEYDOWN);
-            assert!(with_hook(|hook| hook.button(VK_LBUTTON, (5, 6), 0, 0)));
+            assert!(with_hook(|hook| hook.button(button, (5, 6), 0, 0)));
             assert_eq!((ends(), hears()), (0, true));
         };
         begin();

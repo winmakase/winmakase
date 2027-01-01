@@ -432,11 +432,6 @@ pub fn began_of(process: &impl AsRawHandle) -> Option<u64> {
     done.then(|| ticks(began))
 }
 
-/// Whether it is the window of a console, which Windows lists under the program that runs in it.
-pub fn is_console(window: u64) -> bool {
-    has_class(window, "ConsoleWindowClass")
-}
-
 /// Every display that is on, by device name.
 pub fn displays() -> HashMap<String, Display> {
     unsafe extern "system" fn each(monitor: HMONITOR, _: HDC, _: *mut RECT, out: LPARAM) -> BOOL {

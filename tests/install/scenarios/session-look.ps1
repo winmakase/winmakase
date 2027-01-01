@@ -42,6 +42,17 @@ try {
   Lay-Out; $env:LOCALAPPDATA = $Local; Open-Mine
   # Red here: somebody whose name has more in it than English letters gets no desktop, or keys that do nothing. Asked first, so that it isn't taken for a fault of every picture below.
   $r = Say-To 'start'; $read = "$(@(Select-String -LiteralPath "$data\run\hypr\winmakase\hyprland.log" -Pattern 'config loaded' | ForEach-Object Line)[-1])"; Must "the session runs from a folder with an accent, Japanese and signs in its name" ($r.code -eq 0 -and $read -match ' 0 errors' -and (Phase) -eq 'running') "exit $($r.code) after $($r.seconds) s, $read, in $person"; Check-Up 'in that folder'; Check-Keys 'in that folder'; Close-Message
+  # Compare the packed first-use prediction to Explorer's actual room before changing the theme.
+  $firstSession = Rec
+  $primary = @($firstSession.first | Where-Object { $_.x -eq 0 -and $_.y -eq 0 })
+  $bare = @($firstSession.bare | Where-Object { $_.x -eq 0 -and $_.y -eq 0 })
+  $height = [int][IO.File]::ReadAllText("$app/bar-height.txt")
+  $expected = if ($primary.Count -eq 1 -and $bare.Count -eq 1) {
+    $bare[0].edges[1] + [math]::Round($height * $primary[0].dpi / 96, [MidpointRounding]::AwayFromZero)
+  } else { -1 }
+  $ms = Until 30 { (Strip) -gt 0 }
+  $top = Strip
+  Check 'the first layout reserved the actual default bar' ($ms -ge 0 -and $top -eq $expected -and $top -eq $primary[0].edges[1]) "packed $height, scaled with bare edge $expected, reserved $top"
   $said = Until 30 { (Background) -eq '0-liftoff.webp' }; Run-It 'omarchy-theme-set nord'; $ms = Until 30 { try { [IO.File]::ReadAllText("$data\home\.local\state\omarchy\current\theme.name").Trim() -eq 'nord' -and (Background) -ne '0-liftoff.webp' } catch { } }; Check 'and a theme can be changed there, which bash does' ($said -ge 0 -and $ms -ge 0) "after $ms ms, background $(Background)"
   # Until the shell has read its plugins it refuses the menu, which is another fault than any asked for here (menu-early-1226-034359). It says when that is over.
   $ms = Until 90 { (Shell-Says) -match 'startup-reveal-done' }; Must 'the shell has begun' ($ms -ge 0) "after $ms ms more; it refused a menu $(@((Shell-Says) -match 'summon: unknown plugin').Count) times"
@@ -76,7 +87,12 @@ try {
   # The first copy of a new session was lost twice, and those after it were not: the shell starts what watches the clipboard late, and looks once at what is on it then. One that stays has to be kept.
   $r = Say-To 'start'; Check 'it starts with the bar hidden since the last time, and the bar stays hidden' ($r.code -eq 0 -and (Phase) -eq 'running' -and (Test-Path $flag) -and (Strip) -eq 0) "exit $($r.code) after $($r.seconds) s, $(Phase), strip $(Strip)"; $began = (Get-Process -Id (Rec).shell.id).StartTime; Set-Clipboard 'alone and early'; $at = [math]::Round(((Get-Date) - $began).TotalSeconds, 1); Until 20 { @(Watchers $began).Count -eq 2 -and (Kept 'alone and early') } | Out-Null; $watch = @(Watchers $began); $kept = Kept 'alone and early'
   $what = "made $at s after the shell started, the two that watch started after $($watch -join ' and ') s, kept: $kept"; if ($watch.Count -eq 2 -and $at -lt $watch[0]) { Check 'a copy that stays is kept, also when nobody watches yet' $kept $what } else { Note 'one copy, not early enough to say anything' $what }
-  Run-It 'omarchy-toggle-bar'; $ms = Until 15 { (Strip) -gt 0 }; Check 'the bar shows again when somebody wants it' ($ms -ge 0 -and -not (Test-Path $flag)) "after $ms ms, strip $(Strip)"; End-It 'after one copy'
+  Run-It 'omarchy-toggle-bar'; $ms = Until 15 { (Strip) -gt 0 }; Check 'the bar shows again when somebody wants it' ($ms -ge 0 -and -not (Test-Path $flag)) "after $ms ms, strip $(Strip)"
+  $watching = @(Ours | Where-Object ProcessName -eq 'wl-paste' | ForEach-Object Id)
+  Check 'two clipboard watchers are up before stop' ($watching.Count -eq 2) "$watching"
+  End-It 'after one copy'
+  $left = @(Get-Process wl-paste -ErrorAction SilentlyContinue | Where-Object { $_.Id -in $watching })
+  Check 'both clipboard watchers ended with the bar' ($left.Count -eq 0) "$(Ids $left)"
 
   # Red here: somebody whose name has letters that this Windows' code page lacks can't bring a new version, or write a report. The version here has no program in it and is given up again at once, as the question
   # is only whether it was unpacked.

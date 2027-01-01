@@ -44,7 +44,7 @@ using System; using System.Diagnostics; using System.Runtime.InteropServices; us
 public static class Hard {
   [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
   [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
-  [DllImport("user32")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int how); public static void Down(long h) { ShowWindow((IntPtr)h, 6); }
   [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32")] static extern int GetSystemMetrics(int i);
@@ -116,7 +116,9 @@ Check '--forget takes it off all of them' ((Bits) -eq '0 0 0 0 0 0 0 0' -and $le
 # Windows' "minimised" is Omarchy's dock.
 [Hard]::Down($apps[7].Handle); Settled { Start-Hypr; Until 10 { (Known) -eq 8 } } 8 'Admit' | Out-Null; $new = All-Of-It; $seven = ($new -split '; k8 ')[0]; Shot 'forgotten'
 Check 'and then all are on the one workspace, as at a first start' ($new -match '^shown 1;' -and @([regex]::Matches($seven, ' on 1')).Count -eq 7 -and $seven -notmatch ' hidden') $new
-Check 'but for one that was minimised by then, which is in the dock' ($new -match '; k8 on special:minimized' -and $new -match ' hidden$') $new
+# A minimised window has no required Z order relative to the backdrop.
+$iconic = [Hard]::IsIconic([IntPtr]$apps[7].Handle)
+Check 'but for one that was minimised by then, which is in the dock' ($new -match '; k8 on special:minimized\b' -and $iconic) "$new; iconic=$iconic"
 Copy-Item C:\t\run\hypr\rig\hyprland.log $Out; Close-Apps $apps; Until 5 { (Known) -eq 0 } | Out-Null
 
 # ---- Killed in the middle of a switch ----
@@ -247,6 +249,64 @@ Mouse-To 200 900; $notice = Start-Process C:\t\run\notice.exe -PassThru; $null =
 $went = foreach ($at in 1500, 200, 1600) { Mouse-To $at 900; $want = if ($at -gt 960) { '960' } else { '0' }; $ms = Until 2 { (Active-Monitor) -eq $want }; "to $($at): the monitor at $(Active-Monitor) after $ms ms" }
 Check 'beside it the monitor under the mouse is the active one, where the launcher opens' (-not @($went | Where-Object { $_ -like '*-1 ms' })) ($went -join '; ')
 Check 'and it keeps the keyboard' ((Foreground) -eq 'a notice') (Foreground); $notice.Kill(); $null = $notice.WaitForExit(3000)
+# Two workspaces cannot distinguish the two directions. Three on the left, with
+# the keyboard on the right and the pointer in the gap above the left tile.
+. C:\t\tiler\wheel.ps1
+function Shown-On([int]$X) { (Hyprctl monitors | ForEach-Object { $_ } | Where-Object { $_.x -eq $X }).activeWorkspace.id }
+function Wheel-Target {
+  $point = [Windows.Forms.Cursor]::Position
+  [Desk]::At($point.X, $point.Y).Title
+}
+$right = (Hyprctl monitors | ForEach-Object { $_ } | Where-Object { $_.x -eq 960 }).name
+Settled { Hypr-Do "hl.dsp.focus({ monitor = '$right' })"; Open-Demo 'keyboard' 'SeaGreen' } 1 'Admit' | Out-Null
+$there = Shown-On 960
+Settled { Hypr-Do "hl.dsp.focus({ monitor = '$left' })" } | Out-Null
+$first = Shown-On 0
+$second = $first + 1; $third = $first + 2
+$scrolls = Start-Process C:\t\run\scrolls.exe -PassThru
+try {
+  Come-Up 'scrolls'
+  foreach ($num in $second,$third) {
+    To $num
+    Settled { Open-Demo "page$num" 'SteelBlue' } 1 'Admit' | Out-Null
+    Must "workspace $num belongs to the left monitor" ((Shown-On 0) -eq $num -and (Shown-On 960) -eq $there -and (Where-Is "page$num").side -eq 'left') "left $(Shown-On 0), right $(Shown-On 960)"
+  }
+  # The single-screen row checks the default delay. Here every turn must count.
+  [Desk]::Request($hyprPipe, 'eval hl.config({ binds = { scroll_event_delay = 0 } })') | Out-Null
+  foreach ($mode in 0,1) {
+    if ($mode) { Follow-Windows }
+    To $first
+    Mouse-To 400 500
+    $ready = Until 3 { (Hyprctl 'getoption input:follow_mouse').int -eq $mode -and (Foreground) -eq 'scrolls' -and (Wheel-Target) -eq 'scrolls' }
+    $over = Wheel-Target
+    Must "mode $mode plain wheel over its own window" ($ready -ge 0 -and $over -eq 'scrolls' -and (Foreground) -eq 'scrolls') "over $over, front $(Foreground)"
+    Turn -120
+    $plain = if ($mode) { '-120 -120' } else { '-120' }
+    $heardIt = Until 2 { (Heard) -eq $plain }
+    $leftNow = Shown-On 0; $rightNow = Shown-On 960
+    Check "mode $mode the program hears a plain wheel" ($heardIt -ge 0 -and $leftNow -eq $first -and $rightNow -eq $there) "over $over, now $(Wheel-Target), heard $(Heard), left/right $leftNow/$rightNow"
+    Settled { Hypr-Do "hl.dsp.focus({ window = 'title:^keyboard$' })" } | Out-Null
+    # The placement can settle before Windows gives the keyboard and the cursor follows.
+    Must "mode $mode the pointer followed focus to the right" ((Until 3 { (Foreground) -eq 'keyboard' -and [Windows.Forms.Cursor]::Position.X -ge 960 }) -ge 0) ([Windows.Forms.Cursor]::Position)
+    Mouse-To 400 1
+    Must "mode $mode pointer left and keyboard right" ((Until 3 { (Active-Monitor) -eq '0' -and (Foreground) -eq 'keyboard' -and (Where-Is 'keyboard').side -eq 'right' }) -ge 0) "monitor $(Active-Monitor), keyboard $(Foreground)"
+    [Hyp]::Key((Code 'Super'), $true)
+    try {
+      foreach ($by in -120,120) {
+        $want = if ($by -lt 0) { $second,$third,$first } else { $third,$second,$first }
+        $got = foreach ($step in 1..3) {
+          $from = Shown-On 0
+          Turn $by
+          Until 2 { (Shown-On 0) -ne $from } | Out-Null
+          "$(Shown-On 0)/$(Shown-On 960)"
+        }
+        $expected = @($want | ForEach-Object { "$_/$there" })
+        Check "mode $mode Super wheel $by wraps on the pointer monitor" (($got -join ' ') -eq ($expected -join ' ') -and (Heard) -eq $plain) "left/right $got, wanted $expected, heard $(Heard)"
+      }
+    } finally { [Hyp]::Key((Code 'Super'), $false) }
+  }
+} finally { Close-Demos; if (-not $scrolls.HasExited) { $scrolls.Kill() } }
+
 Stop-Them
 
 # ---- Minimised by Windows while none of us runs, as the monitors went ----

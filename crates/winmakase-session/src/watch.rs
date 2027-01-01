@@ -74,6 +74,7 @@ static ASKED: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 static DONE: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 static NEW_BAR: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 static BAR_SETTLED: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
+static ROOMS_READY: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 static CARDS: AtomicPtr<core::ffi::c_void> = AtomicPtr::new(null_mut());
 
 /// The names of what a keeper is asked, and of its answer.
@@ -85,11 +86,16 @@ const SETTLED: &str = "bar-settled";
 const CARDS_COME: &str = r"Local\WinmakaseCardsCome";
 
 /// Known on every desktop of this PC: somebody who comes in over SSH has one of their own.
+fn event_name(what: &str, keeper: &Process) -> String {
+    format!(r"Global\winmakase-{what}-{}-{}", keeper.id, keeper.started)
+}
+
 fn name(what: &str, keeper: &Process) -> Vec<u16> {
-    wide(format!(
-        r"Global\winmakase-{what}-{}-{}",
-        keeper.id, keeper.started
-    ))
+    wide(event_name(what, keeper))
+}
+
+pub(crate) fn stop_event(keeper: &Process) -> String {
+    event_name(STOP, keeper)
 }
 
 fn ask(why: u8) {
@@ -173,11 +179,13 @@ impl Watch {
             let new = |what| CreateEventW(null(), 1, 0, name(what, keeper).as_ptr());
             let done = CreateEventW(null(), 1, 0, null());
             let cards = CreateEventW(null(), 1, 0, wide(CARDS_COME).as_ptr());
+            let rooms = wide(winmakase_start::rooms_ready(&stop_event(keeper)));
             let all = [
                 (&ASKED, new(STOP)),
                 (&DONE, done),
                 (&NEW_BAR, new(RESTART_BAR)),
                 (&BAR_SETTLED, new(SETTLED)),
+                (&ROOMS_READY, CreateEventW(null(), 1, 0, rooms.as_ptr())),
                 (&CARDS, cards),
             ];
             if all.iter().any(|(_, event)| event.is_null()) {
@@ -223,6 +231,12 @@ impl Watch {
     /// Whether it has said so since the last time that this was asked.
     pub fn cards_come(&self) -> bool {
         taken(self.cards_event())
+    }
+
+    /// End the startup prediction once. Restarting the bar resets only BAR_SETTLED.
+    pub fn rooms_ready(&self) {
+        // SAFETY: the event lives as long as the process.
+        unsafe { SetEvent(ROOMS_READY.load(Ordering::SeqCst)) };
     }
 
     /// There is a new one, or there won't be. The record says which.
@@ -328,7 +342,12 @@ mod tests {
 
         Watch::make_events(&keeper).unwrap();
         assert!(!Watch.wants_new_bar());
+        let rooms = ROOMS_READY.load(Ordering::SeqCst);
+        // SAFETY: the event lives as long as the process.
+        let ready = || unsafe { WaitForSingleObject(rooms, 0) == WAIT_OBJECT_0 };
         Watch.bar_has_settled();
+        assert!(!ready());
+        Watch.rooms_ready();
         let asks = || ask_for_new_bar(&keeper);
         std::thread::scope(|scope| {
             let two = [scope.spawn(asks), scope.spawn(asks)];
@@ -350,6 +369,7 @@ mod tests {
         });
         Watch.wants_new_bar();
         assert!(!Watch.wants_new_bar(), "it is told once");
+        assert!(ready(), "a restart must not cancel the first room reading");
         // Asked to stop is another event.
         assert_eq!(Watch.asked(Duration::ZERO), None);
     }

@@ -15,6 +15,14 @@ try {
   Lay-Out; Open-Mine
   $originalDisplays = Taskbar-Displays
 
+  Case 'the session record cannot be read' {
+    Start-It 'before holding the session record'
+    $held = [IO.File]::Open($record, 'Open', 'Read', 'None')
+    try { $r = Say-To 'stop' } finally { $held.Dispose() }
+    Check 'stop reports that it cannot read the record' ($r.code -ne 0 -and $r.said -match 'session.json' -and $r.said -notmatch "isn't running") "exit $($r.code), $($r.said)"
+    End-It 'with the record readable again'
+  }
+
   # Red here: nobody looks after the session any more, and nothing says so.
   Case 'it ends' {
     Start-It 'to end the keeper'; $profile1 = (Get-ItemProperty 'HKCU:\Control Panel\Desktop').DockMoving; Must 'set-up: Windows snaps before we run' ($snaps -eq 1) "$snaps, in the profile '$profile1'"; Check 'Windows snaps no window while we run, and the profile does not have that' ([Outside]::Snaps() -eq 0 -and $profile1 -ne '0') "$([Outside]::Snaps()), in the profile '$profile1'"
@@ -57,6 +65,8 @@ try {
     Check 'a start straight after the key gives a session that stays' ($r.code -eq 0 -and $id -and (Phase) -eq 'running' -and (Rec).keeper.id -eq $id -and (Named (Ours) 'quickshell') -and (Strip) -gt 0) "exit $($r.code) after $($r.seconds) s; $(What-Is-Left)"; $line = "$(@(Logged 'putting everything back')[-1])"; Check 'and a keeper that is well has it from the key itself' ($line -match 'was pressed') $line
     Check 'and nothing on the screen tells of a breakdown' ((Message) -eq [IntPtr]::Zero) "$(if ((Message) -ne [IntPtr]::Zero) { Message-Text })"
     # Red here: whoever wants out looks at a desktop without a taskbar until our bar has ended, 8 s on a busy PC.
-    $order = @(Logged 'the Windows taskbar is as it was|ask the bar and menu to quit' | Select-Object -Last 2); Check 'and the taskbar is back before our bar is asked to end' ($order.Count -eq 2 -and $order[0] -match 'taskbar is as it was' -and $order[1] -match 'to quit') ($order -join ' | '); End-It 'after a start straight behind the key'
+    $order = @(Logged 'asked Windows to show the taskbar|ask the bar and menu to quit' | Select-Object -Last 2)
+    Check 'Windows is asked to show the taskbar before our bar is asked to end' ($order.Count -eq 2 -and $order[0] -match 'show the taskbar' -and $order[1] -match 'to quit') ($order -join ' | ')
+    End-It 'after a start straight behind the key'
   }
 } finally { Clean-Up }

@@ -18,7 +18,9 @@ Run this command in a regular PowerShell window.
 irm https://winmakase.org/install.ps1 | iex
 ```
 
-The script downloads the installer from the latest GitHub release, checks that Windows recognizes a valid signature in the developer's name, and opens the installer.
+If Git for Windows is missing or older than 2.42 and winget is available, the script asks whether to install or upgrade Git. Press **Enter** to agree or type **N** and press **Enter** to stop. If winget is unavailable, install Git yourself and run the line again in a new terminal.
+
+Once Git is ready, the script downloads the installer from the latest GitHub release, checks that Windows recognizes a valid signature in the developer's name, and opens the installer.
 
 To download it yourself, open [Releases](https://github.com/winmakase/winmakase/releases), choose the file ending in `-setup.exe` and open it as your usual Windows user.
 
@@ -26,13 +28,17 @@ On a fresh installation with no saved settings, the installer offers five choice
 
 | Choice | Default | Effect |
 |---|---|---|
-| Add commands to PATH | On | Find `winmakase` and `omarchy` in new terminals |
-| Start at sign-in | Off | Start automatically when you sign in |
-| Hide Windows notification banners | On | Try to turn on Windows Do Not Disturb while Winmakase runs |
-| Clipboard history | On | Keep up to 500 copies on disk, including passwords copied as ordinary text |
-| Weather | On | Request a location and forecasts over the internet |
+| Add winmakase to PATH | On | Use `winmakase` and `omarchy` in new terminals |
+| Start Winmakase when I sign in | Off | Start automatically when you sign in to Windows |
+| Use Do Not Disturb while Winmakase runs | On | Ask Windows to silence notification banners and sounds while Omarchy shows notification cards |
+| Clipboard history | On | Keep up to 500 text and image copies on this PC. Winmakase skips copies marked as secret. **Unmarked passwords can be saved.** |
+| Weather in the bar | On | Share your IP address with three services to get your approximate location and forecast |
 
-Read [Privacy](PRIVACY.md) before choosing. The last page offers to start Winmakase. You can also choose **Start Winmakase** in Start. Leave automatic startup off until you've tried a session. Later, use `winmakase autostart on` or `winmakase autostart off`.
+For weather, `geo.omarchy.org` estimates your location. The bar requests forecasts from `wttr.in` and `api.open-meteo.com` every 15 minutes by default. Uncheck **Weather in the bar** before installing to skip these requests, or run `winmakase weather off` later. The [world clock](PRIVACY.md#what-goes-out-by-itself) can still make its own requests.
+
+To turn off Winmakase's clipboard history and delete its saved copies, run `winmakase clipboard off`. Windows clipboard history is separate. See [Privacy](PRIVACY.md#what-stays-on-your-pc) for where Winmakase stores copies.
+
+The last page offers to start Winmakase now. You can also choose **Start Winmakase** or **Stop Winmakase** in the Windows Start menu. Leave automatic startup off until you've tried a session. Later, use `winmakase autostart on` or `winmakase autostart off`.
 
 If you skipped PATH, run the executable from its version folder, for example `.\winmakase.exe check` in PowerShell. The command examples in these guides assume it's on PATH.
 

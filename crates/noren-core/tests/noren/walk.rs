@@ -6,8 +6,8 @@ use crate::profile::{listen, odd};
 use crate::rig::{Rig, app, monitor};
 use noren_core::fake::App;
 use noren_core::{
-    Ask, Call, Direction, Focus, Foreground, MonitorId, MonitorView, Reason, Rect, Style, View,
-    WinId, WindowState, WindowView, Wish, Wished,
+    Ask, Call, Direction, Focus, Foreground, MonitorId, MonitorView, Outline, Reason, Rect, Style,
+    View, WinId, WindowState, WindowView, Wish, Wished,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -237,14 +237,20 @@ fn carry(dice: &mut Dice, rig: &mut Rig) {
     }
     let carries = rig.noren.core().carries();
     let ask = match (carries, dice.roll(3)) {
-        (false, _) => Ask::PickUp { at },
+        (false, _) => Ask::PickUp { at, button: None },
         (true, 0) => {
             println!("it goes to {at:?}");
             rig.mouse(at.0, at.1);
             return;
         }
-        (true, 1) => Ask::PutDown { at: None },
-        (true, _) => Ask::PutDown { at: Some(at) },
+        (true, 1) => Ask::PutDown {
+            button: None,
+            at: None,
+        },
+        (true, _) => Ask::PutDown {
+            button: None,
+            at: Some(at),
+        },
     };
     println!("{ask:?}");
     rig.say(ask).unwrap();
@@ -503,8 +509,8 @@ fn begin(seed: u64) {
     assert!(rig.view().windows.iter().all(|w| w.placed));
 }
 
-/// The active colour is on the window in front, if that is in anybody's sight, and all are
-/// square. A game has none, and nothing changes beneath one.
+/// The front window has the active colour. Fullscreen windows have a black edge.
+/// All are square. A game has none, and nothing changes beneath one.
 fn have_their_edges(rig: &mut Rig) {
     if rig.noren.core().shaken() {
         return; // There is no monitor to see them on.
@@ -521,7 +527,9 @@ fn have_their_edges(rig: &mut Rig) {
             continue;
         }
         let (line, square) = rig.fake().edges[&w.win];
-        if let Foreground::Known(on) = front {
+        if w.state == WindowState::Fullscreen {
+            assert_eq!(line, Outline::Of([0; 3]), "{w:?}");
+        } else if let Foreground::Known(on) = front {
             let active = on == Focus::Win(w.win);
             assert_eq!(line, if active { ACTIVE } else { INACTIVE }, "{w:?}");
         }

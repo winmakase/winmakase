@@ -11,6 +11,20 @@ use std::process::Command;
 /// `CREATE_NO_WINDOW`: a console that nobody sees.
 pub const HIDDEN: u32 = 0x0800_0000;
 
+/// The keeper passes these only to the window manager it starts.
+pub const FIRST_ROOMS: &str = "WINMAKASE_FIRST_ROOMS";
+pub const STOP_EVENT: &str = "WINMAKASE_STOP_EVENT";
+
+/// The keeper sets this event when Noren can use the actual work areas at startup.
+pub fn rooms_ready(stop_event: &str) -> String {
+    format!("{stop_event}-RoomsReady")
+}
+
+/// Device, pixel size, DPI and the reserved edges (left, top, right, bottom)
+/// before and after our bar takes its place, and those from before us, with Windows' taskbar.
+/// The main monitor comes first.
+pub type FirstRoom = (String, (i32, i32), u32, [i32; 4], [i32; 4], [i32; 4]);
+
 /// `CREATE_NEW_CONSOLE`: a window of the user's terminal.
 const SHOWN: u32 = 0x0000_0010;
 

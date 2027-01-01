@@ -61,9 +61,6 @@ impl Typing {
 #[derive(Clone, Debug, Default)]
 pub struct Board {
     typing: Arc<AtomicU64>,
-    /// The mouse was last on a window that the user may take up. For whoever is called for every
-    /// button, and only that: which window it is the mind finds out.
-    on_window: Arc<AtomicBool>,
     /// A program that has a monitor to itself is in front.
     playing: Arc<AtomicBool>,
 }
@@ -71,14 +68,6 @@ pub struct Board {
 impl Board {
     pub fn read(&self) -> Typing {
         Typing::of(self.typing.load(SeqCst))
-    }
-
-    pub fn is_on_window(&self) -> bool {
-        self.on_window.load(SeqCst)
-    }
-
-    pub(crate) fn put_on_window(&self, is: bool) {
-        self.on_window.store(is, SeqCst);
     }
 
     pub fn is_playing(&self) -> bool {

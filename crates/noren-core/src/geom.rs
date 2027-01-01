@@ -26,6 +26,14 @@ impl Rect {
         (self.w, self.h)
     }
 
+    pub(crate) fn inset(&self, width: i32) -> Self {
+        Gaps {
+            edges: [width; 4],
+            between: 0,
+        }
+        .inside(self)
+    }
+
     pub fn contains(&self, x: i32, y: i32) -> bool {
         x >= self.x && x < self.right() && y >= self.y && y < self.bottom()
     }

@@ -46,8 +46,8 @@ impl Machine for Pretend {
         self.tabs.borrow().clone()
     }
 
-    fn is_console(&self, _: u64) -> bool {
-        false
+    fn window_class(&self, _: u64) -> String {
+        String::new()
     }
 
     fn program_and_class(&self, _: u64) -> String {

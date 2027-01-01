@@ -569,7 +569,7 @@ fn a_window_that_is_taken_along_has_one_line_for_all_of_its_places() {
     let [one, two] = ["one", "two"].map(|name| rig.open(name));
     let at = rig.rect(two).center();
     let lines = listen(&mut rig);
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     for step in 1..=20 {
         rig.mouse(at.0 - 10 * step, at.1);
         // Each place is seen before the next.
@@ -597,7 +597,10 @@ fn a_window_that_is_taken_along_has_one_line_for_all_of_its_places() {
     assert_eq!(so_far.iter().filter(places).count(), 1, "the other tile's");
 
     lines.lock().unwrap().clear();
-    rig.ask(Ask::PutDown { at: None });
+    rig.ask(Ask::PutDown {
+        button: None,
+        at: None,
+    });
     let said = said(&lines);
     let carried: Vec<_> = said
         .iter()
@@ -632,12 +635,15 @@ fn the_turn_that_takes_a_window_onto_another_monitor_has_a_line_of_its_own() {
     let win = rig.open("one");
     let at = rig.rect(win).center();
     let lines = listen(&mut rig);
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     for x in [at.0 + 100, 1900, 1940, 2200, 2400] {
         rig.mouse(x, at.1);
         rig.pass(3);
     }
-    rig.ask(Ask::PutDown { at: None });
+    rig.ask(Ask::PutDown {
+        button: None,
+        at: None,
+    });
     let lines = lines.lock().unwrap();
     let crossed: Vec<_> = lines
         .iter()

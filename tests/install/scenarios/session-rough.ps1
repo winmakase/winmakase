@@ -3,8 +3,20 @@
 # Must have run: winmakase-session, winmakase-hypr, quickshell
 . C:\kit\rig\session-tools.ps1
 . C:\t\install\session.ps1
-# No limit for how fast a machine is, which is the rig's Limit: whoever waits longer than this waits for a clock of ours. Kit eight waited 5 s for the bar to pass a word on and 9 s for it to quit.
-function In-Time([string]$What, [int]$Ms) { Check "$What gives plain Windows back within 6 s" ($Ms -ge 0 -and $Ms -lt 6000) "$Ms ms" }
+$quiet = "$data\home\.local\state\omarchy\notifications\quiet.json"
+function Set-Quiet([string]$State) {
+  $name = "answer-$([Guid]::NewGuid().ToString('N')).txt"
+  [Desk]::Request($hyprPipe, "dispatch hl.dsp.exec_cmd('omarchy-shell notifications setDnd $State > ~/$name')") | Out-Null
+  $heard = Until 10 { (Get-Content -LiteralPath "$data\home\$name" -ErrorAction SilentlyContinue) -eq $State }
+  Must "the bar has set notification silence $State" ($heard -ge 0) "after $heard ms"
+}
+# A suspended shell cannot save. Allow ten seconds before the forced end,
+# ten for Windows to confirm it, and three for the rest of the stop.
+function Hung-Stop([string]$What, [int]$Ms) {
+  Check "$What gives plain Windows back within 23 s" ($Ms -ge 0 -and $Ms -lt 23000) "$Ms ms"
+  $trouble = @((Rec).trouble)
+  Check "$What reports only the unconfirmed save" ($trouble.Count -eq 1 -and $trouble[0] -match 'did not confirm its save') "$trouble"
+}
 Add-Type -Namespace Place -Name Win -MemberDefinition '[DllImport("user32")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);'
 function Cut-Off([string]$Verb, [string]$Step) { $from = if (Test-Path $log) { (Get-Item $log).Length } else { 0 }; $p = In-Background $Verb; $ms = [Cut]::At($log, $from, $Step, $p.Id, 60); $p.WaitForExit(5000) | Out-Null; Check "set-up: a $Verb is cut off at '$Step'" ($ms -ge 0) "after $ms ms, $(Phase), $(Ids (Ours))" }
 try {
@@ -57,22 +69,71 @@ try {
 
   # Red here: whoever stops Winmakase while its bar hangs is told that everything is as it was, and Windows' taskbar hides by itself from then on. Every word to Explorer goes through our shell while
   # that runs, and when nobody answers what comes back looks like a taskbar that is always there.
+  Case 'restart a frozen bar without ending the session' {
+    Start-It 'to restart a frozen bar'
+    Hide-One | Out-Null
+    $before = Rec
+    Must 'the bar is suspended' ([Outside]::Hang($before.shell.id) -eq 0) "bar $($before.shell.id)"
+    $restart = Start-Process "$app\winmakase-session.exe" restart-bar -PassThru -WindowStyle Hidden
+    $null = $restart.Handle # Keep the exit code available in Windows PowerShell after the process ends.
+    $finished = $restart.WaitForExit(60000)
+    $after = Rec
+    $code = if ($finished) { $restart.ExitCode }
+    $detail = "restart finished $finished, exit $(if ($null -eq $code) { 'missing' } else { $code }), keeper $($before.keeper.id) -> $($after.keeper.id), manager $($before.hypr.id) -> $($after.hypr.id)"
+    Check 'the same keeper and manager are running' ($finished -and $code -eq 0 -and $before.keeper.id -eq $after.keeper.id -and $before.hypr.id -eq $after.hypr.id) "$detail, $(Ids (Ours))"
+    Check 'only the new bar runs after the ten seconds' ((Logged 'bar was still there after 10 s') -and @(Shell-Id).Count -eq 1 -and (Shell-Id) -eq $after.shell.id -and $after.shell.id -ne $before.shell.id) "before $($before.shell.id), now $(Shell-Id)"
+    Check 'the window on the other workspace is still there' (Is-Away $mine[3]) (Where-Mine)
+    Check-Up 'after restarting the frozen bar'
+    End-It 'after restarting the frozen bar'
+  }
   Case 'the bar hangs at a stop' {
-    Start-It 'to stop it with a bar that hangs'; $did = [Outside]::Hang((Shell-Id)); Check 'set-up: the bar hangs' ($did -eq 0) "status $did"; $r = Say-To 'stop'; Check 'stop with a bar that hangs' ($r.code -eq 0) "exit $($r.code)"; In-Time 'a stop with a bar that hangs' ([int]($r.seconds * 1000)); Check-Back 'with a bar that hangs'
-    Check 'and the log says that the bar hung' ([bool](Logged 'did not answer for 2 s')) "$(@(Logged 'did not answer|has to wait')[-1])"
+    Start-It 'to stop it with a bar that hangs'; $did = [Outside]::Hang((Shell-Id)); Check 'set-up: the bar hangs' ($did -eq 0) "status $did"
+    $r = Say-To 'stop'; Check 'the command warns about the missing save' ($r.code -ne 0 -and $r.said -match 'did not confirm its save') "exit $($r.code), $($r.said)"
+    Check-Back 'with a bar that hangs' -Told; Hung-Stop 'a stop with a bar that hangs' ([int]($r.seconds * 1000))
+    Check 'the bar had its full ten seconds' ($r.seconds -ge 9.9 -and (Logged 'bar was still there after 10 s')) "$($r.seconds) s"
     $line = "$(@(Logged 'looked at, as')[-1])"; Check 'and says in one line what the stop looked at' ($line -match 'as it was asked to stop: programs of ours 0; taskbar always there, it was always there; room \S+ (\d+ \d+ \d+ \d+), it was \S+ \1; of \d+ windows 0 hidden or off the screen, 0 see-through') $line
   }
   # Red here: whoever wants out while the bar hangs presses the key and nothing happens, or has their windows back and no taskbar. Until 25 December 2026 that stayed so: the keeper stood still in the stop.
   foreach ($way in @{ name = 'Ctrl+Alt+Shift+Backspace'; press = 0xA2, 0xA4, 0xA0, 0x08 }, @{ name = 'Left Ctrl+Space+Escape'; press = 0xA2, 0x20, 0x1B }) {
     Case "the bar hangs, and $($way.name)" {
-      Start-It "for $($way.name) with a bar that hangs"; Hide-One | Out-Null; $did = [Outside]::Hang((Shell-Id)); Check 'set-up: the bar hangs' ($did -eq 0) "status $did"; Chord $way.press; $ms = Until 30 { (Taskbar-Seen) -and (Edges) -eq $edges -and -not (Named (Ours) 'quickshell') }; In-Time "$($way.name) with a bar that hangs" $ms
-      Come-Back "after $($way.name) with a bar that hangs"; Check 'and it was the key' ((Rec).why -match 'was pressed') (Rec).why
+      Start-It "for $($way.name) with a bar that hangs"; Hide-One | Out-Null; $did = [Outside]::Hang((Shell-Id)); Check 'set-up: the bar hangs' ($did -eq 0) "status $did"
+      $elapsed = [Diagnostics.Stopwatch]::StartNew(); Chord $way.press
+      $first = Until 6 { (Taskbar-Seen) -and (Shell-Id) }
+      Check 'Windows shows its taskbar while the bar is still frozen' ($first -ge 0) "$first ms"
+      $ms = Until 23 { (Taskbar-Seen) -and (Edges) -eq $edges -and -not (Named (Ours) 'quickshell') }
+      $took = if ($ms -ge 0) { $elapsed.ElapsedMilliseconds } else { -1 }
+      Come-Back "after $($way.name) with a bar that hangs" -Told
+      Hung-Stop "$($way.name) with a bar that hangs" $took
+      Check 'and it was the key' ((Rec).why -match 'was pressed') (Rec).why
     }
+  }
+  Case 'the bar cannot replace its notification settings' {
+    Start-It 'to keep the last settings file open'
+    Set-Quiet 'on'
+    $ms = Until 10 { (Test-Path $quiet) -and (Get-Content $quiet -Raw | ConvertFrom-Json).dnd }
+    Must 'the control write reached the file' ($ms -ge 0) "$ms ms"
+    $held = [IO.File]::Open($quiet, 'Open', 'Read', 'ReadWrite')
+    try {
+      Set-Quiet 'off'
+      $r = Say-To 'stop'
+      Check 'the bar reports a failed save' ($r.code -ne 0 -and $r.said -match 'could not save its settings' -and (Get-Content $quiet -Raw | ConvertFrom-Json).dnd) "exit $($r.code), $((Rec).trouble)"
+    } finally { $held.Dispose() }
+    Check-Back 'after a failed save' -Told
   }
   # Red here: the same when it is Explorer that hangs. Then nobody can put the taskbar back, and the stop has to say so and leave it to the next one.
   Case 'Explorer hangs at a stop' {
-    Start-It 'to stop it while Explorer hangs'; $id = Taskbar-Of; $did = [Outside]::HangFor($id, 90000); Check 'set-up: Explorer hangs' ($did -eq 0) "status $did"
-    try { $r = Say-To 'stop' } finally { [Outside]::Wake($id) | Out-Null }
+    Start-It 'to stop it while Explorer hangs'
+    Set-Quiet 'on'
+    $saved = Until 10 { (Test-Path $quiet) -and (Get-Content $quiet -Raw | ConvertFrom-Json).dnd }
+    Must 'notification silence is on before Explorer hangs' ($saved -ge 0) "$saved ms"
+    $id = Taskbar-Of; $did = [Outside]::HangFor($id, 90000); Check 'set-up: Explorer hangs' ($did -eq 0) "status $did"
+    try {
+      Set-Quiet 'off'
+      $r = Say-To 'stop'
+      $value = (Get-Content $quiet -Raw | ConvertFrom-Json).dnd
+      $warning = "$((Rec).trouble) $($r.said)" -match 'did not confirm its save|could not save its settings'
+      Check 'the bar saved the change even with Explorer hung' ($value -eq $false -and -not $warning) "dnd $value, $((Rec).trouble)"
+    } finally { [Outside]::Wake($id) | Out-Null }
     $ms = Until 10 { [Outside]::Taskbar() -eq $bar }; Check 'a stop while Explorer hangs puts the taskbar back or says that it couldn''t' ($ms -ge 0 -or ($r.code -ne 0 -and "$((Rec).trouble)" -match 'taskbar may not be as it was')) "exit $($r.code), the setting is $([Outside]::Taskbar()) and was $bar, trouble: $((Rec).trouble)"
     End-It 'once Explorer goes on'
   }

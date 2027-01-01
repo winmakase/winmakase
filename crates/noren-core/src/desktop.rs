@@ -7,7 +7,7 @@ use crate::input::{
     Property, Reason, Seen, Sight, Style, Under, WinId, Wish, Wished, WorkspaceId,
 };
 use crate::profile::{Homes, LetIn, Odd, Spoiled, Who};
-use crate::tree::{Old, Pull, Room, Tree, had};
+use crate::tree::{Old, Pull, Room, Tree};
 use crate::typing::{Holder, Typing};
 use crate::wanted::{Command, MonitorView, View, Wanted, WindowState, WindowView, WorkspaceView};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -120,9 +120,12 @@ impl Win {
         !(self.seen.elevated || self.seen.on_top || self.denied || self.theirs)
     }
 
-    /// It is its program's, and covers all of this monitor now.
+    /// It is its program's, and covers all of this monitor now. So is one that had a place of ours
+    /// and lies over all others by itself now: League comes as a small window, then fills the
+    /// monitor, and then makes itself always on top.
     fn has(&self, monitor: &Monitor) -> bool {
-        let there = self.theirs && !self.seen.minimized && !self.seen.frozen;
+        let theirs = self.theirs || (self.seen.on_top && is_bare(&self.seen));
+        let there = theirs && !self.seen.minimized && !self.seen.frozen;
         there && self.seen.rect.covers(&monitor.seen.rect)
     }
 
@@ -216,26 +219,11 @@ pub(crate) struct Monitor {
     /// The one of its own that it showed last, before a guest from a monitor that has gone.
     own: Option<WorkspaceId>,
     pub special: Option<WorkspaceId>,
-    held: Option<Held>,
-}
-
-/// The room that tiles had from one of us before, while the bar that took the rest of the
-/// monitor is not back yet.
-#[derive(Clone, Debug)]
-struct Held {
-    work: Rect,
-    /// Where each tile goes in it.
-    tiles: Vec<(WinId, Rect)>,
 }
 
 impl Monitor {
     pub fn top(&self) -> WorkspaceId {
         self.special.unwrap_or(self.shown)
-    }
-
-    /// What there is for tiles and the gaps around them.
-    fn work(&self) -> Rect {
-        self.held.as_ref().map_or(self.seen.work, |held| held.work)
     }
 
     /// For the profile: two alike are told apart by where they are.
@@ -382,13 +370,17 @@ pub struct Core {
     pub(crate) painting: BTreeSet<String>,
     /// Where the mouse was when it last moved, and what lies there since.
     pointer: Option<Under>,
+    /// Only pointer reports count. A look can see a move before its report,
+    /// and Start keeps `pointer` at the place it had before the menu. When nobody knew where it
+    /// was, as after a monitor change, it is where the look found it, whatever we had put before.
+    last_report: Option<(i32, i32)>,
     /// What lies under it, also while that changes nothing, as with Start open.
     lies: Option<Under>,
     /// The window whose title bar a button of the mouse last went down on. What it does then is
     /// what its user does.
     pressed: Option<WinId>,
     /// Where the user has pressed to take up what lies there, until we know what that is.
-    reach: Option<(i32, i32)>,
+    reach: Option<Reach>,
     carried: Option<Carried>,
     /// Where it is to go, when Windows has agreed to give this the keyboard.
     jump: Option<Focus>,
@@ -433,10 +425,20 @@ pub struct Core {
     next_workspace: u32,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct Reach {
+    at: (i32, i32),
+    button: Option<u64>,
+    resize: bool,
+}
+
 /// A window that the user has taken up with the mouse and has not put down.
 #[derive(Clone, Copy, Debug)]
 struct Carried {
     win: WinId,
+    button: Option<u64>,
+    /// For sizing, the original rectangle. The corner stays the one picked at the press.
+    resize: Option<Rect>,
     /// How big it is and where in it the mouse is, on a monitor with this many dots an inch.
     size: (i32, i32),
     grip: (i32, i32),
@@ -764,7 +766,10 @@ impl Core {
             let over = got.0 > room.0 + SLACK || got.1 > room.1 + SLACK;
             over.then_some(Reason::RefusesSize)
         };
-        w.reason().or_else(refuses)
+        match w.reason() {
+            Some(Reason::AlwaysOnTop) if self.has_one(w) => Some(Reason::Theirs),
+            reason => reason.or_else(refuses),
+        }
     }
 
     /// The number Windows has for it.
@@ -829,7 +834,7 @@ impl Core {
                     Full::Maximized => WindowState::Maximized,
                     Full::Fullscreen | Full::ByItself { .. } => WindowState::Fullscreen,
                 }
-            } else if self.monitors.iter().any(|m| m.here && w.has(m)) {
+            } else if self.has_one(w) {
                 WindowState::Fullscreen
             } else if w.floating || !w.managed() {
                 WindowState::Floating
@@ -907,6 +912,11 @@ impl Core {
 
     pub(crate) fn monitor_of(&self, ws: WorkspaceId) -> Option<&Monitor> {
         self.find(ws).and_then(|ws| self.monitor(ws.monitor))
+    }
+
+    /// Whether it has any monitor to itself.
+    fn has_one(&self, w: &Win) -> bool {
+        self.monitors.iter().any(|m| m.here && w.has(m))
     }
 
     /// The program's own window that covers this monitor. While there is one, nothing of ours is
@@ -1245,12 +1255,19 @@ impl Core {
 
     /// The area a workspace's tiles share, and the gap between two of them.
     pub(crate) fn area(&self, ws: &Workspace) -> (Rect, i32) {
+        let (area, between, outside) = self.framed_area(ws);
+        (area.inset(outside), between + 2 * outside)
+    }
+
+    fn framed_area(&self, ws: &Workspace) -> (Rect, i32, i32) {
         let Some(monitor) = self.monitor(ws.monitor) else {
             return Default::default();
         };
         let gaps = self.gaps.get(&ws.name).unwrap_or(&self.style.gaps);
-        let gaps = gaps.at(monitor.seen.dpi);
-        (gaps.inside(&monitor.work()), gaps.between)
+        let dpi = monitor.seen.dpi;
+        let gaps = gaps.at(dpi);
+        let outside = self.style.frame.map_or(0, |frame| frame.pixels(dpi).1);
+        (gaps.inside(&monitor.seen.work), gaps.between, outside)
     }
 
     pub(crate) fn with_room<T>(&self, ws: &Workspace, act: impl FnOnce(&Room) -> T) -> T {
@@ -1272,14 +1289,11 @@ impl Core {
     pub(crate) fn tiles(&self, ws: &Workspace) -> Vec<(WinId, Rect)> {
         let mut tiles = self.shares(ws);
         if let ([(_, alone)], Some(shape)) = (&mut tiles[..], self.style.lone) {
-            *alone = shape.inside(alone);
+            // The aspect ratio describes the outside of the frame.
+            let (area, _, outside) = self.framed_area(ws);
+            *alone = shape.inside(&area).inset(outside);
         }
         tiles
-    }
-
-    fn tiles_on(&self, monitor: MonitorId) -> Vec<(WinId, Rect)> {
-        let on_it = self.workspaces.iter().filter(|ws| ws.monitor == monitor);
-        on_it.flat_map(|ws| self.tiles(ws)).collect()
     }
 
     /// The workspace of that name, made on the monitor in use if there is none.
@@ -1628,7 +1642,12 @@ impl Core {
 
     /// Where the user has reached for a window. Somebody has to say what lies there.
     pub(crate) fn reaches(&self) -> Option<(i32, i32)> {
-        self.reach
+        self.reach.map(|reach| reach.at)
+    }
+
+    /// Only the hook that saw this press knows where it has gone.
+    pub fn button(&self) -> Option<u64> {
+        self.carried.and_then(|carried| carried.button)
     }
 
     /// The user has a window by the mouse.
@@ -1639,12 +1658,6 @@ impl Core {
     /// The window that the user has by the mouse.
     pub fn in_hand(&self) -> Option<WinId> {
         self.carried.map(|carried| carried.win)
-    }
-
-    /// The mouse is on a window that the user may take up.
-    pub(crate) fn lies_on_window(&self) -> bool {
-        let lies = self.lies.and_then(|under| self.to_pick_up(under));
-        lies.is_some()
     }
 
     /// The window that a press there takes up: one that we place, and that is to be seen. Never a
@@ -1672,7 +1685,8 @@ impl Core {
     /// at once and leaves its room to the others. Hyprland's changes its size and comes with its middle
     /// under the mouse. Ours keeps its size, so that its program has nothing to draw, and the place of
     /// the click with it. Only one that is full is small first, and then it is the middle.
-    fn pick_up(&mut self, now: Millis, under: Under, out: &mut Vec<Command>) {
+    fn pick_up(&mut self, now: Millis, under: Under, reach: Reach, out: &mut Vec<Command>) {
+        let Reach { resize, button, .. } = reach;
         let Some(win) = self.to_pick_up(under) else {
             return;
         };
@@ -1680,28 +1694,34 @@ impl Core {
         let w = self.windows.get_mut(&win).expect("just found");
         let (ws, floated, full) = (w.workspace, w.floating, w.full.take().is_some());
         // One that floats because of its workspace may be a tile where it is put down.
-        let tile = !floated || w.aside;
+        let tile = !floated || (!resize && w.aside);
         self.sort(win);
         let tiles = self.find(ws).map(|space| self.tiles(space));
         let its = tiles.into_iter().flatten().find(|(tile, _)| *tile == win);
         let w = &self.windows[&win];
         let rect = its.map_or(w.rect, |(_, rect)| rect);
         let size = w.instead_of(rect.size()).unwrap_or(rect.size());
-        // A click in the gap is on the edge of the nearer one.
+        // For a move a click in the gap is on the nearer edge. A resize needs the
+        // exact press, or the split jumps across that part of the gap at once.
         let on = |at: i32, size: i32| at.min(size).max(0);
         let grip = match full {
+            _ if resize => (at.0 - rect.x, at.1 - rect.y),
             true => (size.0 / 2, size.1 / 2),
             false => (on(at.0 - rect.x, size.0), on(at.1 - rect.y, size.1)),
         };
         self.carried = Some(Carried {
             win,
+            button,
+            resize: resize.then_some(rect),
             size,
             grip,
             dpi: self.monitor_of(ws).map_or(96, |m| m.seen.dpi),
             tile,
         });
-        self.windows.get_mut(&win).expect("just found").float(true);
-        self.sort(win);
+        if !resize {
+            self.windows.get_mut(&win).expect("just found").float(true);
+            self.sort(win);
+        }
         self.ask_again(win);
         self.go(now, Focus::Win(win), false, out);
     }
@@ -1710,6 +1730,10 @@ impl Core {
     /// on, or for a tile the mouse, as that says too where among the others it goes.
     fn bring(&mut self, at: (i32, i32)) {
         let Some(carried) = self.carried else { return };
+        if let Some(start) = carried.resize {
+            self.size_from(carried, start, at);
+            return;
+        }
         let goes_by = match carried.tile {
             true => Rect::new(at.0, at.1, 0, 0),
             false => carried.at(at, carried.dpi),
@@ -1723,6 +1747,49 @@ impl Core {
         };
         (w.rect, w.away) = (carried.at(at, dpi), None);
         self.come_over(carried.win, id, top);
+    }
+
+    /// Each movement is measured from the press, including after a skipped report or a
+    /// turn back from a size limit. A tile moves only the splits on the two chosen sides.
+    fn size_from(&mut self, carried: Carried, start: Rect, at: (i32, i32)) {
+        let win = carried.win;
+        let Some(w) = self.windows.get(&win) else {
+            return;
+        };
+        let left = carried.grip.0 < start.w / 2;
+        let top = carried.grip.1 < start.h / 2;
+        let dx = at.0 - start.x - carried.grip.0;
+        let dy = at.1 - start.y - carried.grip.1;
+        if carried.tile {
+            let Some(now) = self.room_of(win) else { return };
+            let x = dx
+                + if left {
+                    start.x - now.x
+                } else {
+                    start.right() - now.right()
+                };
+            let y = dy
+                + if top {
+                    start.y - now.y
+                } else {
+                    start.bottom() - now.bottom()
+                };
+            if (x, y) != (0, 0) {
+                self.resize_tile(win, w.workspace, (x, y), Pull::Corner { left, top });
+            }
+        } else {
+            let mut rect = start;
+            rect.w = (start.w + if left { -dx } else { dx }).max(1);
+            rect.h = (start.h + if top { -dy } else { dy }).max(1);
+            if left {
+                rect.x = start.right() - rect.w;
+            }
+            if top {
+                rect.y = start.bottom() - rect.h;
+            }
+            let w = self.windows.get_mut(&win).expect("just found");
+            (w.rect, w.away) = (rect, None);
+        }
     }
 
     /// It is on the workspace that this monitor shows, if it was not.
@@ -1741,8 +1808,14 @@ impl Core {
         if let Some(at) = at {
             self.bring(at);
         }
-        if let Some(Carried { win, tile, .. }) = self.carried.take() {
-            self.let_go(now, win, tile, at, out);
+        if let Some(carried) = self.carried.take() {
+            self.let_go(
+                now,
+                carried.win,
+                carried.tile && carried.resize.is_none(),
+                at,
+                out,
+            );
         }
     }
 
@@ -2277,13 +2350,26 @@ impl Core {
                     None => {}
                 }
             }
-            Ask::PickUp { at } => {
+            Ask::PickUp { at, button } | Ask::StartResize { at, button } => {
                 self.pressed = None;
                 // Nobody has told us that the one before was let go of.
                 self.put_down(now, None, out);
-                self.reach = Some(at);
+                self.reach = Some(Reach {
+                    at,
+                    button,
+                    resize: matches!(ask, Ask::StartResize { .. }),
+                });
             }
-            Ask::PutDown { at } => self.put_down(now, at, out),
+            Ask::PutDown { at, button } => {
+                // Another button can take over before the first one comes up.
+                let held = self
+                    .reach
+                    .and_then(|reach| reach.button)
+                    .or_else(|| self.button());
+                if button.is_none() || button == held {
+                    self.put_down(now, at, out);
+                }
+            }
             Ask::Leave(window) if self.is_elsewhere(window) => {
                 self.away = Away::Leaving;
                 if let Some(asked) = self.asked {
@@ -3062,77 +3148,6 @@ impl Core {
                 self.split(win, id, last, false);
             }
         }
-        self.keep_edges();
-    }
-
-    /// A bar goes when we do, and it comes back after we do. Until then its strip stays as
-    /// free as the tiles have left it, or all of them would move at every start and a moment
-    /// later move back. Only where more of them can stay for that where they are, so it moves
-    /// none itself.
-    fn keep_edges(&mut self) {
-        for at in 0..self.monitors.len() {
-            let id = self.monitors[at].id;
-            self.monitors[at].held = None;
-            let (mut least, mut best) = (self.out_of_place(id), None);
-            for work in self.edges_on(id) {
-                let tiles = Vec::new();
-                self.monitors[at].held = Some(Held { work, tiles });
-                let tiles = self.tiles_on(id);
-                let out = self.out_of_place(id);
-                if out < least {
-                    (least, best) = (out, Some(Held { work, tiles }));
-                }
-            }
-            self.monitors[at].held = best;
-        }
-    }
-
-    /// How many tiles would have to move.
-    fn out_of_place(&self, monitor: MonitorId) -> usize {
-        let mut tiles = self.tiles_on(monitor);
-        tiles.retain(|(win, rect)| {
-            let w = &self.windows[win];
-            w.full.is_none() && w.seen.rect != *rect
-        });
-        tiles.len()
-    }
-
-    /// What each workspace of a monitor says about where its edges were. A bar only takes.
-    fn edges_on(&self, monitor: MonitorId) -> Vec<Rect> {
-        let Some(m) = self.monitor(monitor) else {
-            return Vec::new();
-        };
-        let on_it = self.workspaces.iter().filter(|ws| ws.monitor == monitor);
-        let edges = on_it.filter_map(|ws| {
-            let there = self
-                .tiles(ws)
-                .into_iter()
-                .map(|(win, _)| &self.windows[&win]);
-            let there = there.filter(|w| w.early && w.full.is_none());
-            let there: Vec<Rect> = there.map(|w| w.seen.rect).collect();
-            let area = self.area(ws).0;
-            let had = had(&there, area);
-            let work = Rect::new(
-                m.seen.work.x + had.x - area.x,
-                m.seen.work.y + had.y - area.y,
-                m.seen.work.w + had.w - area.w,
-                m.seen.work.h + had.h - area.h,
-            );
-            let less = work != m.seen.work && work.within(&m.seen.work) == work;
-            less.then_some(work)
-        });
-        edges.collect()
-    }
-
-    /// Anything about the tiles of a monitor is another now, so they are laid anew anyway,
-    /// and then in what there is.
-    pub(crate) fn let_edges_go(&mut self) {
-        for at in 0..self.monitors.len() {
-            let tiles = |held: &Held| self.tiles_on(self.monitors[at].id) == held.tiles;
-            if !self.monitors[at].held.as_ref().is_none_or(tiles) {
-                self.monitors[at].held = None;
-            }
-        }
     }
 
     /// The tiles of a workspace on which nothing was left, as far as one can see them.
@@ -3356,6 +3371,10 @@ impl Core {
         self.lies = under;
         // One that has moved is for `point`, which hears of it.
         let rests = |was: Under| under.is_some_and(|under| under.at == was.at);
+        if self.pointer.is_none() {
+            self.last_report = under.map(|under| under.at);
+            self.put.clear();
+        }
         if self.pointer.is_none_or(rests) {
             self.pointer = under.or(self.pointer);
         }
@@ -3521,13 +3540,10 @@ impl Core {
         self.sort(win);
     }
 
-    /// It covers a monitor with the taskbar and has no title bar. What asks not to be activated is
-    /// nothing anybody sits in. A minimised one counts by where it comes back to.
+    /// It covers a monitor with the taskbar. A minimised one counts by where it comes back to.
     fn fills(&self, seen: &Seen) -> bool {
         let mut here = self.monitors.iter().filter(|m| m.here);
-        // One that is maximised fills it as well while there is no strip for a bar.
-        let bare = !seen.framed && !seen.maximized && !seen.no_activate && !seen.frozen;
-        bare && here.any(|m| seen.rect.covers(&m.seen.rect))
+        is_bare(seen) && !seen.frozen && here.any(|m| seen.rect.covers(&m.seen.rect))
     }
 
     fn update(&mut self, now: Millis, seen: Seen) {
@@ -3981,8 +3997,8 @@ impl Core {
         let on = self.lying(under);
         let under = Under { on, ..under };
         self.lies = Some(under);
-        if self.reach.take_if(|at| *at == under.at).is_some() {
-            self.pick_up(now, under, out);
+        if let Some(reach) = self.reach.take_if(|reach| reach.at == under.at) {
+            self.pick_up(now, under, reach, out);
         }
         if self.carried.is_some() {
             self.pointer = Some(under);
@@ -3996,7 +4012,10 @@ impl Core {
         if self.put.contains(&(x, y)) {
             return;
         }
+        // After a jump, even a move back to the last reported pixel is real.
+        let still = self.put.is_empty() && self.last_report == Some(under.at);
         self.put.clear();
+        self.last_report = Some(under.at);
         let was = self.pointer;
         // Start, say. What the mouse comes onto now counts for the keyboard when that has gone.
         let theirs = matches!(self.foreground, Foreground::Other(_));
@@ -4014,7 +4033,8 @@ impl Core {
             return;
         };
         let (special, there, top) = (here.special, there.id, there.top());
-        if special.is_none() && (was.on != on || !matches!(on, Some(Focus::Win(_)))) {
+        // A report can precede the cursor. It still counts for a popup's keyboard.
+        if !still && special.is_none() && (was.on != on || !matches!(on, Some(Focus::Win(_)))) {
             self.here = Some(there);
         }
         if theirs {
@@ -4279,20 +4299,13 @@ impl Core {
                     shown: WorkspaceId(0),
                     own: None,
                     special: None,
-                    held: None,
                 });
                 continue;
             };
             let monitor = self.monitor_mut(id).expect("known");
-            let room = monitor.work();
             let old = std::mem::replace(&mut monitor.seen, new);
             monitor.here = true;
-            // One that only gives room back is not the bar. Windows' taskbar does it, which
-            // comes when we end and may still be there at our start.
-            if old.rect != monitor.seen.rect || old.work.within(&monitor.seen.work) != old.work {
-                monitor.held = None;
-            }
-            let (from, to, work) = (old.rect, monitor.seen.rect, monitor.work());
+            let (from, to, work) = (old.rect, monitor.seen.rect, monitor.seen.work);
             let here = self.workspaces.iter().filter(|ws| ws.monitor == id);
             let guests: BTreeMap<WorkspaceId, bool> =
                 here.map(|ws| (ws.id, ws.home.is_some())).collect();
@@ -4315,7 +4328,7 @@ impl Core {
             // along with it, or each start would leave it lower. It only goes out from under it,
             // where Windows has moved it already, and stays there. The same goes for where one of
             // ours is to float later, that is a tile now or full or on a workspace nobody sees.
-            if room != work {
+            if old.work != work {
                 for w in self.windows.values_mut().filter(|w| w.managed()) {
                     if guests.contains_key(&w.workspace) && to.covers(&w.rect) {
                         let Rect { x, y, .. } = w.rect.within(&work);
@@ -4397,6 +4410,13 @@ fn is_moved(from: &Rect, to: &Rect) -> bool {
     let across = from.x != to.x && from.right() != to.right();
     let down = from.y != to.y && from.bottom() != to.bottom();
     across || down
+}
+
+/// What a game looks like, but for its size: it has no title bar, and somebody can sit in it. What
+/// asks not to be activated or lets the mouse through only lies over the others, as a counter does.
+/// One that is maximised fills a monitor as well while there is no strip for a bar.
+fn is_bare(seen: &Seen) -> bool {
+    !(seen.framed || seen.maximized || seen.no_activate || seen.through)
 }
 
 /// Where a window goes that is taken to another monitor: to the same place, and there no bar is

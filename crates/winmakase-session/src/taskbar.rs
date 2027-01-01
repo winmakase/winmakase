@@ -389,13 +389,6 @@ fn give_back(record: &Record) -> Result<(Back, u32), String> {
     )
 }
 
-/// While our shell still runs, which the word goes through. One that hangs keeps it, so beside
-/// that this has to wait. The record and the `RunOnce` value stay until `put_back` has heard from
-/// Explorer itself.
-pub fn put_back_early(record: &Record) -> Result<Back, String> {
-    give_back(record).map(|(back, _)| back)
-}
-
 /// Puts Explorer's setting back as it was, if the record says that we changed it. As long as
 /// Explorer hasn't said so, the record and the `RunOnce` value stay for whoever tries next.
 pub fn put_back(record: &mut Record, file: &Path, log: &Log) -> Result<Back, String> {

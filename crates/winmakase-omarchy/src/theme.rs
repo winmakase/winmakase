@@ -45,14 +45,16 @@ fn drawn_backgrounds() -> PathBuf {
     session::state_home().join("winmakase/backgrounds")
 }
 
-/// Whether the current theme is a light one, by its colours or by its own word.
-pub fn is_light() -> bool {
+pub fn colours() -> palette::Colors {
     let theme = current().join("theme");
     let colors = fs::read_to_string(theme.join("colors.toml")).unwrap_or_default();
     let light = theme.join("light.mode").is_file();
     palette::resolve(palette::parse(&colors), light)
-        .get("mode")
-        .is_some_and(|mode| mode == "light")
+}
+
+/// Whether the current theme is a light one, by its colours or by its own word.
+pub fn is_light() -> bool {
+    colours().get("mode").is_some_and(|mode| mode == "light")
 }
 
 pub fn current_name() -> Option<String> {
@@ -493,14 +495,23 @@ pub fn set(args: &[String]) -> Outcome {
     // Two switches at once would stage into the same directory.
     let _turn = turn()?;
     switch(&name).map_err(|error| format!("could not switch to {name}: {error}"))?;
-    reload_borders();
-    if let Err(error) = apps_look::follow() {
-        eprintln!("{error}");
-    }
+    follow_theme();
     menu::refresh();
     ahead();
     hook("theme-set", &name);
     Ok(0)
+}
+
+fn follow_theme() {
+    reload_borders();
+    apps_look::together(|changes| {
+        if !launch::dry_run("Windows app mode")
+            && let Err(error) = apps_look::follow(changes)
+        {
+            eprintln!("{error}");
+        }
+        crate::app_themes::follow(changes);
+    });
 }
 
 /// Have the picker's small pictures made, with nobody waiting for it.
@@ -719,7 +730,7 @@ pub fn refresh(_: &[String]) -> Outcome {
     let encoded =
         |file: &str| fs::read(theme.join(file)).map_or(String::new(), |b| base64::encode(&b));
     apply(&encoded("colors.toml"), &encoded("shell.toml"));
-    reload_borders();
+    follow_theme();
     Ok(0)
 }
 

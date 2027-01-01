@@ -103,8 +103,8 @@ pub fn pair(value: &Value) -> Option<[f64; 2]> {
 }
 
 /// Its colours and its angle.
-fn gradient(value: &Value) -> Option<String> {
-    let (colours, angle): (Vec<u32>, f64) = match value {
+pub(crate) fn stops(value: &Value) -> Option<(Vec<u32>, f64)> {
+    Some(match value {
         Value::Object(map) => {
             let colours = map.get("colors")?.as_array()?.iter().filter_map(argb);
             let angle = map.get("angle").and_then(Value::as_f64);
@@ -113,15 +113,20 @@ fn gradient(value: &Value) -> Option<String> {
         Value::String(text) => {
             let part = |part: &str| argb(&json!(part));
             let angle = text
-                .split(' ')
+                .split_whitespace()
                 .find_map(|part| part.strip_suffix("deg")?.parse().ok());
             (
-                text.split(' ').filter_map(part).collect(),
+                text.split_whitespace().filter_map(part).collect(),
                 angle.unwrap_or(0.0),
             )
         }
-        _ => return None,
-    };
+        Value::Array(list) => (list.iter().filter_map(argb).collect(), 0.0),
+        _ => (vec![argb(value)?], 0.0),
+    })
+}
+
+fn gradient(value: &Value) -> Option<String> {
+    let (colours, angle) = stops(value)?;
     let mut parts: Vec<String> = colours
         .iter()
         .map(|colour| format!("{colour:08x}"))

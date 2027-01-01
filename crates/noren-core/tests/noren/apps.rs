@@ -55,6 +55,27 @@ fn one_that_stays_small_keeps_its_tile_and_its_size() {
     assert_eq!(rig.position_calls_for(small), 2);
 }
 
+/// It has been asked for the room it has now, and before it is clear that it stays small its program
+/// maximises it, which happens to fill that room.
+#[test]
+fn a_small_one_that_is_maximised_meanwhile_is_a_tile_again() {
+    for looks in 1..15 {
+        let mut rig = Rig::new();
+        rig.tiles_fill = false;
+        let mut small = app("calculator");
+        small.most = (400, 500);
+        let small = rig.open_app(small);
+        let other = rig.open("other");
+        rig.desk_mut().close(other);
+        for _ in 0..looks {
+            rig.pass(PATIENCE / 5);
+        }
+        rig.desk_mut().maximize(small, Rect::new(0, 40, 1920, 1040));
+        rig.settle();
+        assert_eq!(rig.rect(small), Rect::new(0, 40, 400, 500), "{looks}");
+    }
+}
+
 #[test]
 fn a_terminal_that_rounds_its_size_is_not_taken_for_a_large_one() {
     let mut rig = Rig::new();
@@ -1324,13 +1345,16 @@ fn a_press_that_takes_a_window_up_is_none_on_it() {
         if press_first {
             rig.press(two);
         }
-        rig.say(Ask::PickUp { at }).unwrap();
+        rig.say(Ask::PickUp { at, button: None }).unwrap();
         if !press_first {
             rig.press(two);
         }
         rig.settle();
         assert_eq!(rig.state_of(two), WindowState::Floating, "it is in hand");
-        rig.ask(Ask::PutDown { at: Some(at) });
+        rig.ask(Ask::PutDown {
+            button: None,
+            at: Some(at),
+        });
         rig.desk_mut().maximize(two, Rect::new(0, 40, 1920, 1040));
         rig.settle();
         assert_eq!(rig.state_of(two), WindowState::Tiled, "{press_first}");
@@ -1350,7 +1374,7 @@ fn what_is_taken_up_stays_under_the_mouse_where_it_was_clicked() {
     for win in [two, small] {
         let was = rig.rect(win);
         let at = (was.x + 100, was.y + 30);
-        rig.ask(Ask::PickUp { at });
+        rig.ask(Ask::PickUp { at, button: None });
         assert_eq!(rig.state_of(win), WindowState::Floating);
         assert_eq!(rig.rect(win), was, "nothing has moved but a button");
         rig.mouse(at.0 + 70, at.1 + 40);
@@ -1358,7 +1382,10 @@ fn what_is_taken_up_stays_under_the_mouse_where_it_was_clicked() {
         let along = Rect::new(was.x + 70, was.y + 40, was.w, was.h);
         assert_eq!(rig.rect(win), along);
         rig.mouse(at.0, at.1);
-        rig.ask(Ask::PutDown { at: Some(at) });
+        rig.ask(Ask::PutDown {
+            button: None,
+            at: Some(at),
+        });
     }
     // One that is full is small first, and that spot of it may be nowhere near the mouse.
     let tile = rig.rect(two);
@@ -1367,7 +1394,7 @@ fn what_is_taken_up_stays_under_the_mouse_where_it_was_clicked() {
         maximized: false,
     });
     let at = (1900, 1000);
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     let now = rig.rect(two);
     assert_eq!((now.size(), now.center()), (tile.size(), at));
 }
@@ -1378,12 +1405,15 @@ fn a_tile_taken_by_its_edge_goes_to_the_monitor_under_the_mouse() {
     let (mut rig, [.., four, _]) = Rig::desk();
     let was = rig.rect(four);
     let at = (was.x + 20, was.y + 300);
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     rig.mouse(1700, 500);
     rig.settle();
     assert!(rig.rect(four).center().0 > 1920);
     assert_eq!(&*rig.window(four).workspace, "1");
-    rig.ask(Ask::PutDown { at: None });
+    rig.ask(Ask::PutDown {
+        button: None,
+        at: None,
+    });
     let told = rig.window(four);
     assert_eq!((told.state, &*told.workspace), (WindowState::Tiled, "1"));
 }

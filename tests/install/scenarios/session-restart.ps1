@@ -1,13 +1,23 @@
 # Windows is restarted while a session runs, and with "autostart on" it is there again in the morning, with no hand. Then a restart that an app calls off, because something in it isn't saved.
 # Only on the rig's own machine, as a Sandbox is gone after a restart, and has no display after one that was called off.
 # Takes long: Windows is restarted, and a second time it is stopped in the middle
+# Wants a new Windows: each measurement needs an independent sign-in
+# Runs 3 times: compare the median first bar frame with the three full checks on the previous build
 # Must have run: winmakase-session, winmakase-hypr, quickshell
 . C:\kit\rig\session-tools.ps1
 . C:\t\install\session.ps1
 . C:\t\install\restart.ps1
 . C:\t\install\end.ps1
 Add-Type -Namespace Win -Name Tell -MemberDefinition '[DllImport("user32")] public static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, IntPtr l, uint how, uint ms, out IntPtr r);'
-if ($Part -eq 1) { try { Evening } catch { Clean-Up; throw }; Restart-Windows $keep }
+if ($Part -eq 1) {
+  try {
+    Evening
+    # Bare setup leaves profiling off. Opt in for the disposable guest's
+    # next launch only after the ordinary evening checks have finished.
+    Add-Content -LiteralPath "$data\session.toml" -Value "`r`nprofile = true" -Encoding ASCII
+  } catch { Clean-Up; throw }
+  Restart-Windows $keep
+}
 try {
   Morning; $ms = Until 120 { (Runs) -or (Message) -ne [IntPtr]::Zero }
   # Red here: somebody who asked for a start at sign-in finds plain Windows in the morning, or two of ours, or a message in the way.
@@ -25,6 +35,18 @@ try {
   # Red here: whoever restarts Windows while ours runs, and never asked for a start at sign-in, has dark programs in plain Windows. As in kit ten's first signed build.
   $plain = if ("$(Get-Content C:\probe\look.txt -ErrorAction SilentlyContinue)" -match 'REG_DWORD\s+0x(\d)') { $Matches[1] } else { 'nothing there' }; Check 'and its programs were as light or dark as in the evening before ours began' ($plain -eq $Kept.look) "$plain, in the evening $($Kept.look), 0 is dark"
 
+  # Save the sign-in launch before later starts replace shell.log and
+  # removal takes the dated timings away. Keep the ordinary final logs too.
+  $cold = Join-Path $Out 'sign-in'
+  $null = New-Item -ItemType Directory -Force -Path $cold
+  $shell = Shell-Log
+  if ($shell) { Copy-Item -LiteralPath $shell.FullName -Destination "$cold\shell.log" }
+  Copy-Item -LiteralPath $log -Destination "$cold\session.log"
+  $profiles = @(Get-ChildItem "$data\home\.local\state\winmakase\logs\shell-*.log" -File -ErrorAction SilentlyContinue)
+  foreach ($f in $profiles) { Copy-Item -LiteralPath $f.FullName -Destination $cold }
+  if ($signIn) { Note 'sign-in clock' $signIn.ToString('o') }
+  Note 'sign-in shell logs' "profile $($profiles.Name -join ', '), shell log $([bool]$shell)"
+
   # Red here: whoever stops a restart to save something is left without the window manager, the bar, or the windows of another workspace.
   Make-No; $script:mine = @(); Open-Lasting 4; $script:edges = $Kept.edges; $script:bar = $Kept.bar; $script:look = $Kept.look; $script:snaps = $Kept.snaps; Hide-One | Out-Null; $stays = 'winmakase-session|winmakase-hypr'; $was = Named-Ids $stays; $first = (Rec).shell.id
   Check 'set-up: this script is asked last of all' ([Win.Metric]::SetProcessShutdownParameters(0xFF, 0)); $no = Start-No '0x280'; $e = Restart-It
@@ -32,10 +54,29 @@ try {
   $now = Named-Ids $stays; $ms = Until 20 { (Phase) -eq 'running' -and (Strip) -gt 0 -and (Get-Process -Id (Rec).shell.id -ErrorAction SilentlyContinue) }
   Check 'after a restart that was called off the same window manager, keeper and bar run' ($now -eq $was -and $ms -ge 0 -and $first -and (Rec).shell.id -eq $first) "before: $was, bar $first; now: $now, bar $((Rec).shell.id) after $ms ms"
   Check-Up 'after a restart that was called off'; Check 'and nothing is said or counted against the bar' ((Message) -eq [IntPtr]::Zero -and @((Rec).restarts | Where-Object { $_ }).Count -eq 0) "restarts: $(@((Rec).restarts).Count)"; Note 'what the log says' ((Logged 'called off|started them again|back after') -join ' | ')
-  $no.Kill(); End-It 'after a restart that was called off'
+  $no.Kill()
+  $accentKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent'
+  $themeState = "$data\home\.local\state\winmakase"
+  $accentFile = "$themeState\theme-apps\accent.json"
+  function Accent-Values {
+    $now = Get-ItemProperty $accentKey
+    [Convert]::ToBase64String($now.AccentPalette) + '/' + $now.AccentColorMenu
+  }
+  $during = Get-ItemProperty $accentKey
+  $savedAccent = [IO.File]::ReadAllBytes($accentFile)
+  End-It 'after a restart that was called off'
+  $plainAccent = Accent-Values
 
+  # Recreate what a sign-out with an older keeper left behind, without a new session at sign-in.
+  Set-ItemProperty $accentKey AccentPalette $during.AccentPalette -Type Binary
+  Set-ItemProperty $accentKey AccentColorMenu $during.AccentColorMenu -Type DWord
+  [IO.File]::WriteAllBytes($accentFile, $savedAccent)
+  Must 'only the accent is left to restore' (!(Test-Path "$themeState\apps-look.json") -and (Accent-Values) -cne $plainAccent)
+  $r = Say-To 'stop'
+  Check 'stop restores the Windows accent even when the mode was already returned' ($r.code -eq 0 -and (Accent-Values) -ceq $plainAccent -and !(Test-Path $accentFile)) "exit $($r.code)"
   # Red here: whoever signs out and then removes it has dark programs for good. As Windows does it: the keeper is told, and then every program is ended. The stand-in would tidy up behind the keeper, for which a sign-out leaves it no time.
   Start-It 'before a sign-out'; Check 'set-up: programs are dark while it runs' ((Look) -eq '0' -and $look -ne '0') "$(Look), and the user has $look"; [Outside]::Hang((Named (Ours) 'winmakase-hypr').Id) | Out-Null; $heard = [IntPtr]::Zero
+  Must 'the session changed the Windows accent and saved the original' ((Accent-Values) -cne $plainAccent -and (Test-Path $accentFile))
   $sentAt = Get-Date; $watch = [Diagnostics.Stopwatch]::StartNew()
   try {
     $sent = [Win.Tell]::SendMessageTimeoutW([Desk]::FindWindowW('WinmakaseKeeper', [NullString]::Value), 0x16, [IntPtr]1, [IntPtr]::Zero, 2, 8000, [ref]$heard)
@@ -51,4 +92,6 @@ try {
       Note 'sign-out timing' "sent $($sentAt.ToString('HH:mm:ss.fff')), returned $sent in $returned ms, $(Phase) at $($watch.ElapsedMilliseconds) ms"
     } finally { Kill-Ours }
   }
+  Check 'sign-out returned both Windows accent values before removal' ((Accent-Values) -ceq $plainAccent -and !(Test-Path $accentFile))
+
 } finally { Close-Message; Keep-Logs; $r = Say-To 'remove'; Check 'remove, and it is not to start any more' ($r.code -eq 0 -and -not (At-SignIn)) "exit $($r.code), $(At-SignIn)"; Check 'and programs are as light or dark as in the evening once it is removed after a sign-out' ((Look) -eq $look) "$(Look), in the evening $look, 0 is dark"; Rig-Fonts -Back; Clean-Up }

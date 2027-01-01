@@ -47,8 +47,14 @@ pub struct Record {
     pub keeper: Option<Process>,
     pub hypr: Option<Process>,
     pub shell: Option<Process>,
+    /// A surviving bar holds these events open if its keeper dies.
+    pub stop_prefix: String,
     /// The desktop before anything of ours was on it.
     pub screens: Vec<Screen>,
+    /// The room sent to the manager at this start, before the shell can reserve it.
+    pub first: Vec<Screen>,
+    /// Last measured contribution of our bar alone to each monitor's reserved edges.
+    pub bars: Vec<Screen>,
     /// The same with the Windows taskbar out of the way, if it goes.
     pub bare: Vec<Screen>,
     pub windows: Vec<Window>,

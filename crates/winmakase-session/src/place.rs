@@ -442,6 +442,10 @@ impl Place {
             ),
             // config.toml, which says which app does which job, is read from here.
             ("WINMAKASE_HOME", self.data.display().to_string()),
+            (
+                "WINMAKASE_THEME_APPS",
+                u8::from(settings.theme_apps).to_string(),
+            ),
             // For `omarchy-update`. PATH may lead to another program of this name.
             (
                 "WINMAKASE_PROGRAM",

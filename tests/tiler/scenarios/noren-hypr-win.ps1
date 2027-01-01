@@ -19,6 +19,11 @@
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Threading;
 public static class Other {
+  [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr h, int attribute, out int value, int size);
+  public static int Cloak(long h) {
+    int flags;
+    return DwmGetWindowAttribute(new IntPtr(h), 14, out flags, 4) == 0 ? flags : -1;
+  }
   [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateDesktopW(string n, IntPtr a, IntPtr b, uint f, uint access, IntPtr s);
   [DllImport("user32", SetLastError = true)] static extern bool SwitchDesktop(IntPtr d); [DllImport("user32", SetLastError = true)] static extern bool SetThreadDesktop(IntPtr d);
   [DllImport("user32")] static extern IntPtr GetThreadDesktop(uint t); [DllImport("kernel32")] static extern uint GetCurrentThreadId(); [DllImport("user32")] static extern bool CloseDesktop(IntPtr d);
@@ -68,6 +73,19 @@ $slow = 'Start takes a moment to open, and so does a chord too many'; $hand = 't
 function Ended { Until 5 { -not (Get-Process winmakase-hypr -ErrorAction SilentlyContinue) } | Out-Null }
 function Noted { @(Get-Content $note -ErrorAction SilentlyContinue) }
 function Around { @([Desk]::Visible() | Where-Object { $_.Class -notlike 'noren-*' } | ForEach-Object { "$($_.Handle) $($_.Class)" }) }
+# Preserve the original pass condition. If a new handle appears, record what Windows
+# says about it before Escape can dismiss it. Do not collect titles or command lines.
+function Record-Surfaces([string]$When, $Handles) {
+  foreach ($item in $Handles) {
+    $h = [long]($item -split ' ', 2)[0]
+    try {
+      $w = [Desk]::Describe([IntPtr]$h)
+      $cloak = [Other]::Cloak($h)
+      $owner = (Get-Process -Id $w.Process -ErrorAction SilentlyContinue).ProcessName
+      Note "surface $When" "$item owner=$owner rect=$($w.X),$($w.Y),$($w.W),$($w.H) cloak=$cloak front=$($h -eq [long][Desk]::GetForegroundWindow())"
+    } catch { Note "surface $When" "$item no longer readable" }
+  }
+}
 $starts = 'StartMenuExperienceHost', 'SearchHost', 'ShellExperienceHost'
 function Is-Start { $f = Front; [bool]($f -and (Get-Process -Id $f.Process -ErrorAction SilentlyContinue).ProcessName -in $starts) }
 function Text-Of([string]$Title) { [Hyp]::Text((Place $Title).Handle) }
@@ -86,15 +104,17 @@ try {
   if ((Until 8 { Is-Start }) -lt 0) { throw "NOT A RESULT: Win alone doesn't open Start before anything of ours runs, '$(Say-Front (Front))' is in front" }; Close-Start
   Settled { Start-Process $hypr -ArgumentList (@(Own-Words) + @('--config', 'C:\t\seam.lua')) -WindowStyle Hidden; Ready } 2 'Admit' | Out-Null; Prove-Hypr; To 'one'
   $before = Around; $none = @(); $opened = @(); $all = (Noted).Count
+  Record-Surfaces 'before' @($before | Where-Object { $_ -match ' (ApplicationFrameWindow|EdgeUiInputTopWndClass)$' })
   # What Windows opens may be there only when the next one has been pressed.
   foreach ($c in $chords) {
     $had = (Noted).Count; Press $c; $came = Until 3 { (Noted).Count -gt $had }; Pause 50 'what Windows opens takes a moment, and the look after the last one finds what takes longer'; $new = @(Noted | Select-Object -Skip $had)
     if ($came -lt 0 -or $c -notin $new) { $none += $c }
-    $more = @(Around | Where-Object { $_ -notin $before }); if ($more -or (Foreground) -notin 'one', 'two') { $opened += "$c ($(Say-Front (Front)); $($more -join ', '))"; Press 'Esc'; Until 2 { (Foreground) -in 'one', 'two' } | Out-Null; To 'one'; $before = Around }
+    $more = @(Around | Where-Object { $_ -notin $before }); if ($more -or (Foreground) -notin 'one', 'two') { $opened += "$c ($(Say-Front (Front)); $($more -join ', '))"; Record-Surfaces $c $more; Press 'Esc'; Until 2 { (Foreground) -in 'one', 'two' } | Out-Null; To 'one'; $before = Around }
   }
   Check "each of $($chords.Count) chords that Windows has too does ours" (-not $none) "not: $($none -join ', ')"
   Pause 3000 'what comes twice, or from Windows, may come late'; $new = @(Noted | Select-Object -Skip $all); $twice = @($new | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { "$($_.Count) times $($_.Name)" }); Check 'and does it once' (-not $twice -and $new.Count -le $chords.Count) "$($new.Count) done; $($twice -join '; ')"
   $late = @(Around | Where-Object { $_ -notin $before }); Check 'and nothing of Windows'' opens' (-not $opened -and -not $late) "$($opened -join '; ') $($late -join ', ')"
+  Record-Surfaces 'late' $late
   Check 'no key hangs' (-not (Hanging)) (Hanging)
   # Windows shows its own screen for these two, which keys made up here don't bring, and the hook hears them all the same: Omarchy closed every window behind it. What is bound on them is
   # never done. Chords are done in their order, so once the one pressed behind them is there, they are through.

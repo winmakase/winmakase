@@ -94,18 +94,56 @@ struct Changing {
 struct Strip {
     port: [String; 4],
     rect: Rect,
+    dpi: u32,
     work: Rect,
+    /// At a start, the room between Windows taking its taskbar away and our bar arriving.
+    bare: Option<Rect>,
     /// What Windows said when it was back. None while it is away.
     said: Option<Rect>,
 }
 
 impl Strip {
     /// The work area on the monitor now. None when it has another size: the bar may too.
-    fn on(&self, monitor: &MonitorSeen) -> Option<Rect> {
+    fn on(&mut self, monitor: &MonitorSeen, waits: bool) -> Option<Rect> {
         let (had, now) = (&self.rect, &monitor.rect);
+        if had.size() != now.size() || self.dpi != monitor.dpi {
+            return None;
+        }
         let (x, y) = (now.x - had.x, now.y - had.y);
-        let work = Rect::new(self.work.x + x, self.work.y + y, self.work.w, self.work.h);
-        ((had.w, had.h) == (now.w, now.h)).then_some(work)
+        let mut seen = monitor.work;
+        seen.x -= x;
+        seen.y -= y;
+        if let Some(bare) = self.bare {
+            // The taskbar can go first, or Windows can report both bars together.
+            let before = self.said?;
+            let both = Rect::new(
+                before.x + self.work.x - bare.x,
+                before.y + self.work.y - bare.y,
+                before.w + self.work.w - bare.w,
+                before.h + self.work.h - bare.h,
+            );
+            if seen == bare {
+                self.said = Some(bare);
+            } else if seen != before && seen != both {
+                return None;
+            }
+            if seen == self.work && self.said == Some(bare) {
+                return None;
+            }
+        } else {
+            if waits {
+                self.said = None;
+            }
+            if *self.said.get_or_insert(seen) != seen {
+                return None;
+            }
+        }
+        Some(Rect::new(
+            self.work.x + x,
+            self.work.y + y,
+            self.work.w,
+            self.work.h,
+        ))
     }
 }
 
@@ -139,6 +177,50 @@ impl Settling {
             shell: false,
             strips: Vec::new(),
         }
+    }
+
+    /// What to report at the first look. The keeper knows the room without the taskbar
+    /// and the room with our bar. Keep what Windows actually said in `shown`.
+    pub fn starting(
+        &mut self,
+        mut room: impl FnMut(&MonitorSeen) -> Option<(Rect, Rect)>,
+    ) -> Vec<MonitorSeen> {
+        for monitor in &mut self.reported {
+            let Some((bare, work)) = room(monitor) else {
+                continue;
+            };
+            if bare == work && work == monitor.work {
+                continue;
+            }
+            self.strips.push(Strip {
+                port: port(monitor),
+                rect: monitor.rect,
+                dpi: monitor.dpi,
+                work,
+                bare: Some(bare),
+                said: Some(monitor.work),
+            });
+            monitor.work = work;
+        }
+        self.whole.clone_from(&self.reported);
+        self.last.clone_from(&self.reported);
+        self.reported.clone()
+    }
+
+    /// The keeper has finished starting the shell. At the next look trust the actual
+    /// work areas. Strips saved when a monitor went away still belong to it.
+    pub fn rooms_ready(&mut self) {
+        self.strips.retain(|strip| strip.bare.is_none());
+    }
+
+    /// The monitors for the last layout before we end: those reported last, each with the room
+    /// it has without us. None when that changes nothing, or while monitors come and go.
+    pub fn ending(&self, home: impl Fn(&MonitorSeen) -> Option<Rect>) -> Option<Vec<MonitorSeen>> {
+        let mut set = self.reported.clone();
+        for monitor in &mut set {
+            monitor.work = home(monitor).unwrap_or(monitor.work);
+        }
+        (self.changing.is_none() && set != self.reported).then_some(set)
     }
 
     /// Leaves out the monitors that begin with one of these from now on, and no others.
@@ -201,12 +283,21 @@ impl Settling {
             if set.iter().any(|m| self::port(m) == port) {
                 continue;
             }
+            if self
+                .strips
+                .iter()
+                .any(|s| s.port == port && s.bare.is_some())
+            {
+                continue;
+            }
             self.strips.retain(|strip| strip.port != port);
             if self.shell && monitor.work != monitor.rect {
                 self.strips.push(Strip {
                     port,
                     rect: monitor.rect,
+                    dpi: monitor.dpi,
                     work: monitor.work,
+                    bare: None,
                     said: None,
                 });
             }
@@ -220,11 +311,7 @@ impl Settling {
             let Some(monitor) = set.iter_mut().find(|m| port(m) == strip.port) else {
                 return true;
             };
-            if waits {
-                strip.said = None;
-            }
-            let said = *strip.said.get_or_insert(monitor.work);
-            let work = strip.on(monitor).filter(|_| said == monitor.work);
+            let work = strip.on(monitor, waits);
             monitor.work = work.unwrap_or(monitor.work);
             work.is_some()
         });

@@ -6,9 +6,10 @@ use crate::edge;
 use crate::hooks;
 use crate::mouse;
 use crate::ours::{Look, Ours};
+use crate::permission::{self, Question};
 use crate::programs::{Programs, Whose};
 use crate::sys::{self, Hwnd, raw};
-use crate::window::{Facts, Frame, counts, is_picture, stayed_behind};
+use crate::window::{Facts, Frame, counts, is_picture, lets_through, stayed_behind};
 use noren_core::{
     Berth, Desk, FOCUS_WINDOW, Focus, Foreground, Insisted, Layer, Millis, Odd, Panel, Place, Rect,
     Seen, Sight, Stage, Surface, Title, Toll, Trim, Under, Wallpaper, Who, WinId, Wish,
@@ -16,9 +17,11 @@ use noren_core::{
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io;
+use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicIsize, Ordering::SeqCst};
-use windows_sys::Win32::Foundation::{ERROR_ACCESS_DENIED, HWND, LRESULT};
+use windows_sys::Win32::Foundation::{ERROR_ACCESS_DENIED, HWND, LRESULT, WAIT_OBJECT_0};
+use windows_sys::Win32::System::Threading::WaitForSingleObject;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, RegisterHotKey,
     SendInput, UnregisterHotKey,
@@ -112,6 +115,9 @@ struct Known {
     thread: u32,
     class: Arc<str>,
     elevated: bool,
+    /// Explorer paints the tab strip but leaves its new-tab button black.
+    explorer_folder: bool,
+    captioned: bool,
     frame: Frame,
     /// It was sent a message at this time, in microseconds, and has not taken it yet.
     asked: Option<u64>,
@@ -155,7 +161,9 @@ thread_local! {
 }
 
 pub struct WinDesk {
+    pub(crate) stop: Option<OwnedHandle>,
     programs: Programs,
+    question: Option<Question>,
     windows: HashMap<Hwnd, Known>,
     /// What was in front at the last look.
     front: Hwnd,
@@ -211,7 +219,9 @@ impl WinDesk {
             },
         );
         Self {
+            stop: None,
             programs: Programs::new(whose),
+            question: None,
             windows: HashMap::new(),
             front: 0,
             hand: None,
@@ -231,14 +241,18 @@ impl WinDesk {
         }
     }
 
+    /// The keeper restores the taskbar without waiting for us. The stop event
+    /// stays set, including when we are still catching up on earlier requests.
+    pub(crate) fn stopping(&self) -> bool {
+        self.stop.as_ref().is_some_and(|event| {
+            // SAFETY: the open handle is borrowed and the test never blocks.
+            unsafe { WaitForSingleObject(event.as_raw_handle(), 0) == WAIT_OBJECT_0 }
+        })
+    }
+
     /// The window that hears what Windows tells this thread.
     pub(crate) fn ear(&self) -> Hwnd {
         self.ours.ear()
-    }
-
-    /// Something else is in front than at the last look.
-    pub(crate) fn front_changed(&self) -> bool {
-        sys::foreground() != self.front
     }
 
     pub fn counts(&self) -> Counts {
@@ -323,7 +337,7 @@ impl WinDesk {
     /// Whether this window goes on the list. Only here are windows let in, so that one
     /// of a program we may not see gets no number, and without a number no call can
     /// be made on it.
-    fn lists(&mut self, hwnd: Hwnd, now: u64) -> bool {
+    fn lists(&mut self, hwnd: Hwnd, now: u64, question: &mut Option<Question>) -> bool {
         // First of all whose it is. A window we may not see is asked nothing more.
         let whose = sys::belongs_to(hwnd);
         if !self.programs.has(whose.0) {
@@ -361,10 +375,18 @@ impl WinDesk {
         if known {
             return true;
         }
+        let for_windows = sys::class(hwnd);
+        if for_windows == permission::CLASS {
+            question.get_or_insert(Question {
+                window: hwnd,
+                process: whose.0,
+                thread: whose.1,
+            });
+            return false;
+        }
         let Some((class, elevated)) = self.programs.who(whose.0) else {
             return false;
         };
-        let for_windows = sys::class(hwnd);
         if is_picture(&for_windows, elevated) {
             return false;
         }
@@ -390,6 +412,8 @@ impl WinDesk {
             thread: whose.1,
             class,
             elevated,
+            explorer_folder: !edge::accepts_caption(&for_windows),
+            captioned: false,
             frame: Frame::default(),
             asked: None,
             // One that was there before us started long ago.
@@ -528,12 +552,13 @@ impl WinDesk {
             owner: owned_by,
             modal,
             waits_for: None,
-            fixed: style & WS_THICKFRAME == 0,
+            fixed: style & WS_THICKFRAME == 0 || style & WS_MAXIMIZEBOX == 0,
             framed,
             minimized,
             maximized: outline.maximized,
             elevated: known.elevated,
             no_activate: ex & WS_EX_NOACTIVATE != 0,
+            through: lets_through(ex),
             on_top: on_top && !rose,
             moving: known.held || sys::is_dragged(hwnd, known.thread),
             answering,
@@ -697,6 +722,7 @@ impl Desk for WinDesk {
 
         let mut all: Vec<(Hwnd, Option<Layer>)> = Vec::new();
         let (mut hidden, mut marked, mut panels) = (false, Vec::new(), Vec::new());
+        let mut question = None;
         for hwnd in stack {
             // Only of those that are shown: the mark has to be asked of Windows, which was two thirds
             // of a look on a desk with 556 windows, 34 of them visible. Of one that is about to be
@@ -716,9 +742,18 @@ impl Desk for WinDesk {
                 all.push((hwnd, Some(Layer::Win(seen))));
             } else if self.ours.is_paper(hwnd) {
                 all.push((hwnd, Some(Layer::Wallpaper)));
-            } else if self.lists(hwnd, now) {
+            } else if self.lists(hwnd, now, &mut question) {
                 all.push((hwnd, None));
             }
+        }
+        // Keep hearing it even when it was shown before it was minimised.
+        if let Some(q) = question {
+            marked.push(q.window);
+        }
+        let waiting = question.filter(|q| sys::is_minimized(q.window));
+        if waiting != self.question {
+            self.question = waiting;
+            permission::changed(waiting);
         }
         let listed = all
             .iter()
@@ -825,6 +860,9 @@ impl Desk for WinDesk {
             false => HashMap::new(),
         };
         for place in up.into_iter().chain(under) {
+            if self.stopping() {
+                break;
+            }
             let after = match place.after.map(|surface| self.ours.last_beside(surface)) {
                 Some(None) => continue,
                 Some(surface) => surface,
@@ -968,6 +1006,10 @@ impl Desk for WinDesk {
         None
     }
 
+    fn front_changed(&self) -> bool {
+        sys::foreground() != self.front
+    }
+
     fn again(&mut self, on: Focus) -> Insisted {
         let arrived = sys::micros();
         // One that is gone needs none, and no key would bring it back.
@@ -1004,10 +1046,41 @@ impl Desk for WinDesk {
         }
     }
 
+    fn high_contrast(&self) -> bool {
+        edge::high_contrast()
+    }
+
+    fn draws_frames(&self) -> bool {
+        self.ours.draws_frames()
+    }
+
+    fn faded(&mut self, win: WinId) -> bool {
+        self.window(win)
+            .is_some_and(|(hwnd, _)| crate::glass::faded(hwnd))
+    }
+
+    fn rings(&mut self, rings: &[noren_core::Ring], blur: bool) {
+        let target = rings.iter().find(|r| r.front).and_then(|r| {
+            let (hwnd, known) = self.window(r.win)?;
+            Some((hwnd, (known.process, known.thread)))
+        });
+        self.ours.rings(rings, target, blur);
+    }
+
     fn trim(&mut self, win: WinId, trim: Trim) -> Result<(), i32> {
-        let Some((hwnd, _)) = self.window(win) else {
+        let Some((hwnd, known)) = self.window(win) else {
             return Ok(());
         };
+        if let Trim::Caption(pair) = trim {
+            if known.explorer_folder || (pair.is_none() && !known.captioned) {
+                return Ok(());
+            }
+            let done = edge::trim(hwnd, trim);
+            if done.is_ok() {
+                known.captioned = pair.is_some();
+            }
+            return done;
+        }
         let start = sys::micros();
         let done = edge::trim(hwnd, trim);
         let took = sys::micros() - start;
@@ -1050,6 +1123,13 @@ impl Desk for WinDesk {
                 && !sys::is_minimized(hwnd)
                 && sys::styles(hwnd).1 & WS_EX_TOPMOST == 0
         });
+    }
+
+    fn divide(&mut self, after: WinId, row: &[Surface]) {
+        if let Some((hwnd, known)) = self.window(after) {
+            let owner = (known.process, known.thread);
+            self.ours.divide(hwnd, owner, row);
+        }
     }
 
     fn announce(&mut self) {

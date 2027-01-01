@@ -36,7 +36,9 @@ To stop Winmakase, press **Ctrl+Alt+Shift+Backspace**. If another program has th
 | Change height | Win+Shift+minus or Win+Shift+equals |
 | Minimize to the dock | Win+M |
 
-For smaller resize steps add Alt. For larger steps add Ctrl. To find the dock when it's hidden, move the pointer to the bottom edge. **Win+right drag doesn't resize a tile.** Your app can receive the click.
+**Hold Win and drag with the right mouse button to resize.** This moves the split between tiles or resizes a floating window from the nearest corner.
+
+For smaller resize steps with the keys add Alt. For larger steps add Ctrl. To find the dock when it's hidden, move the pointer to the bottom edge.
 
 ## Workspaces
 

@@ -6,7 +6,7 @@ use crate::walk::Dice;
 use noren_core::fake::FakeDesk;
 use noren_core::{
     Ask, Berth, Call, Desk, Focus, Foreground, Insisted, Millis, Mind, Next, Noren, Place, Sight,
-    Stage, Style, Trim, UNMOVED, Under, WinId,
+    Stage, Style, Surface, Trim, UNMOVED, Under, WinId,
 };
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -80,6 +80,9 @@ impl Desk for Busy {
     fn insist(&mut self, on: Focus) -> Option<Insisted> {
         self.desk.insist(on)
     }
+    fn front_changed(&self) -> bool {
+        self.desk.front_changed()
+    }
     fn again(&mut self, on: Focus) -> Insisted {
         self.check(on);
         self.desk.again(on)
@@ -103,6 +106,9 @@ impl Desk for Busy {
     }
     fn surfaces(&mut self, stages: &[Stage]) {
         self.desk.surfaces(stages);
+    }
+    fn divide(&mut self, after: WinId, row: &[Surface]) {
+        self.desk.divide(after, row);
     }
     fn announce(&mut self) {
         self.desk.announce();

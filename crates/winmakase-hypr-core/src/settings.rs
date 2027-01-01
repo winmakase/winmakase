@@ -12,8 +12,29 @@ pub enum Whose {
     Omarchy,
 }
 
+/// The two surface colours come from the same palette that supplies the theme.
+/// An incomplete theme must never leave just one half of the pair in force.
+pub(crate) fn caption(text: &str) -> Option<noren_core::Caption> {
+    let palette = text.parse::<Table>().ok()?;
+    let colour = |role: &str| {
+        let hex = palette.get(role)?.as_str()?.strip_prefix('#')?;
+        if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return None;
+        }
+        let [_, r, g, b] = u32::from_str_radix(hex, 16).ok()?.to_be_bytes();
+        Some([r, g, b])
+    };
+    Some(noren_core::Caption {
+        background: colour("background")?,
+        text: colour("foreground")?,
+    })
+}
+
 #[derive(Clone, Debug)]
 pub struct Settings {
+    /// Use the theme's full border rather than Windows' one-pixel line.
+    pub frame: bool,
+    pub caption: Option<noren_core::Caption>,
     /// Whose Alt+Tab it is, `windows` or `omarchy`, if it says. Otherwise it is Omarchy's.
     pub alt_tab: Option<String>,
     /// What the console opens with, `terminal` or `agent`, if it says. Otherwise the terminal.
@@ -30,6 +51,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            frame: true,
+            caption: None,
             alt_tab: None,
             console: None,
             chords: Vec::new(),
@@ -60,6 +83,11 @@ pub fn parse(text: &str) -> (Settings, Vec<String>) {
         }
     };
     let value = |section: &str, name: &str| table.get(section)?.get(name);
+    match value("windows", "frame") {
+        None => {}
+        Some(Value::Boolean(on)) => settings.frame = *on,
+        Some(_) => errors.push("[windows] frame is true or false".into()),
+    }
     match value("keys", "alt_tab").map(Value::as_str) {
         None => {}
         Some(Some(whose @ ("windows" | "omarchy"))) => settings.alt_tab = Some(whose.into()),
@@ -124,6 +152,10 @@ mod tests {
 
     #[test]
     fn a_setting_that_makes_no_sense_changes_nothing_and_is_said() {
+        assert!(parse("").0.frame);
+        assert!(!parse("[windows]\nframe = false").0.frame);
+        let (settings, errors) = parse("[windows]\nframe = 2");
+        assert!(settings.frame && errors.len() == 1);
         let (settings, errors) = parse("[keys]\nalt_tab = \"omarchy\"\n[bar]\nbackend = 1");
         assert_eq!(
             (settings.alt_tab.as_deref(), errors.len()),

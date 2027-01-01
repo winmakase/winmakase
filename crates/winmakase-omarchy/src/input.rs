@@ -5,6 +5,7 @@ use std::mem::size_of;
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
+use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
     KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, SendInput, VK_INSERT, VK_SHIFT,
@@ -28,14 +29,9 @@ fn key(virtual_key: u16, unit: u16, flags: u32) -> INPUT {
     }
 }
 
-fn send(keys: &[INPUT]) -> Outcome {
+fn send(keys: &[INPUT]) -> usize {
     // SAFETY: the slice describes itself, and every entry is a keyboard one.
-    let sent = unsafe { SendInput(keys.len() as u32, keys.as_ptr(), size_of::<INPUT>() as i32) };
-    if sent as usize == keys.len() {
-        Ok(0)
-    } else {
-        Err(format!("could not type: {}", io::Error::last_os_error()))
-    }
+    unsafe { SendInput(keys.len() as u32, keys.as_ptr(), size_of::<INPUT>() as i32) as usize }
 }
 
 /// The keys that enter `text`: a press and a release for each half of a
@@ -59,7 +55,8 @@ pub fn emoji(args: &[String]) -> Outcome {
     if launch::dry_run(&format!("type {emoji}")) {
         return Ok(0);
     }
-    there_or_nowhere(Meant::Before, "", || send(&typing(emoji)))
+    let keys = typing(emoji);
+    there_or_nowhere(Meant::Before, "", || keys)
 }
 
 /// Who has the keyboard, by the window manager's own word. Windows are numbers as in `j/clients`,
@@ -147,22 +144,17 @@ impl Aim {
 }
 
 /// Whether Windows has it in front too, or a menu or box of its own.
-fn in_front(window: &str) -> bool {
-    let digits = window.trim_start_matches("0x");
-    let Ok(window) = usize::from_str_radix(digits, 16) else {
-        return false;
-    };
+fn in_front(window: HWND) -> bool {
     // SAFETY: both take any window, one that is gone too.
-    let (front, owner) = unsafe {
+    unsafe {
         let front = GetForegroundWindow();
-        (front, GetAncestor(front, GA_ROOTOWNER))
-    };
-    [front, owner].iter().any(|front| *front as usize == window)
+        front == window || GetAncestor(front, GA_ROOTOWNER) == window
+    }
 }
 
 /// The panel that asks is closing. Come back when the window that was meant has the keyboard,
-/// and say why not when it won't have it. Whoever else has it gets nothing.
-fn give_way(whom: Meant) -> Result<(), String> {
+/// and say why not when it won't have it. Keep that destination for the last check.
+fn give_way(whom: Meant) -> Result<HWND, String> {
     /// Nothing is typed because this has passed. It only ends a wait for a panel that hangs.
     const PATIENCE: Duration = Duration::from_secs(10);
     let until = Instant::now() + PATIENCE;
@@ -177,29 +169,79 @@ fn give_way(whom: Meant) -> Result<(), String> {
         let aim = aim.get_or_insert_with(|| Aim::at(whom, &now));
         match aim.next(&now) {
             // When Windows has another one in front, the window manager is about to hear of it.
-            Next::Type if in_front(&aim.window) => return Ok(()),
-            Next::Type | Next::Wait => {}
+            Next::Type => {
+                let digits = aim.window.trim_start_matches("0x");
+                let window = usize::from_str_radix(digits, 16).map_err(|_| UNKNOWN)? as HWND;
+                if window.is_null() {
+                    return Err(GONE.into());
+                }
+                if in_front(window) {
+                    return Ok(window);
+                }
+            }
+            Next::Wait => {}
             Next::GiveUp(why) => return Err(why.into()),
         }
     }
     Err(NOBODY.into())
 }
 
-/// Type or say on a card that nothing was typed. `rest` is what the user can do about it.
-fn there_or_nowhere(whom: Meant, rest: &str, keys: impl FnOnce() -> Outcome) -> Outcome {
-    if let Err(why) = give_way(whom) {
-        let body = format!("{why} {rest}");
-        let _ = notify::deliver("󰌌", "Nothing was typed", body.trim_end(), "normal");
-        return Err(why);
+fn refused(why: String, rest: &str) -> Outcome {
+    let body = format!("{why} {rest}");
+    let _ = notify::deliver("󰌌", "Nothing was typed", body.trim_end(), "normal");
+    Err(why)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Delivery {
+    Moved,
+    Blocked,
+    Partial,
+    Complete,
+}
+
+/// Windows reports events accepted, not which window got them. Never repeat
+/// the batch or infer failure from a change of focus after the call.
+fn send_if_ready(
+    keys: &[INPUT],
+    ready: impl FnOnce() -> bool,
+    write: impl FnOnce(&[INPUT]) -> usize,
+) -> Delivery {
+    if !ready() {
+        return Delivery::Moved;
     }
-    keys()
+    match write(keys) {
+        n if n == keys.len() => Delivery::Complete,
+        0 => Delivery::Blocked,
+        _ => Delivery::Partial,
+    }
+}
+
+fn there_or_nowhere(whom: Meant, rest: &str, prepare: impl FnOnce() -> Vec<INPUT>) -> Outcome {
+    let window = match give_way(whom) {
+        Ok(window) => window,
+        Err(why) => return refused(why, rest),
+    };
+    let keys = prepare();
+    match send_if_ready(&keys, || in_front(window), send) {
+        Delivery::Moved => refused(ANOTHER.into(), rest),
+        Delivery::Complete => Ok(0),
+        Delivery::Blocked => refused("Windows did not accept the input.".into(), rest),
+        Delivery::Partial => {
+            let why =
+                "Windows accepted only part of the input. Check the text before typing again.";
+            let _ = notify::deliver("󰌌", "Typing was interrupted", why, "normal");
+            Err(why.into())
+        }
+    }
 }
 
 const COPIED: &str = "It is on the clipboard, so you can paste it yourself.";
 
 /// Type a text that is on the clipboard too.
 pub fn text(text: &str) -> Outcome {
-    there_or_nowhere(Meant::Now, COPIED, || send(&typing(text)))
+    let keys = typing(text);
+    there_or_nowhere(Meant::Now, COPIED, || keys)
 }
 
 /// Shift+Insert, which pastes in terminals too.
@@ -207,7 +249,7 @@ pub fn paste(whom: Meant) -> Outcome {
     there_or_nowhere(whom, COPIED, shift_insert)
 }
 
-fn shift_insert() -> Outcome {
+fn shift_insert() -> Vec<INPUT> {
     let insert = [
         key(VK_INSERT, 0, KEYEVENTF_EXTENDEDKEY),
         key(VK_INSERT, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP),
@@ -215,20 +257,37 @@ fn shift_insert() -> Outcome {
     // SAFETY: a plain number.
     if unsafe { GetAsyncKeyState(i32::from(VK_SHIFT)) } < 0 {
         // The user holds it, and a release from here would end that.
-        return send(&insert);
+        return insert.into();
     }
     let [press, release] = insert;
-    send(&[
+    vec![
         key(VK_SHIFT, 0, 0),
         press,
         release,
         key(VK_SHIFT, 0, KEYEVENTF_KEYUP),
-    ])
+    ]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pick_can_lose_the_keyboard_after_the_list_has_closed() {
+        let keys = typing("🙂");
+        let moved = send_if_ready(&keys, || false, |_| panic!("typed into another window"));
+        assert_eq!(moved, Delivery::Moved);
+        // One surrogate accepted is neither a refusal nor a complete emoji.
+        let partial = send_if_ready(
+            &keys,
+            || true,
+            |batch| {
+                assert_eq!(batch.len(), 4);
+                2
+            },
+        );
+        assert_eq!(partial, Delivery::Partial);
+    }
 
     fn now(window: &str, surface: bool, before: &str) -> Holder {
         Holder {

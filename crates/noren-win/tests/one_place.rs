@@ -38,7 +38,10 @@ const PLACES: &str = "
     noren-win/src/desk.rs close: PostMessageW: asks a window or the refusing Windows panel to close
     noren-win/src/sys.rs put_pointer: SetCursorPos: the pointer goes along with the keyboard
     noren-win/src/desk.rs ask: SendMessageCallbackW: asks whether it answers
-    noren-win/src/edge.rs trim: DwmSetWindowAttribute: its line and its corners
+    noren-win/src/edge.rs write: DwmSetWindowAttribute: its line, corners and caption colours
+    noren-win/src/edge.rs high_contrast: SystemParametersInfoW: leave high contrast captions to Windows
+    noren-win/src/ours/rings.rs clip: SetWindowRgn: our rims and the wallpaper under faded tiles only
+    noren-win/src/ours/rings.rs make: SetLayeredWindowAttributes: pass clicks through our rim to the resize border
     noren-win/src/glass.rs set: SetWindowLongPtrW SetLayeredWindowAttributes: how solid it is
     noren-win/src/glass.rs set: SetPropW RemovePropW: the word that says so
     noren-win/src/glass.rs solid: SetLayeredWindowAttributes RemovePropW: takes that back
@@ -56,11 +59,13 @@ const PLACES: &str = "
     winmakase-hypr/src/consoles.rs watch: SetWinEventHook: hears of a terminal's new tab
 
     # What the user asks for, and no other program can say.
+    winmakase-hypr/src/permission.rs activate: SetForegroundWindow SwitchToThisWindow: the user invoked the card for this pending Windows question
     winmakase-hypr/src/native.rs let_others_take_focus: AllowSetForegroundWindow: what he starts
     winmakase-omarchy/src/launch.rs allow_foreground: AllowSetForegroundWindow: what he starts
     winmakase-hypr/src/layouts.rs switch_to: PostMessageW: the keyboard's language
     winmakase-omarchy/src/absent.rs record: RegisterHotKey UnregisterHotKey: asks if they are taken
     winmakase-omarchy/src/clipboard.rs owner_answers: SendMessageTimeoutW: asks who has the clipboard
+    winmakase-omarchy/src/app_themes/accent.rs normal_contrast: SystemParametersInfoW: leave high contrast controls to Windows
     winmakase-omarchy/src/system.rs sleep: SendNotifyMessageW: turns the monitors off
     winmakase-omarchy/src/restart.rs stop: TerminateProcess: a shell that does not answer
     winmakase-hypr/src/native.rs end_process: TerminateProcess: window.kill
@@ -77,10 +82,13 @@ const PLACES: &str = "
     winmakase-session/src/desk.rs replies: SendMessageTimeoutW: asks a program of ours
     winmakase-session/src/desk.rs announce: SendMessageTimeoutW: tells all of a new setting
     winmakase-session/src/process.rs end: TerminateProcess: a program of ours that hangs
+    winmakase-session/src/stop.rs finish: TerminateProcess: the keeper's own bar, even when Noren has ended
+    winmakase-session/src/stop.rs end_helpers: TerminateJobObject: and its private helper job
     winmakase-session/src/watch.rs heard: RegisterHotKey: the way out
 
     # The theme has Windows' own programs light or dark, and Windows' page tells everybody too.
-    winmakase-omarchy/src/apps_look.rs tell: SendMessageTimeoutW: tells all of the new setting
+    winmakase-omarchy/src/apps_look.rs tell_mode: SendMessageTimeoutW: the helper tells programs when only light or dark changes
+    winmakase-omarchy/src/apps_look.rs together: SendNotifyMessageW: refreshes Settings after the accent changes
 
     # Its own windows, each of them.
     noren-win/src/ours.rs create: SetWindowLongPtrW SetPropW: a backdrop

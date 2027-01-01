@@ -1,5 +1,5 @@
 # Red means: a speed test, the disk's or the line's, says that it doesn't work on Windows (ec2737a and before), its numbers are wrong, or something of it goes on or stays behind when its panel is closed.
-# Runs once: a disk is as fast as it is, so what another program of the test measures in the same minute has to come within three times of it.
+# Runs once: compare the disk and process counters while the command is measuring.
 # No lane has the internet, so Omarchy's client asks a service of the test's own on this PC, which sends and takes 200 Mbps altogether. That is what the dials have to say.
 # Must have run: quickshell, winmakase-hypr, omarchy-disk-speedtest, omarchy-network-speedtest, omarchy-speedtest
 function Native([string]$Exe, [string]$Arguments = '', [int]$Seconds = 90) {
@@ -7,34 +7,53 @@ function Native([string]$Exe, [string]$Arguments = '', [int]$Seconds = 90) {
   $p = [Diagnostics.Process]::Start($i); $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEndAsync(); if (-not $p.WaitForExit($Seconds * 1000)) { $p.Kill(); return @{ code = -1; said = @("no answer in $Seconds s") } }
   @{ code = $p.ExitCode; said = @("$($o.Result)$($e.Result)".Replace("`r", '').Trim() -split "`n") }
 }
-# The same work done and counted by the test itself: four files, four threads, past the cache, and its own bytes by its own clock.
+# Compare the command with its own Windows byte counts over the same seven seconds.
+# An independent run even a few seconds later can see a different disk load.
 Add-Type @'
-using System; using System.ComponentModel; using System.Runtime.InteropServices; using System.Threading; using Microsoft.Win32.SafeHandles;
-public static class Again {
-  [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern SafeFileHandle CreateFile(string p, uint access, uint share, IntPtr sec, uint how, uint flags, IntPtr t);
-  [DllImport("kernel32", SetLastError = true)] static extern bool ReadFile(SafeFileHandle h, IntPtr to, int n, out int done, IntPtr o);
-  [DllImport("kernel32", SetLastError = true)] static extern bool WriteFile(SafeFileHandle h, IntPtr from, int n, out int done, IntPtr o);
-  [DllImport("kernel32", SetLastError = true)] static extern bool SetFilePointerEx(SafeFileHandle h, long at, IntPtr now, uint how);
-  [DllImport("kernel32")] static extern IntPtr VirtualAlloc(IntPtr at, IntPtr size, uint kind, uint may);
-  const int Piece = 4 << 20, Pieces = 64; static long done; static volatile bool stop; static string wrong;
-  static void Pass(SafeFileHandle h, IntPtr buffer, bool write) {
-    if (!SetFilePointerEx(h, 0, IntPtr.Zero, 0)) throw new Win32Exception();
-    for (var i = 0; i < Pieces; i++) { int n; if (!(write ? WriteFile(h, buffer, Piece, out n, IntPtr.Zero) : ReadFile(h, buffer, Piece, out n, IntPtr.Zero)) || n != Piece) throw new Win32Exception(); Interlocked.Add(ref done, n); }
+using System;
+using System.Runtime.InteropServices;
+public static class DiskBytes {
+  [StructLayout(LayoutKind.Sequential)]
+  struct Counts {
+    public ulong Reads, Writes, Other, ReadBytes, WriteBytes, OtherBytes;
   }
-  // Megabytes a second, reading and then writing.
-  public static double[] Rates(string folder, int ms) {
-    var ready = new CountdownEvent(4); var go = new ManualResetEvent(false); var write = false; var all = new Thread[4]; stop = false; wrong = null;
-    for (var t = 0; t < 4; t++) { var n = t; all[t] = new Thread(() => { try {
-      using (var h = CreateFile(folder + "\\again-" + n + ".dat", 0xC0000000, 0, IntPtr.Zero, 2, 0x24000000, IntPtr.Zero)) {
-        if (h.IsInvalid) throw new Win32Exception(); var b = new byte[Piece]; new Random(n).NextBytes(b); var buffer = VirtualAlloc(IntPtr.Zero, (IntPtr)Piece, 0x3000, 4); Marshal.Copy(b, 0, buffer, Piece);
-        Pass(h, buffer, true); ready.Signal(); go.WaitOne(); while (!stop) Pass(h, buffer, write); }
-    } catch (Exception e) { wrong = e.Message; if (!ready.IsSet) ready.Signal(); } }); all[t].Start(); }
-    ready.Wait(); var rates = new double[2];
-    foreach (var way in new[] { 0, 1 }) { write = way == 1; go.Set(); Thread.Sleep(1000); var from = Interlocked.Read(ref done); var w = System.Diagnostics.Stopwatch.StartNew(); Thread.Sleep(ms); rates[way] = (Interlocked.Read(ref done) - from) / 1e6 / w.Elapsed.TotalSeconds; }
-    stop = true; foreach (var t in all) t.Join(); if (wrong != null) throw new Exception(wrong); return rates;
+  [DllImport("kernel32.dll", SetLastError = true)]
+  static extern bool GetProcessIoCounters(IntPtr process, out Counts counts);
+  public static ulong Transferred(IntPtr process, bool writing) {
+    Counts counts;
+    if (!GetProcessIoCounters(process, out counts))
+      throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    return writing ? counts.WriteBytes : counts.ReadBytes;
   }
 }
 '@
+function Measure-DiskCommand {
+  $i = New-Object Diagnostics.ProcessStartInfo 'C:\t\cmds\omarchy-disk-speedtest.exe'
+  $i.UseShellExecute = $false; $i.CreateNoWindow = $true; $i.RedirectStandardOutput = $true; $i.RedirectStandardError = $true
+  $p = [Diagnostics.Process]::Start($i)
+  try {
+    $handle = $p.Handle; $errText = $p.StandardError.ReadToEndAsync()
+    $clock = [Diagnostics.Stopwatch]::StartNew(); $lines = @(); $points = @{ read = @(); write = @() }
+    while ($true) {
+      $line = $p.StandardOutput.ReadLineAsync()
+      if (-not $line.Wait([math]::Max(0, 90000 - [int]$clock.ElapsedMilliseconds))) { break }
+      if ($null -eq $line.Result) { break }
+      $lines += $line.Result
+      if ($line.Result -match '^(read|write) [\d.]+$') {
+        $way = $Matches[1]
+        # The ninth line is the average. The first eight are written at one-second intervals.
+        if ($points[$way].Count -lt 8) {
+          $bytes = [DiskBytes]::Transferred($handle, ($way -eq 'write'))
+          $points[$way] += [pscustomobject]@{ seconds = $clock.Elapsed.TotalSeconds; bytes = $bytes }
+        }
+      }
+    }
+    if (-not $p.WaitForExit([math]::Max(0, 90000 - [int]$clock.ElapsedMilliseconds))) {
+      $p.Kill(); return @{ code = -1; said = @('no answer in 90 s'); points = $points }
+    }
+    @{ code = $p.ExitCode; said = $lines + @($errText.Result.Trim()); points = $points }
+  } finally { $p.Dispose() }
+}
 # As much of speed.omarchy.org as its client asks for.
 Add-Type @'
 using System; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Text; using System.Text.RegularExpressions; using System.Threading;
@@ -80,17 +99,22 @@ Check 'closed in the middle it ends, and the disk has its room again' ($ran -and
 
 # The command to its end: which disk, a number each second, and last the average.
 # Get-Disk has nothing to say in a Windows Sandbox (cmds-speed-1226-044224). The drivers' list has a name there, but another one for the same disk (cmds-speed-1226-071630). So where Get-Disk is silent, a name is all that is asked for.
-$r = Native 'omarchy-disk-speedtest'; $model = "$($r.said[0])" -replace '^disk '
+$r = Measure-DiskCommand; $model = "$($r.said[0])" -replace '^disk '
 $disks = @(Get-Disk -ErrorAction SilentlyContinue | ForEach-Object FriendlyName | Where-Object { $_ } | ForEach-Object { $_.Trim() -replace '\s+', ' ' } | Sort-Object -Unique)
 Check 'it names the disk' ($r.code -eq 0 -and "$($r.said[0])" -match '^disk \S' -and (-not $disks -or $model -in $disks)) "exit $($r.code), $($r.said[0]); Windows says $(if ($disks) { $disks -join ', ' } else { 'nothing here' })"
 $had = @{}; foreach ($way in 'read', 'write') { $had[$way] = @($r.said | Where-Object { $_ -match "^$way [\d.]+$" } | ForEach-Object { [double]::Parse($_.Split(' ')[1], [cultureinfo]::InvariantCulture) }) }
-$again = if ($had.read -and $had.write) { [Again]::Rates($kept, 3000) } else { 0, 0 }; $at = 0
 foreach ($way in 'read', 'write') {
   # Nothing to reckon with. On a kit without the test the sums below stopped the whole run once, "Argument types do not match" (cmds-speed-1225-200113), and nobody knows which of them.
   $n = $had[$way]; if (-not $n.Count) { Check "$($way): a number for each of eight seconds, and then their average" $false 'it gave no numbers'; continue }
-  $last = $n[-1]; $mean = if ($n.Count -eq 9) { ($n[1..7] | Measure-Object -Average).Average } else { 0 }; $own = [math]::Round($again[$at++], 1)
+  $last = $n[-1]; $mean = if ($n.Count -eq 9) { ($n[1..7] | Measure-Object -Average).Average } else { 0 }
   Check "$($way): a number for each of eight seconds, and then their average" ($n.Count -eq 9 -and $mean -gt 0 -and [math]::Abs($last - $mean) -le [math]::Max(1, $mean * 0.1)) "$($n -join ' '), average of the last seven $([math]::Round($mean, 1))"
-  Check "$($way): the disk does as much for another program" ($last -gt 0 -and $own -gt 0 -and $last / $own -lt 3 -and $own / $last -lt 3) "it says $last MB/s, the test's own program did $own"
+  if ($n.Count -ne 9) { continue }
+  $points = $r.points[$way]
+  $span = $points[7].seconds - $points[0].seconds
+  Must "set-up: $way counters cover the measured interval" ($points.Count -eq 8 -and $span -ge 6.5) "$span s"
+  $delta = $points[7].bytes - $points[0].bytes
+  $own = [math]::Round($delta / 1e6 / $span, 1)
+  Check "$($way): the volume and command rates agree" ($last -gt 0 -and $own -gt 0 -and $last / $own -lt 3 -and $own / $last -lt 3) "volume $last MB/s, command $own MB/s ($delta bytes in $span s)"
 }
 $back = Until 5 { $room - (Free) -lt 200 }; Check 'and the disk has its room again' ($back -ge 0) "$([int]($room - (Free))) MB less than before"
 

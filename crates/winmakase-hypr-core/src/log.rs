@@ -119,7 +119,9 @@ pub fn failure(what: &str, error: &str) {
 /// The file and line a Lua error starts with. Further on it could be anybody's text.
 fn place(error: &str) -> Option<&str> {
     static START: LazyLock<regex::Regex> = LazyLock::new(|| {
-        let start = r#"^(?:\w+ error: )*/(?:[^\n:"\[\]]*/)?([\w.-]+\.lua:\d+): "#;
+        // Lua replaces the start of a long path with "...". Still require
+        // the slash before the filename, so a cut-off name never gets logged.
+        let start = r#"^(?:\w+ error: )*(?:(?:/|\.\.\.)[^\n:"\[\]]*)?/([\w.-]+\.lua:\d+): "#;
         regex::Regex::new(start).expect("a pattern of ours")
     });
     Some(START.captures(error)?.get(1)?.as_str())

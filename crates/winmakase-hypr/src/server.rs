@@ -19,6 +19,7 @@ pub struct Options {
     pub config: PathBuf,
     /// Winmakase's own config, whether or not it is there.
     pub settings: Option<PathBuf>,
+    pub palette: Option<PathBuf>,
     /// Where to remember monitors.
     pub met: Option<PathBuf>,
     /// XDG_RUNTIME_DIR and HYPRLAND_INSTANCE_SIGNATURE.
@@ -64,6 +65,7 @@ pub fn run(options: Options, backend: Box<dyn Backend>, displays: Displays) -> R
     let machine = windows.clone();
     let mut server = Server::new(backend, machine, displays, options.config, options.dry_run)?;
     server.settings = options.settings;
+    server.palette = options.palette;
     server.core.borrow_mut().pretend = options.dry_run;
     server.core.borrow_mut().met = Met::new(options.met);
     server.core.borrow_mut().dirty = true;

@@ -93,8 +93,45 @@ $r = Native 'python3' "$ask apply $name [[$($m.pid),\`"$($m.start)\`"]]"; $gone 
 $oma = 'C:\else\plugins\io.github.twiking.omasettings'; $null = New-Item -ItemType Directory -Force $oma; & "$env:SystemRoot\System32\tar.exe" -xf C:\t\cmds\plugins\omasettings.tar -C $oma
 function Oma([string]$Words) { Native 'C:\git\usr\bin\bash.exe' "$($oma.Replace('\', '/'))/bin/omasettings $Words" }
 Add-Type 'using System; using System.Runtime.InteropServices; public static class Seen { [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr h, int what, int[] r, int size); public static int[] At(long h) { var r = new int[4]; DwmGetWindowAttribute(new IntPtr(h), 9, r, 16); return r; } }'
-# How far they are from the screen's left edge and from one another. A window has half of the gap between two.
-function Gaps { $l = @([Desk]::Visible() | Where-Object { $_.Title -like 'zwgap*' } | ForEach-Object { , [Seen]::At($_.Handle) } | Sort-Object { $_[0] }); if ($l.Count -eq 2) { "gaps of $(($l[1][0] - $l[0][2]) / 2) and $($l[0][0])" } else { "$($l.Count) windows" } }
+# DWM ends at the native line. The gap starts at the outer edge of the painted
+# frame. Inactive tiles share a surface, so read its clipped region at mid-height.
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class FrameEdge {
+  [DllImport("gdi32")] static extern IntPtr CreateRectRgn(int l, int t, int r, int b);
+  [DllImport("user32")] static extern int GetWindowRgn(IntPtr h, IntPtr region);
+  [DllImport("gdi32")] static extern bool PtInRegion(IntPtr region, int x, int y);
+  [DllImport("gdi32")] static extern bool DeleteObject(IntPtr obj);
+  public static int Outside(long h, int x, int y, int step) {
+    var region = CreateRectRgn(0, 0, 0, 0);
+    try {
+      if (GetWindowRgn(new IntPtr(h), region) <= 1) return 0;
+      int n = 0;
+      while (PtInRegion(region, x + n * step, y)) n++;
+      return n;
+    } finally { DeleteObject(region); }
+  }
+}
+'@
+function Gaps {
+  $visible = @([Desk]::Visible())
+  $l = @($visible | Where-Object { $_.Title -like 'zwgap*' } | ForEach-Object { , [Seen]::At($_.Handle) } | Sort-Object { $_[0] })
+  if ($l.Count -ne 2) { return "$($l.Count) windows" }
+  $frames = @($visible | Where-Object Class -eq 'noren-rings')
+  foreach ($rect in $l) {
+    $y = [int](($rect[1] + $rect[3]) / 2)
+    $left = $right = 0
+    foreach ($frame in $frames) {
+      $left = [Math]::Max($left, [FrameEdge]::Outside($frame.Handle, ($rect[0]-1-$frame.X), ($y-$frame.Y), -1))
+      $right = [Math]::Max($right, [FrameEdge]::Outside($frame.Handle, ($rect[2]-$frame.X), ($y-$frame.Y), 1))
+    }
+    if ($frames.Count -and (!$left -or !$right)) { return "frame not aligned at $($rect[0]) and $($rect[2])" }
+    $rect[0] -= $left
+    $rect[2] += $right
+  }
+  "gaps of $(($l[1][0] - $l[0][2]) / 2) and $($l[0][0])"
+}
 $exe = 'C:\t\run\zwgap.exe'; Add-Type -OutputAssembly $exe -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms 'using System.Windows.Forms; static class P { static void Main(string[] a) { Application.Run(new Form { Text = a[0] }); } }'
 $two = foreach ($t in 'zwgap one', 'zwgap two') { Start-Process $exe """$t""" -PassThru }; $ms = Until 15 { (Gaps) -eq 'gaps of 5 and 10' }; Must 'set-up: two windows lie side by side with Omarchy''s gaps' ($ms -ge 0) (Gaps)
 $r = Oma 'set gaps-out 30'; $ms = Until 10 { (Gaps) -eq 'gaps of 5 and 30' }; Check 'OmaSettings'' switch does what it says' ($ms -ge 0) "$($r.ms) ms, and $ms ms later $(Gaps); $($r.said)"

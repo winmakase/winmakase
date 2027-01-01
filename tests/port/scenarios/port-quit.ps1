@@ -1,7 +1,7 @@
 # How the shell ends: at once, with what its config saves at its end on the disk, the programs it ran gone and the one it starts with its last breath started.
 # Red on 24dc1158: the windows of three monitors stayed 160 to 210 ms on lane2, and 3.8 s at an update on lane3 under load.
 # It alone catches a shell that takes its windows down one by one while everybody looks (1.6 s on three monitors), and one that ends so fast that the last notifications are lost.
-# Not in the gate, as nobody has said yet that it should be.
+# Dogfood 13 checks the instrumented shell's quit path on a fresh run.
 # Must have run: quickshell, winmakase-hypr
 . C:\t\port\Signals.ps1
 $exe = 'C:\t\qs\bin\quickshell.exe'; $dir = 'C:\t\run\quit'; New-Item -ItemType Directory -Force $dir | Out-Null

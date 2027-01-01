@@ -8,8 +8,9 @@ pub const CTRL: u32 = 4;
 pub const ALT: u32 = 8;
 pub const SUPER: u32 = 64;
 
-/// Windows' number for the left button of the mouse, as for a key.
+/// Windows' numbers for the buttons of the mouse, as for keys.
 pub const LEFT_BUTTON: u16 = 0x01;
+pub const RIGHT_BUTTON: u16 = 0x02;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
@@ -23,7 +24,10 @@ pub enum Key {
 
 impl Key {
     pub fn is_mouse(self) -> bool {
-        matches!(self, Self::Wheel { .. } | Self::Virtual(LEFT_BUTTON))
+        matches!(
+            self,
+            Self::Wheel { .. } | Self::Virtual(LEFT_BUTTON | RIGHT_BUTTON)
+        )
     }
 }
 
@@ -109,6 +113,7 @@ fn by_name(name: &str) -> Option<Key> {
     let code = match lower.as_str() {
         // Linux' number for the left button of the mouse. Windows has it among the keys.
         "mouse:272" => LEFT_BUTTON,
+        "mouse:273" => RIGHT_BUTTON,
         "return" | "enter" | "kp_enter" => 0x0D,
         "space" => 0x20,
         "tab" | "iso_left_tab" => 0x09,
@@ -290,7 +295,7 @@ mod tests {
             assert_eq!(wheel.key, Some(Key::Wheel { down }));
         }
         assert_eq!(parse("SUPER + mouse:272").key, Some(Key::Virtual(1)));
-        assert_eq!(parse("SUPER + mouse:273").key, None);
+        assert_eq!(parse("SUPER + mouse:273").key, Some(Key::Virtual(2)));
         assert!(parse("SUPER SHIFT, A").same(&parse("SUPER + SHIFT + a")));
         assert!(!parse("XF86WebCam").same(&parse("XF86Display")));
     }

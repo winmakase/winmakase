@@ -4,11 +4,17 @@
 Puts one version of Winmakase together: a folder with every program in it, and a zip of that folder.
 .DESCRIPTION
 What is in there and why: docs/plans/v2/install/DESIGN.md. The parts that others build come from the lab's artifacts.
+On a fresh checkout run cargo fetch --locked first. The packer runs Cargo offline.
 
 -Sign signs our own programs with sign.ps1, after everything is built and before anything is packed. Other people's stay as their
 makers gave them out. What everything was before that is in before-signing.sha256: a signature has its own time in it, so this list
 is what somebody can compare with files.sha256 of a build of their own.
+Matching the Rust programs also takes the same x64 libcmt.lib (MSVC 14.51.36231, linker 14.51.36256.0).
+Two installations of that toolset can differ. For -BuildOnly set VCToolsInstallDir to the tools folder with the SHA-256 below.
 A kit, by -Kit, is signed and of one commit. Everything else is a try, and has that in its name.
+-BuildOnly leaves our seven programs and two licence texts in To/winmakase-<version>. It prints the SHA-256 of build.txt.
+On the signing PC use -FromBuild <that folder> -BuildHash <hash from the build run>. Keep the hash separate from the files.
+For a release use -Release on both calls. Only the build runs the release tests. Only the pack checks the other parts and signs.
 
 others.txt names each file that comes from the shell's build and our stand-ins for it. When one of those changes, the list is
 changed with it, by hand. parts.txt names every part that somebody else made, with its licence.
@@ -19,7 +25,10 @@ pwsh -File installer/v2/pack.ps1 -To D:/somewhere
 #>
 param(
   [Parameter(Mandatory)][string]$To,  # the folder and the zip go in here
-  [string]$Lab = (& "$PSScriptRoot/../../tests/sandbox/host/lab.ps1"),
+  [switch]$BuildOnly,
+  [ValidateNotNullOrEmpty()][string]$FromBuild,
+  [ValidatePattern('^[0-9a-fA-F]{64}\z')][string]$BuildHash,
+  [string]$Lab = $(if (-not $BuildOnly) { & "$PSScriptRoot/../../tests/sandbox/host/lab.ps1" }),
   [string]$Git = "$Lab/box/git",      # Git for Windows, for the names of bash's programs
   [string]$Shell = "$Lab/artifacts/port/qs", # the shell's build. Another one is for trying it before it is published
   [string]$ShellRepo = $env:WINMAKASE_QUICKSHELL, # a clone of our fork of the shell, for the exact source of what is in here
@@ -35,6 +44,22 @@ $version = [regex]::Match([IO.File]::ReadAllText("$repo/Cargo.toml"), '(?m)^vers
 # The commit of our own source, as the programs say it (winmakase_profile::bake). It is in the name of every zip but a release's, so that two
 # builds of one version can be told apart, and in version.txt, from which winmakase update takes the name of the new one's folder.
 $commit = git -C $repo rev-parse --short=12 HEAD; if ($LASTEXITCODE) { throw "$repo has no commit" }; $dirty = if (git -C $repo status --porcelain -- crates Cargo.toml Cargo.lock) { '-dirty' }
+if ($BuildOnly -and ($FromBuild -or $Kit -or $Sign)) { throw '-BuildOnly builds from source and never signs' }
+if (($BuildOnly -or $FromBuild) -and $Again) { throw 'a separate build needs a fresh destination' }
+if ([bool]$FromBuild -ne [bool]$BuildHash) { throw 'supply both -FromBuild and -BuildHash' }
+function Get-CleanCommit {
+  $id = git -C $repo rev-parse HEAD
+  if ($LASTEXITCODE -or $id -cnotmatch '^[0-9a-f]{40}$' -or !$id.StartsWith($commit)) { throw 'cannot identify the source commit' }
+  $changes = git -C $repo status --porcelain
+  if ($LASTEXITCODE -or $changes) { throw 'a separate build needs a clean checkout' }
+  $id
+}
+if ($BuildOnly -or $FromBuild) { $head = Get-CleanCommit }
+if ($FromBuild) {
+  $FromBuild = (Resolve-Path -LiteralPath $FromBuild).Path
+  $bytes = [IO.File]::ReadAllBytes("$FromBuild/build.txt")
+  if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)) -ne $BuildHash) { throw 'build.txt differs from the hash on the build host' }
+}
 if (($Release -or $Kit) -and ($dirty -or (git -C $repo status --porcelain -- installer rust-toolchain.toml))) { throw 'neither a release nor a kit: the source has changes that are in no commit' }; $Sign = $Sign -or $Kit -or $Release
 $app = "$To/winmakase-$version"; $zip = "$To/winmakase-$(if (-not $Release -and -not $Kit) { "$(if ($Sign) { 'signed-' })try-" })$version$(if (-not $Release) { "-$($commit.Substring(0, 7))$dirty" }).zip"
 $list = "$app/files.sha256"
@@ -49,7 +74,7 @@ function Clear-Package {
 }
 if ($Again -and (Test-Path $app)) { Clear-Package }
 if (Test-Path $app) { throw "$app is there already" }; if (Test-Path $zip) { throw "$zip is there already" }
-trap { if (Test-Path $app) { Write-List | Out-Null }; break }
+trap { if ($startedPackage) { Write-List | Out-Null }; break }
 function Say($Text) { "$((Get-Date).ToString('HH:mm:ss')) $Text" }
 function Copy-Tree([string]$From, [string]$Into, [string[]]$Without = @()) {
   $a = @($From.Replace('/', '\'), $Into.Replace('/', '\'), '/E', '/MT:8', '/NFL', '/NDL', '/NJH', '/NJS', '/NP', '/R:2', '/W:1'); if ($Without) { $a += '/XD'; $a += $Without; $a += '/XF'; $a += $Without }
@@ -57,25 +82,62 @@ function Copy-Tree([string]$From, [string]$Into, [string[]]$Without = @()) {
 }
 
 # ---- Our programs, with the C runtime inside, as a clean Windows has none ----
-# One of the tests is for Ctrl+C, which 763c672 had switched off in everything opened from a session.
-if ($Release) { cargo test --quiet --manifest-path "$repo/Cargo.toml" -p winmakase-session -p winmakase-hypr -p winmakase-hypr-core -p winmakase-omarchy; if ($LASTEXITCODE) { throw 'not a release: the tests fail' } }
-# With another compiler the same source gives other programs, and without /Brepro the linker writes the time into each. This is the one that built what was tested.
-$compiler = 'rustc 1.98.0 (88d9e12ae 2026-08-18)'; $is = rustc --version; if ($is -ne $compiler) { throw "our programs are built with $compiler, and this PC has $is" }
-# A program names the source file of whatever it stops over, and with that this PC's user and folders, if nobody says otherwise.
-$here = [ordered]@{ "$($env:CARGO_HOME ?? "$HOME/.cargo")" = 'cargo'; "$(rustc --print sysroot)" = 'rust'; "$repo" = 'winmakase' }
-$hide = $here.GetEnumerator() | ForEach-Object { "--remap-path-prefix=$([IO.Path]::GetFullPath($_.Key))=$($_.Value)" }
-$env:CARGO_ENCODED_RUSTFLAGS = @('-C', 'target-feature=+crt-static', '-C', 'link-arg=/Brepro'; $hide) -join [char]0x1f; $env:CARGO_TARGET_DIR = "$repo/target/pack"
-try { cargo build --release --locked --manifest-path "$repo/Cargo.toml" -p winmakase-session -p winmakase-hypr -p winmakase-omarchy; if ($LASTEXITCODE) { throw 'the build failed' } }
-finally { Remove-Item env:CARGO_ENCODED_RUSTFLAGS, env:CARGO_TARGET_DIR }
-$built = "$repo/target/pack/release"
+$compiler = 'rustc 1.98.0 (88d9e12ae 2026-08-18)'
+$libcmt = 'B0D63342D47BE1F3F5C2A5F7EE1BEA1F1E81ACE5ADFC3CA68282A863D7C47D27'
+$ours = 'winmakase.exe', 'winmakase-session.exe', 'launcher/winmakase.exe', 'hypr/winmakase-hypr.exe', 'hypr/hyprctl.exe', 'cmds/winmakase-omarchy.exe', 'qs/bin/quickshell.exe', 'qs/bin/qs.exe', 'tools/fc-match.exe'
+$outputs = @($ours | Where-Object { $_ -notlike 'qs/*' }) + 'licences/lua.txt', 'licences/rust-crates.txt'
 New-Item -ItemType Directory -Force $app, "$app/hypr", "$app/cmds", "$app/tools", "$app/fonts", "$app/licences", "$app/launcher" | Out-Null
-Copy-Item "$built/winmakase.exe", "$built/winmakase-session.exe" $app; Copy-Item "$built/winmakase-launcher.exe" "$app/launcher/winmakase.exe"
-Copy-Item "$built/winmakase-hypr.exe", "$built/hyprctl.exe" "$app/hypr"
-# setup makes the other names of this one, as links: 100 copies would be 200 MB.
-Copy-Item "$built/winmakase-omarchy.exe" "$app/cmds"
+$startedPackage = $true
+if ($FromBuild) {
+  foreach ($name in $outputs) { [IO.File]::Copy("$FromBuild/$name", "$app/$name") }
+} else {
+  # With another compiler the same source gives other programs, and without /Brepro the linker writes the time into each. This is the one that built what was tested.
+  $is = rustc --version; if ($LASTEXITCODE -or $is -cne $compiler) { throw "our programs are built with $compiler, and this PC has $is" }
+  $runtime = if ($BuildOnly) {
+    if (!$env:VCToolsInstallDir) { throw 'set VCToolsInstallDir for -BuildOnly' }
+    $lib = (Resolve-Path -LiteralPath "$env:VCToolsInstallDir/lib/x64").Path
+    $actual = (Get-FileHash -LiteralPath "$lib/libcmt.lib").Hash
+    if ($actual -ne $libcmt) { throw "libcmt.lib has SHA-256 $actual, expected $libcmt" }
+    "-Lnative=$lib"
+  }
+  # One of the tests is for Ctrl+C, which 763c672 had switched off in everything opened from a session.
+  if ($Release) { cargo test --locked --offline --quiet --manifest-path "$repo/Cargo.toml" -p winmakase-session -p winmakase-hypr -p winmakase-hypr-core -p winmakase-omarchy; if ($LASTEXITCODE) { throw 'not a release: the tests fail' } }
+  # A program names the source file of whatever it stops over, and with that this PC's user and folders, if nobody says otherwise.
+  $here = [ordered]@{ "$($env:CARGO_HOME ?? "$HOME/.cargo")" = 'cargo'; "$(rustc --print sysroot)" = 'rust'; "$repo" = 'winmakase' }
+  $hide = $here.GetEnumerator() | ForEach-Object { "--remap-path-prefix=$([IO.Path]::GetFullPath($_.Key))=$($_.Value)" }
+  $env:CARGO_ENCODED_RUSTFLAGS = @('-C', 'target-feature=+crt-static', '-C', 'link-arg=/Brepro'; if ($runtime) { $runtime }; $hide) -join [char]0x1f; $env:CARGO_TARGET_DIR = "$repo/target/pack"
+  try { cargo build --release --locked --offline --manifest-path "$repo/Cargo.toml" -p winmakase-session -p winmakase-hypr -p winmakase-omarchy; if ($LASTEXITCODE) { throw 'the build failed' } }
+  finally { Remove-Item env:CARGO_ENCODED_RUSTFLAGS, env:CARGO_TARGET_DIR }
+  $built = "$repo/target/pack/release"
+  Copy-Item "$built/winmakase.exe", "$built/winmakase-session.exe" $app; Copy-Item "$built/winmakase-launcher.exe" "$app/launcher/winmakase.exe"
+  Copy-Item "$built/winmakase-hypr.exe", "$built/hyprctl.exe" "$app/hypr"
+  # setup makes the other names of this one, as links: 100 copies would be 200 MB.
+  Copy-Item "$built/winmakase-omarchy.exe" "$app/cmds"
+  # The one program of ours that isn't Rust. Windows' own C# compiler writes the time into what it makes, and Visual Studio's doesn't when told so.
+  $csc = @(& "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -find 'MSBuild/Current/Bin/Roslyn/csc.exe')[0]; if (-not $csc) { throw 'no C# compiler: Visual Studio or its build tools have one' }
+  & $csc /nologo /deterministic+ "/pathmap:$((Resolve-Path $repo).Path)=winmakase" "/out:$((Resolve-Path "$app/tools").Path)\fc-match.exe" (Resolve-Path "$repo/tests/sandbox/guest/fc-match.cs").Path; if ($LASTEXITCODE) { throw 'fc-match did not compile' }
+  $crateTexts = & "$PSScriptRoot/crate-licences.ps1" -Manifest "$repo/Cargo.toml" -LuaText "$app/licences/lua.txt"
+  [IO.File]::WriteAllLines("$app/licences/rust-crates.txt", [string[]]$crateTexts)
+}
 # Others may commit to this source while it is built. Each program has in it which commit it was built from, and all of them have to be the one that the kit is named after.
 $now = "$(git -C $repo rev-parse --short=12 HEAD)$(if (git -C $repo status --porcelain -- crates Cargo.toml Cargo.lock) { '-dirty' })"; $is = @(Get-ChildItem "$app/*.exe", "$app/hypr/*.exe", "$app/cmds/*.exe", "$app/launcher/*.exe" | ForEach-Object { $_.VersionInfo.ProductVersion }) + "$version+$now"
 if ($is.Count -ne 7 -or @($is | Where-Object { $_ -ne "$version+$commit$dirty" })) { throw "the source changed while it was built, from $commit$dirty to $now, so this is no kit: $($is -join ', '). Build it again" }
+if ($BuildOnly -or $FromBuild) {
+  if ((Get-CleanCommit) -cne $head) { throw 'the source changed during the build' }
+  $font = (Get-Item -LiteralPath "$app/tools/fc-match.exe").VersionInfo
+  if ($font.CompanyName -ne 'Winmakase' -or $font.ProductVersion -ne $version -or $font.OriginalFilename -ne 'fc-match.exe') { throw 'unexpected fc-match.exe' }
+  # Recreate the receipt from the staged files. No input file gets to choose a path or a signing target.
+  $receipt = @($head, $compiler, "libcmt.lib SHA-256 $libcmt", "release tests passed=$([bool]$Release)") + @(foreach ($name in $outputs) {
+    "$((Get-FileHash -LiteralPath "$app/$name").Hash)  $name"
+  })
+  $text = ($receipt -join "`n") + "`n"
+  if ($BuildOnly) {
+    [IO.File]::WriteAllText("$app/build.txt", $text)
+    "$app/build.txt SHA-256 $((Get-FileHash -LiteralPath "$app/build.txt").Hash)"
+    return
+  }
+  if (![Text.Encoding]::UTF8.GetString($bytes).Equals($text, [StringComparison]::Ordinal)) { throw 'build commit, compiler, libcmt.lib, release tests or file hashes differ' }
+}
 $source = [IO.File]::ReadAllText("$repo/crates/winmakase-omarchy/src/main.rs"); if ($source -notmatch '(?s)const COMMANDS[^=]*= &\[(.*?)\n\];') { throw 'the list of commands is not where it was in main.rs' }
 $names = @([regex]::Matches($Matches[1], '(?m)^\s*\(?\s*"([a-z0-9-]+)"').ForEach({ $_.Groups[1].Value }) | Sort-Object -Unique); if ($names.Count -lt 80 -or 'omarchy' -notin $names) { throw "that is not the whole list of commands: $($names -join ' ')" }
 [IO.File]::WriteAllLines("$app/cmds/names.txt", [string[]]$names)
@@ -101,6 +163,11 @@ $from = "$Lab/src/omarchy"; Copy-Tree $from "$app/omarchy"; Copy-Item "$Lab/arti
 $packed = (Resolve-Path "$app/omarchy").Path; $lines = [string[]]([IO.Directory]::GetFiles($packed, '*', 'AllDirectories') | ForEach-Object { "$($_.Substring($packed.Length + 1).Replace('\', '/')) $((Get-FileHash -LiteralPath $_).Hash)" }); [Array]::Sort($lines, [StringComparer]::Ordinal)
 $content = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($lines -join "`n")))
 if ($content -ne '9B536D7CF13EC1E0B071900F9A8C9CE4BE4F33AE5A6F3924C8BAA44903A18738') { throw "what was packed from $from is not Omarchy at d7fd1fb6b761 as it was tested: its content is $content" }
+# A first desktop needs the bar's room before the shell has started.
+$style = [IO.File]::ReadAllText("$app/omarchy/shell/Commons/Style.qml")
+$height = [regex]::Matches($style, '(?m)^\s*readonly property int sizeHorizontal:\s*root\.barToken\("size-horizontal",\s*([1-9][0-9]*)\)')
+if ($height.Count -ne 1) { throw "No unique default bar height in Commons/Style.qml" }
+[IO.File]::WriteAllText("$app/bar-height.txt", $height[0].Groups[1].Value, [Text.Encoding]::ASCII)
 # The pictures of Omarchy's themes, which are a package of their own there and go into the same folders. Release v2026.12.21, commit b9d9839f922c, by the
 # sum in Omarchy's own package for it (omarchy-pkgs at 9cf55bc0fb): the last one for the themes of the Omarchy above. Out of the archive come
 # pictures for a theme that is here, and the licence. Its scripts never touch the disk.
@@ -122,9 +189,6 @@ if ($pictures -ne 102) { throw "$pictures pictures came out of $stills, and it h
 $speed = "$Lab/artifacts/install/omarchy-speedtest-0.2.4-named"
 if ((Get-FileHash "$speed/omarchy-speedtest.exe").Hash -ne '5DD52008414E5BF64E583F8CE7F58C86C3565E65619EA0578E76A659A204E2BC') { throw "$speed/omarchy-speedtest.exe is not what speedtest.ps1 makes of v0.2.4" }
 Copy-Item "$speed/omarchy-speedtest.exe" "$app/cmds"
-# The one program of ours that isn't Rust. Windows' own C# compiler writes the time into what it makes, and Visual Studio's doesn't when told so.
-$csc = @(& "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products * -find 'MSBuild/Current/Bin/Roslyn/csc.exe')[0]; if (-not $csc) { throw 'no C# compiler: Visual Studio or its build tools have one' }
-& $csc /nologo /deterministic+ "/pathmap:$((Resolve-Path $repo).Path)=winmakase" "/out:$((Resolve-Path "$app/tools").Path)\fc-match.exe" (Resolve-Path "$repo/tests/sandbox/guest/fc-match.cs").Path; if ($LASTEXITCODE) { throw 'fc-match did not compile' }
 Copy-Item @('Regular', 'Bold', 'Italic', 'BoldItalic' | ForEach-Object { "$Lab/kit/fonts/JetBrainsMonoNerdFont-$_.ttf" }) "$app/fonts"; Copy-Item "$from/default/fonts/omarchy/omarchy.ttf" "$app/fonts"
 # Omarchy installs woff2-font-awesome, which Arch had as 7.3.1 on the day of the pin. Qt on Windows takes the desktop files of the same release, unchanged, as the name is reserved.
 $awesome = "$Lab/community/fonts/font-awesome/fontawesome-free-7.3.1-desktop.zip"; if ((Get-FileHash $awesome).Hash -ne 'C61EDDE261707F33376A28E9A30BB8C70C1A20BF0BD975206B809F3B3B70ADD5') { throw "$awesome is not the release that was looked at" }
@@ -191,8 +255,6 @@ $about = foreach ($p in $parts | Sort-Object name -Unique) { "$('=' * 100)", "$(
   'This software uses FreeType code from the FreeType Project (www.freetype.org).',
   '', 'What others wrote inside Qt 6.11.1. The text of each licence is in the folder qt.', ''
 ) + $about))
-$crateTexts = & "$PSScriptRoot/crate-licences.ps1" -Manifest "$repo/Cargo.toml" -LuaText "$app/licences/lua.txt"
-[IO.File]::WriteAllLines("$app/licences/rust-crates.txt", [string[]]$crateTexts)
 
 # The shells that our scenarios ran with, by commit and by hash.
 $shells = @{
@@ -217,6 +279,10 @@ $shells = @{
   '0cf5a859d21f81ac296d1da76f316fbc50afb350' = '9F2092314F4480B3E86D922D58E3B1B2B3FEF5C2C63EE7FD29F74B062B1B5467' # It says when its cards come, which the keeper waits for, and has a graphics device ready before a window asks for one
   'b689ae784a65f4dfd4dc0d367f34935fc2467121' = '7422049E976C957AF026896615C85B9ABAC48313FF395ACE8699ADADDE825553' # A command can look for the shell while it makes its directory link
   '0b775a8c069ca789b17a5e1f44d8f684662279ff' = '01AF6858814AC1F3D3F5776C77C9884B1FA6BFA6DE06F5F2BB40A173E8F43B92' # Same tree as b689ae78, built from the fork's single Windows commit
+  '933c7cbf9d7943c47d3d9fcae77e57febb8aa7b5' = '53BF5DA49079FAC8BEFB9E9A0FA613D591A1E06D313B6AD46595BC0B43C8A4F3' # Name the loader parent and mode on the longest stall step, port-by-path-1230-033924
+  'b83b2f7a62b79429552f64c04aa9ae634c6c5c8a' = 'BAC06E92AB8DAC82230D3252AC008494AEDD71FA21B0F9FAFA1477B2380BB9CD' # Time shell shutdown, port-by-path-1230-081611
+  '70c7ae55ccadf2edd6fb4127f174eb2400607f32' = '48BFF60A0D645ABB2594A011A440C0F20D859E742230E51A395FE8D0F0E7889E' # Report settings saved before waiting for Explorer, port-by-path-1231-100330
+  '43b63f52c9c1af8795f07d4ee5f5b66fa0980ba0' = '237FAEBC4048AA95C322F8FA6F85A0CCCD930E560AAD7A3B5CD647C7E421D269' # Honor a reload while FileView is busy, port-quiet-1231-125649
 }
 $shellIs = [IO.File]::ReadAllLines("$Shell/COMMIT.txt")[0].Split(' ')[0]; $hash = (Get-FileHash "$app/qs/bin/quickshell.exe").Hash
 if ($shells[$shellIs] -ne $hash) { throw "the shell says it is $shellIs, and its hash is $hash. Nobody has tested that one" }
@@ -250,7 +316,6 @@ $hidden = @($table | Where-Object { $_ -match 'NOT PUBLIC YET' })
 
 # ---- Signing ----
 [IO.File]::WriteAllText("$app/version.txt", "$version $commit$dirty`n")
-$ours = 'winmakase.exe', 'winmakase-session.exe', 'launcher/winmakase.exe', 'hypr/winmakase-hypr.exe', 'hypr/hyprctl.exe', 'cmds/winmakase-omarchy.exe', 'qs/bin/quickshell.exe', 'qs/bin/qs.exe', 'tools/fc-match.exe'
 $programs = @(Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe', '.dll' }); $new = @($programs | Where-Object { $_.VersionInfo.CompanyName -eq 'Winmakase' -and [IO.Path]::GetRelativePath($app, $_.FullName).Replace('\', '/') -notin $ours })
 if ($new) { throw "ours, and not among those that are signed: $($new.Name -join ', ')" }
 $theirs = @($programs | Where-Object { [IO.Path]::GetRelativePath($app, $_.FullName).Replace('\', '/') -notin $ours -and (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'Valid' })

@@ -27,8 +27,8 @@ pub trait Machine {
     fn began(&self, process: u32) -> Option<u64>;
     /// The processes in this terminal's tabs.
     fn tabs(&self, terminal: u64) -> Vec<u32>;
-    /// Whether this window is a console's own and draws nothing.
-    fn is_console(&self, window: u64) -> bool;
+    /// The native window class, which need not describe the executable.
+    fn window_class(&self, window: u64) -> String;
     /// For the log, of a window the window manager does not have.
     fn program_and_class(&self, window: u64) -> String;
     /// How long nobody has touched a key or the mouse.

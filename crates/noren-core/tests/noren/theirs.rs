@@ -12,6 +12,7 @@ use noren_core::{
 
 const FULL: Rect = Rect::new(0, 0, 1920, 1080);
 const DOT: Rect = Rect::new(0, 0, 1, 1);
+const SMALL: Rect = Rect::new(560, 240, 800, 600);
 
 fn game(always_on_top: bool) -> App {
     let mut game = app("game");
@@ -29,6 +30,34 @@ fn touches(rig: &Rig) -> Vec<Call> {
         _ => false,
     });
     calls.cloned().collect()
+}
+
+/// League comes as a small window and has a place of ours. Then it fills its monitor, and after that
+/// it makes itself always on top.
+fn grown(rig: &mut Rig) -> WinId {
+    let mut small = game(false);
+    (small.seen.rect, small.seen.fixed) = (SMALL, true);
+    let game = rig.open_app(small);
+    assert_eq!(rig.state_of(game), WindowState::Floating);
+    rig.desk_mut().moves(game, FULL);
+    rig.settle();
+    let told = rig.window(game);
+    assert_eq!(
+        (told.state, told.unmanaged),
+        (WindowState::Fullscreen, None)
+    );
+    rig.forget_calls();
+    lies_over_all(rig, game, true);
+    game
+}
+
+fn lies_over_all(rig: &mut Rig, win: WinId, on: bool) {
+    rig.desk_mut().app(win).seen.on_top = on;
+    rig.settle();
+}
+
+fn is_playing(rig: &Rig) -> bool {
+    rig.noren.mind().board().is_playing()
 }
 
 /// The bar comes when the game is there. It has no place of ours that a bar could be in the way of,
@@ -118,6 +147,114 @@ fn nothing_is_touched_on_a_monitor_that_a_game_covers() {
     }
 }
 
+/// In both matches of 31 December it was a floating window for Omarchy from the moment it was on top,
+/// which showed its notices over it.
+#[test]
+fn a_game_that_grows_and_then_lies_over_all_has_its_monitor() {
+    let (mut rig, [one, two, three, ..]) = Rig::desk();
+    let game = grown(&mut rig);
+    let is_game = |rig: &Rig, when: &str| {
+        let told = rig.window(game);
+        let is = (told.state, told.unmanaged, told.rect);
+        let full = (WindowState::Fullscreen, Some(Reason::Theirs), FULL);
+        assert_eq!(is, full, "{when}");
+        assert!(is_playing(rig), "{when}");
+        assert_eq!(touches(rig), [], "{when}");
+    };
+    is_game(&rig, "it is on top");
+    let mut new = app("new");
+    new.seen.rect = SMALL;
+    let new = rig.desk_mut().open_behind(new);
+    rig.settle();
+    assert_eq!(rig.rect(new), SMALL);
+    is_game(&rig, "a window came");
+
+    // The monitor is ours as soon as it is small, and as long as it is minimised.
+    rig.desk_mut().moves(game, SMALL);
+    rig.settle();
+    let told = rig.window(game);
+    let floats = (WindowState::Floating, Some(Reason::AlwaysOnTop));
+    assert_eq!((told.state, told.unmanaged), floats);
+    assert!(!is_playing(&rig));
+    assert_eq!(rig.state_of(new), WindowState::Tiled);
+    assert_ne!(rig.rect(new), SMALL);
+    let tiles = [one, two, three, new].map(|win| rig.rect(win));
+    rig.forget_calls();
+    rig.desk_mut().moves(game, FULL);
+    rig.settle();
+    is_game(&rig, "it is large again");
+    rig.desk_mut().minimize(game);
+    rig.settle();
+    assert_eq!(rig.state_of(game), WindowState::Minimized);
+    assert!(!is_playing(&rig));
+    rig.forget_calls();
+    rig.desk_mut().activate(game);
+    rig.settle();
+    is_game(&rig, "it is up again");
+
+    // The next of us finds it as it is.
+    let mut rig = rig.again(vec![monitor("1", 0), monitor("2", 1920)], Style::default());
+    is_game(&rig, "Winmakase has started again");
+    rig.desk_mut().quit(game);
+    rig.settle();
+    assert_eq!([one, two, three, new].map(|win| rig.rect(win)), tiles);
+}
+
+/// Ours is a word in our book. That it lies over all others is its program's doing.
+#[test]
+fn a_pin_of_the_users_is_there_when_the_game_is_small_again() {
+    let (mut rig, _) = Rig::desk();
+    let mut small = game(false);
+    (small.seen.rect, small.seen.fixed) = (SMALL, true);
+    let game = rig.open_app(small);
+    let on = true;
+    rig.ask(Ask::Pin { window: game, on });
+    assert!(rig.window(game).pinned);
+    rig.desk_mut().moves(game, FULL);
+    lies_over_all(&mut rig, game, true);
+    assert_eq!(rig.window(game).unmanaged, Some(Reason::Theirs));
+    rig.desk_mut().moves(game, SMALL);
+    lies_over_all(&mut rig, game, false);
+    let told = rig.window(game);
+    let was = (WindowState::Floating, true, None, SMALL);
+    assert_eq!((told.state, told.pinned, told.unmanaged, told.rect), was);
+}
+
+/// Counters, the mouse cursor of an agent and what a screenshot is taken with lie over everything and
+/// are as large as the monitor. Were one a game, nothing there would be moved any more.
+#[test]
+fn what_only_lies_over_everything_is_no_game() {
+    type Way = (&'static str, fn(&mut App));
+    let ways: [Way; 4] = [
+        ("it is not activated", |app| app.seen.no_activate = true),
+        ("the mouse goes through it", |app| app.seen.through = true),
+        ("it has a title bar", |app| app.seen.framed = true),
+        // What noren-win leaves out: a tool window, or one that is cloaked.
+        ("it is not listed", |app| app.tucked = true),
+    ];
+    for (what, set) in ways {
+        for later in [false, true] {
+            let (mut rig, [one, ..]) = Rig::desk();
+            if later {
+                let over = grown(&mut rig);
+                assert!(is_playing(&rig));
+                rig.desk_mut().activate(one);
+                set(rig.desk_mut().app(over));
+            } else {
+                let mut over = game(true);
+                set(&mut over);
+                rig.desk_mut().open_behind(over);
+            }
+            rig.settle();
+            rig.ask(Ask::FocusWindow(one));
+            let new = rig.open("new");
+            assert_eq!(rig.state_of(new), WindowState::Tiled, "{what}, {later}");
+            assert_ne!(rig.rect(new), app("new").seen.rect, "{what}, {later}");
+            assert!(!is_playing(&rig), "{what}, {later}");
+        }
+    }
+}
+
 #[test]
 fn nothing_is_made_on_the_monitor_of_a_game_that_was_there_before_us() {
     let mut rig = Rig::unstarted();
@@ -157,8 +294,7 @@ fn only_the_user_and_a_menu_take_the_keyboard_from_a_game() {
     rig.forget_calls();
 
     // The hook of the keyboard asks, as Super by itself does nothing then.
-    let playing = |rig: &Rig| rig.noren.mind().board().is_playing();
-    assert!(playing(&rig));
+    assert!(is_playing(&rig));
 
     let quiet = rig.desk_mut().open_behind(app("quiet"));
     rig.settle();
@@ -181,15 +317,15 @@ fn only_the_user_and_a_menu_take_the_keyboard_from_a_game() {
         .panel_opens("menu", Some(Wish::Exclusive), FULL);
     rig.settle();
     assert_eq!(rig.fake().panel_in_front(), Some("menu"));
-    assert!(!playing(&rig), "Super by itself closes what it opened");
+    assert!(!is_playing(&rig), "Super by itself closes what it opened");
     rig.desk_mut().panel_closes("menu");
     rig.settle();
     assert_eq!(rig.fake().foreground(), Foreground::Known(Focus::Win(game)));
-    assert!(playing(&rig));
+    assert!(is_playing(&rig));
 
     rig.ask(Ask::FocusMonitor(B));
     assert_eq!(rig.fake().foreground(), Foreground::Known(Focus::Win(four)));
-    assert!(!playing(&rig));
+    assert!(!is_playing(&rig));
     // And back to it, with the mouse left where it is.
     rig.forget_calls();
     let pointer = rig.fake().pointer;
@@ -209,13 +345,19 @@ fn a_window_sent_to_a_game_goes_beneath_it_and_the_game_has_the_keyboard() {
         let game = rig.open_app(game(false));
         rig.ask(Ask::FocusWindow(four));
         if by_mouse {
-            rig.ask(Ask::PickUp { at: (2800, 500) });
+            rig.ask(Ask::PickUp {
+                at: (2800, 500),
+                button: None,
+            });
             assert!(rig.mouse(900, 500));
             rig.settle();
             assert_eq!(rig.rect(four), Rect::new(20, 40, 1920, 1040));
             assert_eq!(rig.rect(game), FULL);
             assert!(rig.fake().height(four) < rig.fake().height(game));
-            rig.ask(Ask::PutDown { at: None });
+            rig.ask(Ask::PutDown {
+                button: None,
+                at: None,
+            });
         } else {
             rig.ask(Ask::FollowTo {
                 window: four,
@@ -230,8 +372,7 @@ fn a_window_sent_to_a_game_goes_beneath_it_and_the_game_has_the_keyboard() {
     }
 }
 
-/// The press is its own then, and whatever comes of it. Which windows those are, the hook of the mouse
-/// is told before anybody presses.
+/// Even a bound press cannot move a window that belongs to somebody else.
 #[test]
 fn a_window_that_is_not_ours_is_not_taken_up() {
     let mut administrators = app("administrators");
@@ -246,9 +387,8 @@ fn a_window_that_is_not_ours_is_not_taken_up() {
         let (was, at) = (rig.rect(win), rig.rect(win).center());
         rig.mouse(at.0, at.1);
         rig.settle();
-        assert_eq!(rig.noren.mind().board().is_on_window(), !theirs);
         rig.forget_calls();
-        rig.ask(Ask::PickUp { at });
+        rig.ask(Ask::PickUp { at, button: None });
         rig.mouse(at.0 + 300, at.1 + 100);
         rig.settle();
         assert_eq!(rig.rect(win) == was, theirs);

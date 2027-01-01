@@ -13,7 +13,7 @@ use std::rc::Rc;
 use winmakase_hypr::backend::noren::{Causes, Keeper, Listener, Noren, leaving};
 use winmakase_hypr::core::Front;
 use winmakase_hypr::model::Display;
-use winmakase_hypr::noren::may_start;
+use winmakase_hypr::noren::{home_room, may_start};
 use winmakase_hypr::origin::Process;
 use winmakase_hypr_core::server::Server;
 
@@ -31,24 +31,23 @@ struct Quick {
 }
 
 impl Keeper for Quick {
-    fn notice(&self) -> bool {
+    fn notice(&self) -> Vec<u64> {
         let desk = self.desk.borrow();
         let front = desk.desk().fronts();
         let up = |old: u64| {
             let old = WinId((old - handle(0)) as u32);
             desk.desk().is_open(old) && desk.desk().on_screen(old)
         };
-        desk.mind().front(self.now.get(), &front, up)
+        desk.mind().front(self.now.get(), &front, up);
+        front
     }
 
     fn look(&self) -> bool {
-        let news = self.notice();
-        let unclear = self.desk.borrow().mind().unclear();
-        let looks = (news || unclear) && !self.stands.get();
-        if looks {
-            self.step();
+        if self.stands.get() {
+            return false;
         }
-        looks || !news && !unclear
+        self.step();
+        true
     }
 
     fn now(&self) -> Millis {
@@ -112,6 +111,36 @@ pub struct Start {
     meanwhile: Rc<Cell<bool>>,
 }
 
+/// The edges before us are those of the main monitor at 100% and one at 150%, with a taskbar
+/// below on each. Our bar is on top and keeps its room.
+#[test]
+fn at_the_end_a_monitor_has_windows_own_edges_and_our_bar_s() {
+    let (main, other) = (monitor(1, 96), monitor(2, 144));
+    let was = |m: &MonitorSeen, taskbar| {
+        let none = [0; 4];
+        let edges = [0, 0, 0, taskbar];
+        (m.device.clone(), m.rect.size(), m.dpi, none, none, edges)
+    };
+    let home = home_room(vec![was(&main, 48), was(&other, 72)]);
+    assert_eq!(home(&main), Some(Rect::new(0, 40, 1920, 992)));
+    assert_eq!(home(&other), Some(Rect::new(1920, 40, 1920, 968)));
+    // The taskbar is back already, or was never away.
+    let mut back = main.clone();
+    back.work.h -= 48;
+    assert_eq!(home(&back), Some(back.work));
+
+    // Another main monitor came since. It gets the taskbar, at its own scale.
+    let (mut new, mut beside) = (monitor(1, 192), monitor(3, 96));
+    new.device = r"\\.\DISPLAY7".into();
+    assert_eq!(home(&new), Some(Rect::new(0, 40, 1920, 944)));
+    beside.device = r"\\.\DISPLAY8".into();
+    assert_eq!(home(&beside), None, "nobody knows whether it gets one");
+
+    // One that hides by itself takes nothing.
+    let hides = home_room(vec![was(&main, 0)]);
+    assert_eq!(hides(&main), Some(main.work));
+}
+
 /// The window with the keyboard.
 pub fn in_front(desk: &noren_core::Noren<FakeDesk>) -> Option<WinId> {
     match desk.desk().foreground() {
@@ -130,6 +159,7 @@ impl Start {
             instead: false,
             unsure: false,
             at: None,
+            button: None,
         }
     }
 
@@ -572,6 +602,50 @@ fn windows_go_home_to_monitors_that_were_away_over_a_restart() {
         assert!(three()[2].rect.contains(x, y), "{at}: {now:?}");
         assert!(starts > 0 || now == was, "{at}: {now:?}");
     }
+}
+
+/// On restart the windows survive. Omarchy brings the hidden workspace home and
+/// refocuses the active window, even when the two belong on different monitors.
+#[test]
+fn reclaiming_a_hidden_workspace_after_a_restart_keeps_the_keyboard() {
+    let windows = [0, 0, 1920, 3840, 1920].map(|x| (x, false));
+    let mut start = Start::new("reclaim", "", three(), &windows);
+    start.settle();
+    start.asks("focus({ window = 'address:0x10003' })");
+    start.asks("window.move({ workspace = 2, follow = false, window = 'address:0x10005' })");
+    start.asks("focus({ window = 'address:0x10003' })");
+    let before = start.desk.borrow().view();
+    assert_eq!(before.focused_window, Some(WinId(3)));
+    assert_eq!(before.windows[4].workspace, "2");
+    assert!(three()[1].rect.contains(before.windows[4].rect.x, 500));
+    start.monitors(vec![]);
+    let mut back = start.again("reclaimed");
+    back.settle();
+    for w in &before.windows {
+        back.desk.borrow_mut().desk_mut().moves(w.win, w.rect);
+    }
+    // The desk admits the windows between the stand-in's first snapshot and
+    // the announcement. The updated snapshot arrives in the next pulse.
+    let now = back.now.get();
+    *back.set.borrow_mut() = three();
+    back.desk.borrow_mut().monitors(now, now, three());
+    back.desk.borrow_mut().step(now);
+    back.stands.set(true);
+    back.server.core.borrow_mut().dirty = true;
+    back.server.core.borrow_mut().sync();
+    back.stands.set(false);
+    back.now.set(now + 1);
+    let admitted = back.desk.borrow_mut().step(now + 1);
+    back.server.settle();
+    assert!(admitted.pulse);
+    back.server.core.borrow_mut().dirty = true;
+    back.server.settle();
+    back.settle();
+    let after = back.desk.borrow().view();
+    assert_eq!(after.windows[4].workspace, "2");
+    assert!(three()[0].rect.contains(after.windows[4].rect.x, 500));
+    assert_eq!(after.focused_window, Some(WinId(3)));
+    assert_eq!(in_front(&back.desk.borrow()), Some(WinId(3)));
 }
 
 /// Omarchy's code shows the lowest workspace of a monitor that is back, whichever was on screen

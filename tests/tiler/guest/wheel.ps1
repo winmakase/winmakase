@@ -1,0 +1,5 @@
+# The rig renews the run folder between scenarios sharing a guest. Keep both event logs with the probe there.
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -OutputAssembly C:\t\run\scrolls.exe -OutputType WindowsApplication -TypeDefinition 'using System.Windows.Forms; class S : Form { protected override void WndProc(ref Message m) { if (m.Msg == 0x20A) System.IO.File.AppendAllText(@"C:\t\run\wheel.txt", ((short)((long)m.WParam >> 16)) + " "); if (m.Msg == 0x201 || m.Msg == 0x202) System.IO.File.AppendAllText(@"C:\t\run\button.txt", m.Msg == 0x201 ? "down " : "up "); base.WndProc(ref m); } [System.STAThread] static void Main() { Application.Run(new S { Text = "scrolls", Width = 700, Height = 500 }); } }'
+# The file is there, and empty, a moment before its first word is (noren-hypr-1226-050828).
+function Heard { $said = "$(Get-Content C:\t\run\wheel.txt -Raw -ErrorAction SilentlyContinue)".Trim(); if ($said) { $said } else { 'nothing' } }
+function Turn([int]$By) { [Desk]::mouse_event(0x800, 0, 0, [BitConverter]::ToUInt32([BitConverter]::GetBytes($By), 0), [UIntPtr]::Zero) }

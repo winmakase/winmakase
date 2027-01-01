@@ -30,8 +30,8 @@ impl Machine for Windows {
         native::in_tabs(terminal)
     }
 
-    fn is_console(&self, window: u64) -> bool {
-        native::is_console(window)
+    fn window_class(&self, window: u64) -> String {
+        native::window_class(window)
     }
 
     fn program_and_class(&self, window: u64) -> String {

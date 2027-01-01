@@ -57,6 +57,8 @@ pub struct Server {
     config: PathBuf,
     /// Winmakase's own config, to be read with every load.
     pub settings: Option<PathBuf>,
+    /// The session passes this path only when programs follow the theme.
+    pub palette: Option<PathBuf>,
     machine: Rc<dyn Machine>,
     /// None when the windows are pretend.
     autoreload: bool,
@@ -84,6 +86,7 @@ impl Server {
             engine,
             config,
             settings: None,
+            palette: None,
             machine,
             autoreload: true,
             numbered: false,
@@ -102,6 +105,11 @@ impl Server {
             core.reload = false;
         }
         self.read_settings();
+        self.core.borrow_mut().settings.caption = self
+            .palette
+            .as_ref()
+            .and_then(|path| std::fs::read_to_string(path).ok())
+            .and_then(|text| settings::caption(&text));
         match Engine::new(&self.core) {
             Ok(engine) => self.engine = engine,
             Err(error) => {

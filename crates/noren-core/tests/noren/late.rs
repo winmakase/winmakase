@@ -8,6 +8,143 @@ use noren_core::{Ask, Direction, Millis, Rect, WinId, WindowState};
 
 const LATE: [Millis; 9] = [0, 50, 150, 250, 350, 450, 700, 1000, 2000];
 
+#[test]
+fn only_the_new_press_can_move_or_release_the_window_even_before_pickup() {
+    for heard in [false, true] {
+        let mut other = monitor("2", -1920);
+        other.dpi = 144;
+        let mut rig = Rig::on(vec![monitor("1", 0), other]);
+        let window = rig.open("one");
+        rig.ask(Ask::Float { window, on: true });
+        let start = rig.rect(window);
+        let at = (start.x + 100, start.y + 60);
+        rig.ask(Ask::PickUp {
+            at,
+            button: Some(1),
+        });
+        rig.say(Ask::PickUp {
+            at,
+            button: Some(2),
+        })
+        .unwrap();
+        if heard {
+            rig.step();
+        }
+        rig.ask(Ask::PutDown {
+            at: Some((300, 200)),
+            button: Some(1),
+        });
+        assert_eq!(rig.noren.core().button(), Some(2));
+        rig.noren.pointer_from(rig.now, None, Some((1, (200, 300))));
+        assert_eq!(rig.rect(window), start);
+        let there = (-1200, 450);
+        rig.noren.pointer_from(rig.now, None, Some((2, there)));
+        rig.settle();
+        // The hook gives physical pixels. Only the grip scales on the other monitor.
+        let live = rig.rect(window);
+        assert_eq!((live.x, live.y), (-1350, 360));
+        rig.mouse(at.0, at.1);
+        rig.settle();
+        assert_eq!(rig.rect(window), live);
+        rig.ask(Ask::PutDown {
+            at: Some(there),
+            button: Some(2),
+        });
+        assert_eq!(rig.noren.core().in_hand(), None);
+        assert_eq!(rig.rect(window), live);
+    }
+}
+
+#[test]
+fn a_resize_over_the_left_screen_keeps_the_opposite_corner_when_either_button_comes_up() {
+    for first in [1, 2] {
+        let mut other = monitor("2", -1920);
+        other.dpi = 144;
+        let mut rig = Rig::on(vec![monitor("1", 0), other]);
+        let window = rig.open("one");
+        rig.ask(Ask::Float { window, on: true });
+        let start = rig.rect(window);
+        let at = (start.x + 100, start.y + 60);
+        rig.ask(Ask::PickUp {
+            at,
+            button: Some(1),
+        });
+        rig.ask(Ask::StartResize {
+            at,
+            button: Some(2),
+        });
+        let there = (-130, 120);
+        rig.noren.pointer_from(rig.now, None, Some((2, there)));
+        rig.settle();
+        let live = rig.rect(window);
+        assert_eq!((live.x, live.y), (-230, 60));
+        assert_eq!(
+            (live.right(), live.bottom()),
+            (start.right(), start.bottom())
+        );
+        for button in [first, 3 - first] {
+            let end = if button == 2 { there } else { at };
+            rig.ask(Ask::PutDown {
+                at: Some(end),
+                button: Some(button),
+            });
+            assert_eq!(rig.rect(window), live);
+        }
+        assert_eq!(rig.noren.core().in_hand(), None);
+    }
+}
+
+#[test]
+fn a_resize_starting_in_the_gap_moves_only_as_far_as_the_mouse() {
+    for follow in [false, true] {
+        let mut rig = Rig::new();
+        rig.tiles_fill = false;
+        rig.style(
+            noren_core::Gaps {
+                between: 20,
+                edges: [0; 4],
+            },
+            follow,
+        );
+        let [left, right] = ["one", "two"].map(|name| rig.open(name));
+        let at = (954, 400);
+        rig.ask(Ask::StartResize { at, button: None });
+        rig.ask(Ask::PutDown {
+            button: None,
+            at: Some((984, 400)),
+        });
+        assert_eq!((rig.rect(left).w, rig.rect(right).x), (980, 1000));
+    }
+}
+
+#[test]
+fn a_slow_neighbour_gets_only_one_split_at_a_time() {
+    let mut rig = Rig::new();
+    let [left, right] = ["one", "two"].map(|name| rig.open(name));
+    let mut late = Late::new(rig, 500, &[right]);
+    let at = (900, 400);
+    late.rig.say(Ask::StartResize { at, button: None }).unwrap();
+    late.rig.mouse(at.0, at.1);
+    late.run(0);
+    for x in [930, 960, 900, 990] {
+        late.rig.mouse(x, at.1);
+        late.run(20);
+    }
+    assert_eq!(late.rig.rect(left).w, 1050);
+    assert_eq!(late.rig.position_calls_for(right), 1);
+    late.run(500);
+    assert_eq!(late.rig.rect(right).x, 990);
+    assert_eq!(late.rig.position_calls_for(right), 2);
+    late.rig
+        .say(Ask::PutDown {
+            button: None,
+            at: Some(at),
+        })
+        .unwrap();
+    late.ends_well("back to the starting line");
+    assert_eq!(late.rig.rect(right), Rect::new(960, 40, 960, 1040));
+}
+
 /// Windows each of whose calls arrives so much later, in the order they were made in.
 struct Late {
     rig: Rig,
@@ -118,7 +255,7 @@ fn a_late_one_is_left_where_the_mouse_ends() {
             }
             let mut late = Late::new(rig, by, &[two]);
             let at = late.rig.rect(two).center();
-            late.rig.say(Ask::PickUp { at }).unwrap();
+            late.rig.say(Ask::PickUp { at, button: None }).unwrap();
             for step in 1..=30 {
                 late.rig.mouse(at.0 - 20 * step, at.1 - 5 * step);
                 late.run(20);
@@ -130,7 +267,12 @@ fn a_late_one_is_left_where_the_mouse_ends() {
             late.run(3 * by + 1000);
             let middle = late.rig.rect(two).center();
             assert_eq!(middle, (at.0 - 600, at.1 - 150), "{by} {floats}");
-            late.rig.say(Ask::PutDown { at: None }).unwrap();
+            late.rig
+                .say(Ask::PutDown {
+                    button: None,
+                    at: None,
+                })
+                .unwrap();
             if floats {
                 late.run(3 * by + 1000);
                 assert_eq!(late.rig.rect(two).center(), middle, "{by}");
@@ -149,7 +291,7 @@ fn a_window_in_hand_goes_along_without_a_look() {
     let window = rig.open("one");
     rig.ask(Ask::Float { window, on: true });
     let at = rig.rect(window).center();
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     rig.mouse(at.0, at.1);
     rig.settle();
     rig.forget_calls();
@@ -177,7 +319,7 @@ fn a_window_in_hand_that_hangs_ends_where_it_was_let_go() {
     let window = rig.open("one");
     rig.ask(Ask::Float { window, on: true });
     let at = rig.rect(window).center();
-    rig.ask(Ask::PickUp { at });
+    rig.ask(Ask::PickUp { at, button: None });
     rig.mouse(at.0 - 20, at.1);
     rig.settle();
     rig.desk_mut().answers(window, false);
@@ -186,7 +328,11 @@ fn a_window_in_hand_that_hangs_ends_where_it_was_let_go() {
         rig.mouse(at.0 - 20 * step, at.1);
         rig.pass(8);
     }
-    rig.say(Ask::PutDown { at: None }).unwrap();
+    rig.say(Ask::PutDown {
+        button: None,
+        at: None,
+    })
+    .unwrap();
     rig.pass(8);
     assert_eq!(rig.position_calls_for(window), 0);
     rig.desk_mut().answers(window, true);

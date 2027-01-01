@@ -4,6 +4,10 @@
 . C:\t\tiler\behind.ps1
 . C:\t\hypr\tools.ps1; . $asNoren
 . C:\t\tiler\apps.ps1
+if (!(Test-Path C:\box\winmakase-test-machine.txt)) { throw 'NOT A RESULT: guest only' }
+foreach ($binary in $hypr, (Get-Command hyprctl.exe).Source, 'C:\t\cmds\winmakase-omarchy.exe') {
+  Note (Split-Path $binary -Leaf) (Get-FileHash $binary).Hash
+}
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class Edge {
@@ -14,6 +18,11 @@ public static class Edge {
   [DllImport("dwmapi")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int n); [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
   public static int Corners(long h) { int v; return DwmGetWindowAttribute(new IntPtr(h), 33, out v, 4) == 0 ? v : -1; }
   public static void Round(long h) { int v = 2; DwmSetWindowAttribute(new IntPtr(h), 33, ref v, 4); }
+  [DllImport("user32")] static extern bool GetLayeredWindowAttributes(IntPtr h, out uint key, out byte alpha, out uint flags);
+  public static int Alpha(long h) {
+    uint k, flags; byte a;
+    return GetLayeredWindowAttributes(new IntPtr(h), out k, out a, out flags) && (flags & 2) != 0 ? a : 255;
+  }
 }
 '@
 # On the top edge, half way along. At a side the shadow of the window in front lies over the edge of the one beside it.
@@ -22,6 +31,11 @@ function Line([long]$Handle) { $f = [Edge]::Frame($Handle); $p = [Desk]::Pixel([
 function Wanted([string]$Which) { $o = Hyprctl "getoption general:col.$($Which)_border"; $all = "$($o.gradient)"; if ($all -notmatch '(?:[0-9a-fA-F]{2})?([0-9a-fA-F]{6})\b') { throw "NOT A RESULT: no colour in '$all'" }; $Matches[1].ToLower() }
 function Focus-Word([long]$Handle) { 'hl.dsp.focus({ window = "address:0x' + $Handle.ToString('x') + '" })' }
 function Front { [Desk]::GetForegroundWindow().ToInt64() }
+# This test measures the native DWM line, which shares Terminal's opacity.
+# noren-hypr-frame checks the independent gradient under the default setting.
+$env:WINMAKASE_HOME = 'C:\t\run\native-line'
+New-Item -ItemType Directory -Force $env:WINMAKASE_HOME | Out-Null
+'[windows]', 'frame = false' | Set-Content "$env:WINMAKASE_HOME\config.toml" -Encoding ASCII
 Plain-Wallpaper 'Black'; [Desk]::SetCursorPos((Width) - 2, (Height) - 2) | Out-Null
 $app = Open-App 'left' 'at=100,100,700,500 colour=303030'; $env:WINMAKASE_PROFILE = '1'; Start-Hypr
 if (-not (Get-Command wt.exe -ErrorAction SilentlyContinue)) { throw 'NOT A RESULT: there is no Windows Terminal here' }
@@ -30,6 +44,7 @@ $there = Until 30 { $script:terminal = @(Hyprctl clients | ForEach-Object { $_ }
 if ($there -lt 0) { throw "NOT A RESULT: no window of Windows Terminal within 30 s, but $(@(Hyprctl clients | ForEach-Object { $_.class }) -join ', ')" }
 $handles = @{ terminal = [Convert]::ToInt64($terminal.address, 16); left = $app.Handle }; Start-Sleep 2
 $active = Wanted 'active'; $inactive = Wanted 'inactive'; Note 'the theme' "active $active, inactive $inactive"; if ($active -eq $inactive) { throw 'NOT A RESULT: the theme has one colour for both' }
+Must 'native line has no composition surfaces visible' (@([Desk]::Visible() | Where-Object Class -eq 'noren-rings').Count -eq 0)
 # Goes there and writes down each colour that its line has in half a second, and when, and then what both have.
 function Go([string]$To, [string]$From) {
   $h = $handles[$To]; Hypr-Do (Focus-Word $h); $came = Until 3 { (Front) -eq $h }; if ($came -lt 0) { throw "NOT A RESULT: '$To' did not come to the front" }
@@ -43,6 +58,28 @@ function Spent { @(Get-Process winmakase-hypr)[0].TotalProcessorTime.TotalMillis
 function Ten([scriptblock]$First) { $was = Spent; & $First | Out-Null; Start-Sleep 10; [int]((Spent) - $was) }
 Start-Sleep 2; $still = Ten { }; $turn = Ten { Hypr-Do (Focus-Word $handles.terminal) }; $after = Ten { }
 Check 'after a change of the front nobody goes on working' ((Front) -eq $handles.terminal -and $turn -lt 500 -and $after -lt 500) "$still ms of a processor in ten still seconds, $turn ms in ten with one change, $after ms in the ten after"
+# The default Terminal now blends its entire window, including the DWM border.
+# Check the exact alpha in both states. Each rendered channel of the theme colour
+# must be possible over a background in 0..255. Then keep the exact pixel test
+# for all 21 focus changes by making just this terminal opaque.
+foreach ($to in 'terminal', 'left') {
+  $on = $to -eq 'terminal'
+  $other = if ($on) { 'left' } else { 'terminal' }
+  $null = Go $to $other
+  $t = $handles.terminal
+  $wanted = if ($on) { $active } else { $inactive }
+  $alpha = if ($on) { 251 } else { 245 }
+  $drawn = Line $t; $a = [Edge]::Alpha($t)
+  $fits = $true
+  foreach ($i in 0,2,4) {
+    $part = [Convert]::ToInt32($wanted.Substring($i, 2), 16) * $alpha / 255
+    $seen = [Convert]::ToInt32($drawn.Substring($i, 2), 16)
+    if ($seen -lt [Math]::Floor($part) -or $seen -gt [Math]::Ceiling($part + 255 - $alpha)) { $fits = $false }
+  }
+  Check "default terminal border with $to in front" ($a -eq $alpha -and $fits) "theme $wanted, alpha $a, screen $drawn"
+}
+Hypr-Do "hl.dsp.window.set_prop({ window = 'address:$($terminal.address)', prop = 'opaque', value = 'true' })"
+Must 'the terminal is solid for the exact pixel comparison' ((Until 5 { [Edge]::Alpha($handles.terminal) -eq 255 }) -ge 0)
 $times = 10; Go 'left' 'terminal' | Out-Null
 $all = @(foreach ($i in 1..$times) { Go 'terminal' 'left'; Go 'left' 'terminal' }); Shot 'left in front'; $all += Go 'terminal' 'left'; Shot 'terminal in front'
 $all | ForEach-Object { "to $($_.To): $($_.Own), the other one $($_.Other); $($_.Seen)" } | Set-Content "$Out\lines.txt"

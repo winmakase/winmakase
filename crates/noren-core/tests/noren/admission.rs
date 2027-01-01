@@ -105,6 +105,114 @@ fn a_rule_that_takes_the_user_along_does_so_to_another_monitor_too() {
     assert_eq!(rig.view().focused_monitor, Some(B));
 }
 
+fn pointer_on_b() -> Rig {
+    let mut rig = Rig::new();
+    rig.mouse(2400, 400);
+    rig.ask(Ask::FocusMonitor(A));
+    assert_eq!(rig.fake().pointer, (2400, 400));
+    assert_eq!(rig.view().focused_monitor, Some(A));
+    rig
+}
+
+#[test]
+fn a_still_pointer_does_not_take_a_numbered_chord_to_the_old_monitor() {
+    for after in [false, true] {
+        let mut rig = pointer_on_b();
+        rig.admits = false;
+        let mut new = app("new");
+        new.seen.rect = Rect::new(2200, 200, 626, 393);
+        new.dawdles = true;
+        let window = rig.desk_mut().open_behind(new);
+        rig.step();
+        rig.desk_mut().refuses = true;
+        rig.desk_mut().key_slow = true;
+        rig.say(Ask::Admit(window)).unwrap();
+        rig.step();
+        rig.now += 728;
+        rig.noren.key(rig.now);
+        rig.step();
+        assert_eq!(
+            rig.fake().foreground(),
+            Foreground::Known(Focus::Win(window))
+        );
+        assert_eq!(rig.workspace_of(window), "1");
+        assert_eq!(rig.rect(window).x, 2200);
+        assert_eq!(rig.fake().pointer, (2400, 400));
+        rig.mouse(2400, 400);
+        rig.desk_mut().refuses = false;
+        rig.desk_mut().key_slow = false;
+        rig.desk_mut().app(window).dawdles = false;
+        rig.settle();
+        assert_eq!(rig.rect(window).x, 0);
+        assert_eq!(rig.focused(), Some(window));
+        if after {
+            assert_eq!(rig.fake().pointer, (2400, 400));
+            rig.mouse(2400, 400);
+        }
+        rig.ask(Ask::FollowTo {
+            window,
+            workspace: "9".into(),
+        });
+        assert_eq!(rig.displayed(A), "9", "report after placement: {after}");
+        assert_eq!(rig.displayed(B), "2");
+    }
+}
+
+#[test]
+fn a_window_uncovered_under_a_still_pointer_does_not_take_the_keyboard() {
+    let mut rig = Rig::new();
+    rig.style(Default::default(), true);
+    rig.ask(Ask::FocusMonitor(B));
+    let below = rig.open("below");
+    rig.mouse(2400, 400);
+    rig.ask(Ask::FocusMonitor(A));
+    let mut new = app("new");
+    new.seen.rect = Rect::new(2200, 200, 626, 393);
+    let window = rig.desk_mut().open(new);
+    rig.step();
+    assert!(rig.rect(window).contains(2400, 400));
+    rig.ask(Ask::Admit(window));
+    assert_eq!(rig.rect(window).x, 0);
+    assert!(rig.rect(below).contains(2400, 400));
+    assert_eq!(rig.fake().pointer, (2400, 400));
+    assert_eq!(rig.focused(), Some(window));
+    assert_eq!(rig.view().focused_monitor, Some(A));
+
+    assert!(!rig.noren.pointer(rig.now));
+    rig.settle();
+    assert_eq!(
+        rig.fake().foreground(),
+        Foreground::Known(Focus::Win(window))
+    );
+    assert_eq!(rig.focused(), Some(window));
+    assert_eq!(rig.view().focused_monitor, Some(A));
+}
+
+#[test]
+fn one_pixel_on_the_empty_desk_still_selects_its_monitor() {
+    let mut rig = pointer_on_b();
+    rig.mouse(2400, 400);
+    assert_eq!(rig.view().focused_monitor, Some(A));
+    rig.mouse(2401, 400);
+    assert_eq!(rig.view().focused_monitor, Some(B));
+}
+
+#[test]
+fn a_look_before_the_pointer_report_does_not_lose_the_move() {
+    let (mut rig, [_, _, three, four, _]) = Rig::desk();
+    rig.style(Default::default(), true);
+    rig.mouse(1000, 900);
+    rig.settle();
+    rig.desk_mut().moves_mouse(2500, 500);
+    rig.step();
+    assert_eq!(rig.focused(), Some(three));
+    assert_eq!(rig.view().focused_monitor, Some(A));
+    rig.noren.pointer(rig.now);
+    rig.settle();
+    assert_eq!(rig.focused(), Some(four));
+    assert_eq!(rig.view().focused_monitor, Some(B));
+}
+
 #[test]
 fn a_rule_that_sends_a_window_away_never_shows_it_here() {
     let mut rig = Rig::new();

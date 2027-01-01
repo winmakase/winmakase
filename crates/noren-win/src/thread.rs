@@ -2,6 +2,7 @@
 //! sleeps until something happens. What is wanted is in a [`Mind`], which others reach
 //! without it.
 
+use crate::Cold;
 use crate::desk::{Counts, WinDesk};
 use crate::hooks::{self, Hooks};
 use crate::monitors::{monitors, outline};
@@ -17,7 +18,8 @@ use std::collections::BTreeMap;
 use std::io;
 use std::os::windows::io::{AsHandle, AsRawHandle, FromRawHandle, OwnedHandle};
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::Duration;
 use windows_sys::Win32::Foundation::WAIT_OBJECT_0;
@@ -34,6 +36,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 type Choose = Box<dyn FnMut(Vec<MonitorSeen>) -> Vec<MonitorSeen> + Send>;
+pub type FirstRoom = Box<dyn Fn(&MonitorSeen) -> Option<(Rect, Rect)> + Send>;
+pub type HomeRoom = Box<dyn Fn(&MonitorSeen) -> Option<Rect> + Send>;
 
 pub struct Options {
     /// Whose windows are managed.
@@ -41,7 +45,13 @@ pub struct Options {
     pub look: Look,
     /// Which of the monitors that are there to use.
     pub monitors: Choose,
+    pub room: Option<(FirstRoom, OwnedHandle)>,
+    /// What a monitor leaves for windows once Windows has its taskbar back.
+    pub home: Option<HomeRoom>,
+    pub stop: Option<OwnedHandle>,
     pub sink: Option<Box<dyn Sink + Send>>,
+    /// Once, before the first look.
+    pub cold: Option<fn(Cold)>,
 }
 
 /// The desktop, and the real window behind each number.
@@ -69,7 +79,42 @@ enum Request {
 }
 
 /// Wakes the thread.
-struct Bell(OwnedHandle);
+struct Bell {
+    event: OwnedHandle,
+    motion: Motion,
+}
+
+/// One writer, the mouse hook. The low bit says there is a move to take.
+#[derive(Default)]
+struct Motion {
+    press: AtomicU64,
+    point: AtomicU64,
+}
+
+impl Motion {
+    fn put(&self, button: u64, at: Option<(i32, i32)>) -> bool {
+        let Some((x, y)) = at else {
+            self.press.store(0, SeqCst);
+            return false;
+        };
+        self.point
+            .store((x as u64) << 32 | u64::from(y as u32), SeqCst);
+        self.press.swap(button * 2 + 1, SeqCst) != button * 2 + 1
+    }
+
+    fn pending(&self, button: u64) -> bool {
+        self.press.load(SeqCst) == button * 2 + 1
+    }
+
+    fn take(&self, button: u64) -> Option<(i32, i32)> {
+        // Claim only our own wake. From here on the next move will ring again.
+        self.press
+            .compare_exchange(button * 2 + 1, button * 2, SeqCst, SeqCst)
+            .ok()?;
+        let point = self.point.load(SeqCst);
+        (self.press.load(SeqCst) == button * 2).then_some(((point >> 32) as i32, point as i32))
+    }
+}
 
 impl Bell {
     fn new() -> io::Result<Self> {
@@ -79,13 +124,16 @@ impl Bell {
             if event.is_null() {
                 return Err(io::Error::last_os_error());
             }
-            Ok(Self(OwnedHandle::from_raw_handle(event)))
+            Ok(Self {
+                event: OwnedHandle::from_raw_handle(event),
+                motion: Motion::default(),
+            })
         }
     }
 
     fn ring(&self) {
         // SAFETY: the handle is open.
-        unsafe { SetEvent(self.0.as_raw_handle()) };
+        unsafe { SetEvent(self.event.as_raw_handle()) };
     }
 }
 
@@ -98,6 +146,13 @@ pub struct Line {
 }
 
 impl Line {
+    /// From the hook. Forget the last point at both ends of the press.
+    pub fn moved(&self, button: u64, at: Option<(i32, i32)>) {
+        if self.bell.motion.put(button, at) {
+            self.bell.ring();
+        }
+    }
+
     /// False when the thread has ended.
     fn send(&self, request: Request) -> bool {
         let there = self.requests.send(request).is_ok();
@@ -176,36 +231,24 @@ impl Handle {
         Ok(())
     }
 
-    /// Has the mind know who is in front, as Windows does not always tell. One call, and nobody
-    /// waits. True when it was news.
-    fn see_front(&self) -> bool {
+    /// Tell the mind who is in front. Return that same window and its owners.
+    pub fn notice(&self) -> Vec<u64> {
         let up = |old: u64| sys::is_visible(old as Hwnd) && !sys::is_minimized(old as Hwnd);
         let front = sys::foreground();
         let front = std::iter::once(front).chain(sys::owners(front));
         let front: Vec<u64> = front.map(|hwnd| hwnd as u64).collect();
-        self.mind.front(millis(), &front, up)
-    }
-
-    /// The same, before something is asked of it.
-    pub fn notice(&self) -> bool {
-        let news = self.see_front();
-        if news || self.mind.unclear() {
+        if self.mind.front(millis(), &front, up) || self.mind.unclear() {
             self.line.step();
         }
-        news
+        front
     }
 
-    /// The same for what depends on whether that window is to stay in front: when it was news, the
-    /// desk has looked by the time this comes back. False when it took too long, as when Windows
-    /// keeps Noren waiting.
+    /// Wait for the desk when the foreground alone could not settle who has the keyboard.
     pub fn look(&self) -> bool {
-        if !self.see_front() && !self.mind.unclear() {
-            return true;
-        }
         let (reply, done) = channel();
         self.line.send(Request::Look(reply));
         let patience = Duration::from_millis(PATIENCE);
-        done.recv_timeout(patience) != Err(RecvTimeoutError::Timeout)
+        done.recv_timeout(patience).is_ok()
     }
 
     pub fn shown(&self) -> Shown {
@@ -302,9 +345,14 @@ impl Room {
             whose,
             look,
             monitors: mut choose,
+            room,
+            home,
+            stop,
             sink,
+            cold,
         } = options;
         let mut noren = Noren::new(WinDesk::new(whose.clone(), look));
+        noren.desk_mut().stop = stop;
         let _last = Last {
             mind: noren.mind().clone(),
             pulse: &*self.pulse,
@@ -315,10 +363,18 @@ impl Room {
             noren.profile_to(sink);
         }
         let set = choose(monitors());
+        let mut first = cold.map(|write| (write, Cold::start()));
         let now = millis();
-        noren.monitors(now, now, set.clone());
-        let mut settling = Settling::new(set);
-        let mut screen = outline();
+        let mut settling = Settling::new(set.clone());
+        let (set, mut rooms) = match room {
+            Some((first, event)) => (settling.starting(first), Some(event)),
+            None => (set, None),
+        };
+        noren.monitors(now, now, set);
+        let mut screen = match &mut first {
+            Some((_, cold)) => cold.outline(),
+            None => outline(),
+        };
         let mut shell: Option<Shell> = None;
         // Its window that was asked for its program last.
         let mut asked = None;
@@ -331,7 +387,15 @@ impl Room {
             let mut heard = Heard::Nothing;
             let in_hand = noren.core().in_hand();
             noren.desk().takes_along(in_hand);
-            take_messages(&mut noren);
+            if let Some((_, cold)) = &mut first {
+                cold.pump(|cold| {
+                    take_messages(&mut noren, |msg| {
+                        cold.peek(|| peek(msg).then_some(msg.message))
+                    })
+                });
+            } else {
+                take_messages(&mut noren, peek);
+            }
             if noren.desk_mut().answered() {
                 hooks::tell();
             }
@@ -347,7 +411,16 @@ impl Room {
                     }
                     Request::Screen => heard = Heard::Screen,
                     Request::Stop => {
-                        noren.sum_up(millis());
+                        let now = millis();
+                        // Once its taskbar is back, Windows pushes up each window that hangs under
+                        // it, and the next of us would take that for the user's own split. So
+                        // the tiles are out of its way first, and nobody waits for Explorer.
+                        if let Some(set) = home.as_ref().and_then(|home| settling.ending(home)) {
+                            noren.desk_mut().stop = None;
+                            noren.monitors(now, now, set);
+                            noren.step(now);
+                        }
+                        noren.sum_up(now);
                         return Outcome {
                             counts: noren.desk().counts(),
                             opened: noren.desk().opened(),
@@ -355,7 +428,11 @@ impl Room {
                     }
                 }
             }
-            let now = millis();
+            let at = sys::micros();
+            let now = at / 1000;
+            if let Some((write, cold)) = first.take() {
+                write(cold.finish(at));
+            }
             // Before the step, which may see what came of it.
             if mouse.pressed() {
                 noren.pressed(now);
@@ -367,8 +444,20 @@ impl Room {
                 Heard::Nothing => {}
                 new => heard = new,
             }
+            if rooms.as_ref().is_some_and(|event| {
+                // SAFETY: the event stays open through this check.
+                unsafe { WaitForSingleObject(event.as_raw_handle(), 0) == WAIT_OBJECT_0 }
+            }) {
+                rooms = None;
+                settling.rooms_ready();
+                if heard == Heard::Nothing {
+                    heard = Heard::Devices;
+                }
+            }
             let mut there: Vec<Rect> = Vec::new();
-            if heard != Heard::Nothing || settling.due().is_some_and(|due| now >= due) {
+            if (heard != Heard::Nothing || settling.due().is_some_and(|due| now >= due))
+                && !noren.desk().stopping()
+            {
                 let start = sys::micros();
                 let set = choose(monitors());
                 let list_us = sys::micros() - start;
@@ -381,17 +470,25 @@ impl Room {
             let bare = ended.and_then(|_| settling.shell(now, false));
             let without = settling.disable(now, noren.core().disabled()).or(bare);
             if let Some(settled) = without.or_else(|| settling.settled(now)) {
-                noren.settled(now, settled);
-                due = Some(now);
+                if !noren.desk().stopping() {
+                    noren.settled(now, settled);
+                    due = Some(now);
+                }
             } else if !there.is_empty() && noren.core().shaken() && !noren.core().lets_one() {
                 noren.desk_mut().cover(there.into_iter());
             }
-            let (in_hand, shaken) = {
+            let (in_hand, button, shaken) = {
                 let core = noren.core();
-                (core.in_hand(), core.shaken())
+                (core.in_hand(), core.button(), core.shaken())
             };
             let carries = in_hand.is_some();
             mouse.hear(!shaken, noren.desk().holds());
+            let motion = &self.bell.motion;
+            // Step may just have picked it up after its only move. Without a raw or
+            // cursor report, due still needs to know it moved, even at zero pace.
+            if button.is_some_and(|button| motion.pending(button)) {
+                crate::mouse::moved();
+            }
             // A window has its next place once it has moved for the last. One that hangs doesn't move, and
             // gets the place where he lets go of it.
             let busy = in_hand.is_some_and(|win| !noren.desk().takes(win));
@@ -400,10 +497,17 @@ impl Room {
                 if noren.desk().front_changed() {
                     // It may be a menu that has just opened, and that keeps the keyboard.
                     hooks::tell();
-                } else if (mouse.counts(now) || carries)
-                    && noren.pointer_at(now, Some(mouse.since()))
-                {
-                    due = Some(now);
+                } else if mouse.counts(now) || carries {
+                    let since = Some(mouse.since());
+                    let changed = match button {
+                        Some(button) => motion
+                            .take(button)
+                            .is_some_and(|at| noren.pointer_from(now, since, Some((button, at)))),
+                        None => noren.pointer_at(now, since),
+                    };
+                    if changed {
+                        due = Some(now);
+                    }
                 }
             }
             if hooks::new_paper() {
@@ -444,24 +548,26 @@ impl Room {
             }
             let next = due.into_iter().chain(settling.due()).chain(moved);
             let next = next.min();
-            self.sleep(next.map(|next| next.saturating_sub(now)), shell.as_ref());
+            let time = next.map(|next| next.saturating_sub(now));
+            self.sleep(time, shell.as_ref(), rooms.as_ref());
         }
     }
 
-    /// Until a message, a request, the end of the shell, or the time is up.
-    fn sleep(&self, time: Option<Millis>, shell: Option<&Shell>) {
+    /// Until a message, a request, the first rooms, the end of the shell, or the time is up.
+    fn sleep(&self, time: Option<Millis>, shell: Option<&Shell>, rooms: Option<&OwnedHandle>) {
         let time = time.map_or(INFINITE, |time| time.clamp(1, 1 << 30) as u32);
-        let bell = self.bell.0.as_raw_handle();
-        let both = [
-            bell,
-            shell.map_or(bell, |shell| shell.handle.as_raw_handle()),
-        ];
-        let count = 1 + u32::from(shell.is_some());
+        let bell = self.bell.event.as_raw_handle();
+        let mut handles = [bell; 3];
+        let mut count = 1;
+        for handle in rooms.into_iter().chain(shell.map(|s| &s.handle)) {
+            handles[count] = handle.as_raw_handle();
+            count += 1;
+        }
         // SAFETY: so many open handles. Messages that came before the call end it too.
         unsafe {
             MsgWaitForMultipleObjectsEx(
-                count,
-                both.as_ptr(),
+                count as u32,
+                handles.as_ptr(),
                 time,
                 QS_ALLINPUT,
                 MWMO_INPUTAVAILABLE,
@@ -470,12 +576,17 @@ impl Room {
     }
 }
 
+fn peek(message: &mut MSG) -> bool {
+    // SAFETY: the message is writable and the queue belongs to this thread.
+    unsafe { PeekMessageW(message, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 }
+}
+
 /// Takes all messages there are. Events and answers come in on the way.
-fn take_messages(noren: &mut Noren<WinDesk>) {
+fn take_messages(noren: &mut Noren<WinDesk>, mut next: impl FnMut(&mut MSG) -> bool) {
     let mut message = MSG::default();
     // SAFETY: the messages are for windows and hooks of this thread.
     unsafe {
-        while PeekMessageW(&mut message, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
+        while next(&mut message) {
             if message.message == WM_HOTKEY {
                 noren.key(millis());
                 // Windows may have said no again. Then it is time for another key sooner.
@@ -490,6 +601,19 @@ fn take_messages(noren: &mut Noren<WinDesk>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_late_wake_for_one_press_leaves_the_next_ones_only_move() {
+        let motion = Motion::default();
+        assert!(motion.put(1, Some((30, 40))));
+        assert!(!motion.put(1, Some((50, 60))));
+        motion.put(1, None);
+        assert!(motion.put(2, Some((-1917, 641))));
+        assert_eq!(motion.take(1), None);
+        assert!(motion.pending(2));
+        assert_eq!(motion.take(2), Some((-1917, 641)));
+        assert_eq!(motion.take(2), None);
+    }
 
     #[test]
     fn one_that_breaks_down_says_so_and_its_mind_has_ended() {
