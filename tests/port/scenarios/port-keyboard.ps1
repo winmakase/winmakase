@@ -11,7 +11,8 @@ $env:WINMAKASE_PROFILE = '1'; $x = (Width) / 2; $y = (Height) / 2
 Start-Shell | Out-Null; Resting
 
 function Shortcut([string]$Name) { [Desk]::Request($hyprPipe, "dispatch hl.dsp.global(`"$Name`")") | Out-Null }
-$places = @{ menu = @(($x - 143), $y); launcher = @(($x - 440), ($y + 10)); popup = @($x, 100) }
+# The popup above its heading: at y 100 a letter of "January 1" lay on the point, and the open popup was taken for closed (port-keyboard-0101-074852).
+$places = @{ menu = @(($x - 143), $y); launcher = @(($x - 440), ($y + 10)); popup = @($x, 40) }
 $keys = @{ menu = 'omarchy:menu.root'; launcher = 'omarchy:ipc.omarchy.dock.apps' }
 function Shown([string]$What) { $p = $places[$What]; Dark $p[0] $p[1] }
 function Open([string]$What) { if ($What -eq 'popup') { Ipc shell summon omarchy.clock '{}' | Out-Null } else { Shortcut $keys[$What] }; (Until 5 { (Shown $What) -and (Shell-Has-Keys) }) -ge 0 }

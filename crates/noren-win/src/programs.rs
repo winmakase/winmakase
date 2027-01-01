@@ -470,17 +470,19 @@ mod tests {
 
     #[test]
     fn a_program_that_will_not_open_counts_as_elevated_and_is_asked_once() {
-        // The system's own, which nobody may open.
+        // A number that no program has, which opens for nobody. The system's own does open for
+        // an administrator, and then does not say what it is.
+        const NOBODY: u32 = u32::MAX - 3;
         const SYSTEM: u32 = 4;
         let mut programs = Programs::new(Whose::Session);
         for _ in 0..3 {
-            assert_eq!(programs.who(SYSTEM), Some(("".into(), true)));
-            programs.look(&HashSet::from([SYSTEM]));
+            assert_eq!(programs.who(NOBODY), Some(("".into(), true)));
+            programs.look(&HashSet::from([NOBODY]));
         }
-        assert_eq!(times_opened(SYSTEM), 1);
+        assert_eq!(times_opened(NOBODY), 1);
         assert_eq!(
-            [SYSTEM, std::process::id()].map(outranks_us),
-            [None, Some(false)]
+            [NOBODY, SYSTEM, std::process::id()].map(outranks_us),
+            [None, None, Some(false)]
         );
         // Its number may be anybody's once its windows are gone.
         programs.look(&HashSet::new());
